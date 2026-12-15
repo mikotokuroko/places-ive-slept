@@ -4,6 +4,8 @@ import { useLabels } from './Preferences.tsx'
 import './ExportDialog.css'
 
 interface ExportDialogProps {
+  kind?: 'map' | 'statistics'
+  onStatistics?: () => void
   render: () => Promise<Blob>
   onClose: () => void
   fileName: string
@@ -31,7 +33,7 @@ function shareableFile(blob: Blob, fileName: string) {
   }
 }
 
-export function ExportDialog({ render, onClose, fileName, description, choice }: ExportDialogProps) {
+export function ExportDialog({ kind='map', onStatistics, render, onClose, fileName, description, choice }: ExportDialogProps) {
   const {t,journal} = useLabels()
   const fallback = t('fallback')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -134,7 +136,7 @@ export function ExportDialog({ render, onClose, fileName, description, choice }:
         if (x < left || x > right || y < top || y > bottom) onClose()
       }}>
       <header className="export-header">
-        <h2 id={titleId}>{t('exportTitle')}</h2>
+        <h2 id={titleId}>{t(kind==='map'?'exportTitle':'exportStats')}</h2>
         {choice && <div className="export-choice">
           <button type="button" disabled={busy} aria-pressed={!choice.local} onClick={()=>choice.select(false)}>{choice.root}</button>
           <button type="button" disabled={busy} aria-pressed={choice.local} onClick={()=>choice.select(true)}>{choice.area}</button>
@@ -144,7 +146,7 @@ export function ExportDialog({ render, onClose, fileName, description, choice }:
             strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
         </button>
       </header>
-      {journal && <p className="export-scope-note">{t('privateExport')}</p>}
+      {journal && kind==='map' && <p className="export-scope-note">{t('privateExport')}</p>}
       <div className="export-preview">
         {preview ? (
           <img className="export-image" src={preview.url} alt={description} />
@@ -155,6 +157,8 @@ export function ExportDialog({ render, onClose, fileName, description, choice }:
           </div>
         ) : <p className="export-loading" role="status">{t('preview')}</p>}
       </div>
+      {onStatistics && <a className="export-stats-link" href="#statistics" aria-haspopup="dialog"
+        onClick={event=>{event.preventDefault();onStatistics()}}>{t('seeStats')}</a>}
       {preview && (
         <div className="export-actions">
           <button type="button" className="export-copy" disabled={busy} onClick={copyImage}>

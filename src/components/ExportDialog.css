@@ -2,8 +2,21 @@
 dialog.export-dialog[open] {
   display: grid;
   grid-template-columns: minmax(0,1fr);
-  grid-template-rows: auto minmax(9rem,1fr) auto auto;
+  grid-template-rows: auto minmax(8rem,1fr);
 }
+/* Give the note its natural height. Only the preview should take the remaining space. */
+dialog.export-dialog[open]:has(.export-scope-note) { grid-template-rows: auto auto minmax(7rem,1fr) }
+.export-dialog:has(.export-stats-link) .export-preview { margin-bottom: 0 }
+.export-stats-link {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--accent);
+  font-size: .875rem;
+  text-underline-offset: .18em;
+}
+@media (hover:hover) { .export-stats-link:hover { color: var(--strong) } }
 .export-dialog .export-preview {
   grid-template-columns: minmax(0,1fr);
   grid-template-rows: minmax(0,1fr);

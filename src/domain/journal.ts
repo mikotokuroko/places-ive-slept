@@ -258,12 +258,29 @@ export class Journal {
 
   /** Each rated entry has equal weight, regardless of blanks or linked countries. */
   statistics() {
-    const entries=Object.entries(this.data.entries)
-      .filter(([key])=>this.atlas.index.has(split(key)[0]))
-      .map(([,entry])=>entry)
-    const scores=entries.map(entry=>scoreFor(entry.scores)).filter(n=>n!==undefined)
+    const entries:Details[]=[]
+    const scores:number[]=[]
+    const byPlace=new Map<Place,number[]>()
+    for (const [key,entry] of Object.entries(this.data.entries)) {
+      const place=this.atlas.index.get(split(key)[0])
+      if (!place) continue
+      entries.push(entry)
+      const score=scoreFor(entry.scores)
+      if (score===undefined) continue
+      scores.push(score)
+      const visits=byPlace.get(place)
+      if (visits) visits.push(score)
+      else byPlace.set(place,[score])
+    }
+    // Rank the recorded places before rounding. A linked destination is not a second rating.
+    const means=Array.from(byPlace,([place,visits])=>({place,value:average(visits)!}))
+    const best=means.reduce((max,row)=>Math.max(max,row.value),0)
+    const highest=best ? {
+      value:best,
+      places:means.filter(row=>best-row.value<1e-9).map(row=>row.place),
+    } : undefined
     return {
-      average:average(scores), rated:scores.length,
+      average:average(scores), rated:scores.length, highest,
       categories:criteria.map(key=>({
         key, value:average(entries.map(entry=>entry.scores?.[key]).filter(validScore)),
       })),

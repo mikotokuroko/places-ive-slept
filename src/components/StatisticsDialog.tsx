@@ -1,78 +1,82 @@
-import type { Place } from '../domain/atlas.ts'
+import { useState } from 'react'
 import type { StayStore } from '../domain/stays.ts'
-import type { Journal } from '../domain/journal.ts'
 import { ratingMax } from '../domain/journal.ts'
+import type { Journal } from '../domain/journal.ts'
+import { statisticsSummary } from '../domain/statistics.ts'
+import type { StatisticsSummary } from '../domain/statistics.ts'
+import { renderStatistics } from '../export/StatisticsCard.ts'
+import type { MapTheme } from '../map/scale.ts'
 import { Dialog } from './MapDialogs.tsx'
+import { ExportDialog } from './ExportDialog.tsx'
 import { Icon } from './Icon.tsx'
 import { useLabels } from './Preferences.tsx'
 import './StatisticsDialog.css'
 
-function Bar({label,value,max,score=false}:{label:string;value?:number;max:number;score?:boolean}) {
+function Bar({label,text,ratio}:{label:string;text:string;ratio:number}) {
   return <li>
     <span>{label}</span>
-    <i aria-hidden="true"><i style={{width:((value ?? 0)/max)*100+'%'}}/></i>
-    <b>{score ? value?.toFixed(1) ?? '–' : value}</b>
+    <i aria-hidden="true"><i style={{width:(ratio*100)+'%'}}/></i>
+    <b>{text}</b>
   </li>
 }
 
-function JournalStats({journal}:{journal:Journal}) {
-  const {t}=useLabels()
-  const stats=journal.statistics()
+function JournalStats({ratings}:{ratings:NonNullable<StatisticsSummary['ratings']>}) {
+  const {highest}=ratings
   return <>
     <dl className="entry-breakdown">
-      {(['female','male','mixed'] as const).map(key=><div key={key}>
-        <dt title={t(key)}>{key==='mixed' ? t(key) : <><Icon name={key}/><span className="sr-only">{t(key)}</span></>}</dt>
-        <dd>{stats[key]}</dd>
+      {ratings.breakdown.map(({key,label,value})=><div key={key}>
+        <dt title={label}>{key==='mixed' ? label : <><Icon name={key}/><span className="sr-only">{label}</span></>}</dt>
+        <dd>{value}</dd>
       </div>)}
     </dl>
     <section className="rating-summary">
       <div>
-        <h3>{t('averageRating')}</h3>
-        <small>{stats.rated ? t('ratedCount',stats.rated) : t('unrated')}</small>
+        <h3>{ratings.title}</h3>
+        <small>{ratings.count}</small>
       </div>
-      <strong>{stats.average?.toFixed(1) ?? '–'}<small>/{ratingMax}</small></strong>
-      <ul>{stats.categories.map(({key,value})=>
-        <Bar key={key} label={t(key==='appearance'?'looks':key)} value={value} max={ratingMax} score/>
-      )}</ul>
+      <strong>{ratings.score}<small>/{ratingMax}</small></strong>
+      <ul>{ratings.categories.map(row=><Bar key={row.id} {...row}/>)}</ul>
     </section>
+    {highest && <section className="highest-rated">
+      <div>
+        <h3>{highest.title}</h3>
+        <p>{highest.names}</p>
+      </div>
+      <strong>{highest.score}<small>/{ratingMax}</small></strong>
+    </section>}
   </>
 }
 
-export function StatisticsDialog({store,journal,onClose}:{
-  store:StayStore;journal?:Journal;onClose:()=>void
+export function StatisticsDialog({store,journal,theme,onClose}:{
+  store:StayStore;journal?:Journal;theme:MapTheme;onClose:()=>void
 }) {
   const words=useLabels()
-  const {t,name,language}=words
-  const {atlas}=store
-  const root=atlas.root.id
-  const global=atlas.definition.layout==='global'
-  const totals=store.totalsFor(root)
-  const areas=atlas.children(root)
-  const top=(places:readonly Place[])=>places
-    .map(place=>({id:place.id,label:name(place),value:store.totalsFor(place.id).stays}))
-    .filter(row=>row.value>0)
-    .sort((a,b)=>b.value-a.value || a.label.localeCompare(b.label,language))
-    .slice(0,3)
-  const cities=atlas.descendants(root).filter(p=>atlas.countsAsCity(p.id) && store.totalsFor(p.id).cities)
-  const lists=[
-    {title:t(global?'topCountries':'topRegions'),rows:top(areas)},
-    {title:t('topCities'),rows:top(cities)},
-  ]
-  return <Dialog className="info-dialog statistics-dialog" onClose={onClose}>
-    <header>
-      <h2 id="dialog-title" lang={journal?'en':language} tabIndex={-1} data-initial>{t('statistics')}</h2>
-      <button type="button" onClick={onClose} aria-label={t('closeStats')}><Icon name="close"/></button>
-    </header>
-    <dl className="stats-totals">
-      <div><dt>{global ? t('globalSummary') : words.level(atlas.levelForChildren(root))}</dt><dd>{totals.children}</dd></div>
-      <div><dt>{words.level(atlas.definition.levels.at(-1)!)}</dt><dd>{totals.cities}</dd></div>
-      <div><dt>{t('stays')}</dt><dd>{totals.stays}</dd></div>
-    </dl>
-    {journal && <JournalStats journal={journal}/>}
-    {lists.map(({title,rows})=>rows.length>0 && <section key={title}>
-      <h3>{title}</h3>
-      <ul>{rows.map(row=><Bar key={row.id} label={row.label} value={row.value} max={totals.stays}/>)}</ul>
-    </section>)}
-    {!totals.stays && <p className="stats-empty">{t('statsEmpty')}</p>}
-  </Dialog>
+  const {t,language}=words
+  const [exporting,setExporting]=useState(false)
+  const summary=statisticsSummary(store,words,journal)
+  const {title,totals,ratings,lists,empty}=summary
+  return <>
+    <Dialog className="info-dialog statistics-dialog" onClose={onClose}>
+      <header>
+        <h2 id="dialog-title" lang={journal?'en':language} tabIndex={-1} data-initial>{title}</h2>
+        <button type="button" onClick={onClose} aria-label={t('closeStats')}><Icon name="close"/></button>
+      </header>
+      <dl className="stats-totals">
+        {totals.map(({label,value})=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+      {ratings && <JournalStats ratings={ratings}/>}
+      {lists.map(({title,rows})=><section key={title}>
+        <h3>{title}</h3>
+        <ul>{rows.map(row=><Bar key={row.id} {...row}/>)}</ul>
+      </section>)}
+      {empty && <p className="stats-empty">{empty}</p>}
+      <button type="button" className="stats-export" aria-haspopup="dialog" onClick={()=>setExporting(true)}>
+        <Icon name="image" size={19}/>{t('exportStats')}
+      </button>
+    </Dialog>
+    {exporting && <ExportDialog kind="statistics" render={()=>renderStatistics(summary,theme)}
+      fileName={journal?'sleptistics.png':store.atlas.definition.filename.replace(/\.png$/i,'-statistics.png')}
+      description={[title,...totals.map(({value,label})=>value+' '+label)].join(' · ')}
+      onClose={()=>setExporting(false)}/>}
+  </>
 }

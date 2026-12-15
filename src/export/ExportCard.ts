@@ -32,7 +32,7 @@ export function exportSummary(atlas: Atlas, store: StayStore, area = atlas.root,
   }
 }
 
-async function prepareFonts(sample: string, language: string) {
+export async function prepareFonts(sample: string, language: string) {
   if (!document.fonts) return
   await Promise.all([
     document.fonts.load('550 47px "Atlas Display"', productName+sample),
@@ -44,11 +44,19 @@ async function prepareFonts(sample: string, language: string) {
   await document.fonts.ready
 }
 
-function fittedFont(ctx: CanvasRenderingContext2D, text: string, family: string,
+export function fittedFont(ctx: CanvasRenderingContext2D, text: string, family: string,
   size: number, limit: number, weight = 550) {
   ctx.font = weight+' '+size+'px '+family
   const width = ctx.measureText(text).width
   return weight+' '+(width>limit ? Math.floor(size*limit/width) : size)+'px '+family
+}
+
+export function encodePNG(page:HTMLCanvasElement,credits:string) {
+  return new Promise<Blob>((resolve,reject) => page.toBlob(blob => {
+    page.width = page.height = 1
+    if (!blob?.size) reject(new Error('PNG encoding failed'))
+    else resolve(creditedPNG(blob,credits))
+  },'image/png'))
 }
 
 export class ExportCard {
@@ -183,13 +191,7 @@ export class ExportCard {
     ctx.restore()
     this.drawLegend(ctx,mapBottom+37)
     this.drawEntries(ctx,summary,mapBottom+104)
-    return new Promise((resolve,reject) => page.toBlob(blob => {
-      page.width = page.height = 1
-      if (!blob || !blob.size) reject(new Error('PNG encoding failed'))
-      else {
-        const sources=atlas.definition.sources.map(source=>source.label+' · '+source.url)
-        resolve(creditedPNG(blob,[atlas.definition.creditLine,...sources].join('\n')))
-      }
-    },'image/png'))
+    const sources=atlas.definition.sources.map(source=>source.label+' · '+source.url)
+    return encodePNG(page,[atlas.definition.creditLine,...sources].join('\n'))
   }
 }

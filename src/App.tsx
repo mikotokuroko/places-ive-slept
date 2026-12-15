@@ -303,11 +303,12 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
     </main>
     <span className="sr-only" role="status" aria-atomic="true">{announcement}</span>
     {modal==='export' && <ExportDialog render={render} onClose={()=>setModal(null)}
+      onStatistics={()=>setModal('stats')}
       choice={area===atlas.root?undefined:{root:name(atlas.root),area:name(area),local:localCard,select:setLocalCard}}
       fileName={journal?'affairs-ive-slept.png':atlas.definition.filename} description={[name(scope),...(atlas.levelForChildren(scope.id)!==atlas.definition.levels.at(-1)?[total.children+' '+words.summaryUnit(atlas,scope,total.children)]:[]),
         total.cities+' '+words.level(atlas.definition.levels.at(-1)!,total.cities===1), words.stay(total.stays)].join(' · ')}/>}
     {modal==='info' && <InfoDialog atlas={atlas} onClose={()=>setModal(null)}/>}
-    {modal==='stats' && <StatisticsDialog store={store} journal={journal} onClose={()=>setModal(null)}/>}
+    {modal==='stats' && <StatisticsDialog store={store} journal={journal} theme={painter.theme} onClose={()=>setModal(null)}/>}
     {modal==='gate' && <UnlockDialog atlas={atlas} onReady={setMode} onClose={()=>setModal(null)}/>}
     {confirm && <ConfirmDialog {...confirm} onClose={()=>setConfirm(undefined)}
       onConfirm={()=>{setConfirm(undefined);confirm.approve()}}/>}
