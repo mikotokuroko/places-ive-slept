@@ -2,6 +2,8 @@
 
 [Open the world map](https://mikotokuroko.github.io/places-ive-slept/) · [China edition](https://mikotokuroko.github.io/places-ive-slept/?atlas=cn)
 
+![Places I’ve slept in light mode on desktop](media/atlas-desktop.png)
+
 Tap a city to mark a stay. Tap again to clear it, use **+** or **−** for repeat stays, or export your map as a PNG.
 
 Stays are saved only in this browser. Clearing site data removes them.
