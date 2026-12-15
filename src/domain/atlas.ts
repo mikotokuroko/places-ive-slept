@@ -12,6 +12,16 @@ export interface Place {
   labelPoint?: Point
   radius?: number
   bounds?: Bounds
+  /** Camera crop for territories with remote islands. Geometry uses full bounds. */
+  viewBounds?: Bounds
+  /** Override the child level for uneven trees or areas without a city list. */
+  childLevel?: number
+  /** An area that doubles as a single city. Its own outline is the stay target. */
+  singlePlace?: boolean
+  /** Directly markable subdivisions can share their parent's map with cities. */
+  inline?: boolean
+  shortName?: string
+  composite?: { level: Level; insets: Bounds[] }
   geometry?: string
   aliases?: string[]
   legacyIds?: string[]
@@ -55,12 +65,24 @@ export interface AtlasDefinition {
   creditLine: string
   filename: string
   legacyKeys?: string[]
+  /** Combine former districts under one destination without losing repeat stays. */
+  mergedIds?: Record<PlaceId,PlaceId>
+  /** A read-only starting snapshot before the first edit of a new edition. */
+  previousEdition?: {
+    atlasId: string
+    legacyKeys?: string[]
+    placeId: (source: string) => PlaceId | undefined
+  }
+  /** Opening crop in the atlas coordinate system. Print uses the whole extent. */
+  openingBounds?: Bounds
+  layout?: 'global' | 'regional'
   /** IDs outside this edition. Preserve saved counts without creating map places. */
   retainedIds?: Record<PlaceId, string[]>
   labelPolicy: {
     placeFont: string
     cityFont: string
     minimumFrame?: number
+    abbreviations?: Record<string, string>
     offsets?: Record<string, Point>
     compactOffsets?: Record<string, Point>
     compactMarkedOffsets?: Record<string, Point>
@@ -119,7 +141,17 @@ export class Atlas {
     return this.childIndex.get(id) ?? []
   }
 
-  isLeaf(id: PlaceId): boolean { return this.children(id).length === 0 }
+  isLeaf(id: PlaceId): boolean {
+    return this.children(id).length === 0 && this.index.get(id)?.childLevel === undefined
+  }
+
+  canToggle(id: PlaceId): boolean {
+    return this.countsAsCity(id) || this.index.get(id)?.inline === true
+  }
+
+  countsAsCity(id: PlaceId): boolean {
+    return this.isLeaf(id) || this.index.get(id)?.singlePlace === true
+  }
 
   ancestors(id: PlaceId): Place[] {
     const path: Place[] = []
@@ -137,7 +169,7 @@ export class Atlas {
 
   levelForChildren(id: PlaceId): Level {
     const levels = this.definition.levels
-    return levels[this.ancestors(id).length] ?? { singular: 'place', plural: 'places' }
+    return this.get(id).composite?.level ?? levels[this.get(id).childLevel ?? this.ancestors(id).length] ?? { singular: 'place', plural: 'places' }
   }
 
   fromLegacy(key: string) {
@@ -149,7 +181,8 @@ export class Atlas {
     const query = normalize(raw)
     if (!query) return [...this.children(id)]
     const names = (p: Place) => [p.name, ...Object.values(p.names ?? {})]
-    const exact = (p: Place) => Number(names(p).some(name => normalize(name) === query))
+    const exact = (p: Place) => names(p).some(name => normalize(name) === query) ? 2 :
+      p.aliases?.some(alias => normalize(alias) === query) ? 1 : 0
     return this.descendants(id).filter(place =>
       [...names(place), ...(place.aliases ?? [])].some(term => normalize(term).includes(query)))
       .sort((a,b) => exact(b) - exact(a))
@@ -186,8 +219,9 @@ export class AtlasNavigation {
 
   open(id: PlaceId) {
     const place = this.atlas.get(id)
-    if (place.parentId && this.atlas.isLeaf(id)) {
-      this.area = this.atlas.get(place.parentId)
+    if (place.parentId && (this.atlas.isLeaf(id) || place.inline)) {
+      const parent = this.atlas.get(place.parentId)
+      this.area = parent.inline && parent.parentId ? this.atlas.get(parent.parentId) : parent
       this.selected = place
     } else {
       this.area = place

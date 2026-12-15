@@ -4,6 +4,7 @@ import { Icon } from './Icon.tsx'
 import { useLabels } from './Preferences.tsx'
 
 export function InfoDialog({ atlas, onClose }: { atlas: Atlas; onClose: () => void }) {
+  const global = atlas.definition.layout === 'global'
   const ref = useRef<HTMLDialogElement>(null)
   const { t, language } = useLabels()
   const { notes, projection, sources } = atlas.definition.localized?.[language] ?? atlas.definition
@@ -19,8 +20,9 @@ export function InfoDialog({ atlas, onClose }: { atlas: Atlas; onClose: () => vo
       <button type="button" onClick={onClose} aria-label={t('closeInfo')}><Icon name="close"/></button>
     </header>
     <h3>{t('yourStays')}</h3>
-    <p>{t('howStay')}</p>
-    <p>{t('howOnly')}</p>
+    <p>{t(global?'howWorld':'howStay')}</p>
+    {atlas.definition.nodes.some(p=>p.composite) && <p>{t('howStates')}</p>}
+    <p>{t(global?'howWorldOnly':'howOnly')}</p>
     <h3>{t('saved')}</h3>
     <p>{t('howSave')}</p>
     <h3>{t('sources')}</h3>

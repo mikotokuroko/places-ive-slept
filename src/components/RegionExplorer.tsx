@@ -3,6 +3,7 @@ import { MAX_COUNT } from '../domain/stays.ts'
 import type { StayStore } from '../domain/stays.ts'
 import { stayStyle } from '../map/scale.ts'
 import { useLabels } from './Preferences.tsx'
+import { SupportLinks } from './SupportLinks.tsx'
 import { Icon } from './Icon.tsx'
 
 export interface Filters { query: string; visited: boolean }
@@ -36,7 +37,7 @@ export function StayControls({ place, store, onChange }: {
 }) {
   const {t,name} = useLabels()
   const count = store.direct(place.id)
-  const only = !store.atlas.isLeaf(place.id)
+  const only = !store.atlas.countsAsCity(place.id)
   const label = name(place)+(only ? ' ('+t('unspecified')+')' : '')
   return <div className="stay-controls" role="group" aria-label={t('counter',label)+' · '+count}>
     <button type="button" aria-label={t('remove',label)} disabled={!count}
@@ -54,27 +55,35 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
   const locale = words.placeLocale(atlas)
   const { levels } = atlas.definition
   const root = area === atlas.root
+  const worldwide = root && atlas.definition.layout === 'global'
+  const noChildren = !atlas.children(area.id).length
   const stats = store.totalsFor(area.id)
   const level = atlas.levelForChildren(area.id)
   const leafLevel = levels.at(-1)
-  const searchText = root && leafLevel && leafLevel !== level
+  const searchText = worldwide ? t('globalSearch') : leafLevel && leafLevel !== level
     ? t('searchAll',words.level(level),words.level(leafLevel)) : t('search',words.level(level))
-  const areaLabel = words.level(area.parentId ? atlas.levelForChildren(area.parentId) : level,true)
+  const areaLabel = area.parentId === atlas.root.id && words.language!=='en' && atlas.definition.layout==='global'
+    ? t('globalSummary') : words.level(area.parentId ? atlas.levelForChildren(area.parentId) : level,true)
   const unit = words.level(level,true)
   const headingLabel = areaLabel.charAt(0).toUpperCase()+areaLabel.slice(1)
   const childLabel = unit.charAt(0).toUpperCase()+unit.slice(1)
   const target = selected ?? area
+  const selection = selected?.inline ? selected.id : selected?.parentId
   const matches = atlas.search(area.id, filters.query)
+    .flatMap(item=>!filters.query && item.inline && item.id===selection
+      ? [item,...atlas.children(item.id)] : [item])
     .filter(item => !filters.visited || store.totalsFor(item.id).stays)
   const storageNote = store.status==='saved' ? null : t(store.status)
+  const scopeCount = !root && level !== leafLevel
+    ? stats.children+' '+words.level(level,stats.children===1)+' · ' : ''
   return <section className={'explorer '+(root?'overview':'detail')} aria-label={t('explorer')}>
     <div className="heading-row">
       <div className="landscape">
-        <h2 lang={locale}>{name(area)}</h2>
-        <p>{root ? t('select',unit) : words.stay(stats.stays)}</p>
+        <h2 lang={locale} className={name(area).length>20?'long':name(area).length>8?'medium':''}>{name(area)}</h2>
+        {!area.singlePlace && <p>{worldwide ? t('globalSelect') : root ? t('select',unit) : scopeCount+words.stay(stats.stays)}</p>}
       </div>
       {root && <dl className="totals">
-        <div><dt>{words.level(level)}</dt><dd data-stat="regions">{stats.children}<small> / {atlas.children(area.id).length}</small></dd></div>
+        <div><dt>{worldwide ? t('globalSummary') : words.level(level)}</dt><dd data-stat="regions">{stats.children}<small> / {atlas.children(area.id).length}</small></dd></div>
         <div><dt>{words.level(leafLevel!)}</dt><dd data-stat="cities">{stats.cities}</dd></div>
         <div><dt>{t('stays')}</dt><dd data-stat="stays">{stats.stays}</dd></div>
       </dl>}
@@ -83,7 +92,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
     {!root && <div className="edit-box">
       <div className="stay-row">
         <div className="stay-name">
-          {selected
+          {area.singlePlace ? <strong>{t('stays')}</strong> : selected
             ? <><span className="micro-label">{t('stayedIn')}</span><bdi lang={locale}>{name(target)}</bdi></>
             : <><strong>{t('areaOnly',headingLabel)}</strong><span>{t('unknown',childLabel)}</span></>}
         </div>
@@ -92,9 +101,10 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
       {removed && <button type="button" id="undo-stay" className="undo-stay" onClick={onUndo}>
         {t('undo',name(removed))}
       </button>}
-      {!selected && !removed && store.isAssignable(area.id) && <p className="edit-note">{t('assign',unit)}</p>}
+      {!selected && !removed && !noChildren && store.isAssignable(area.id) && <p className="edit-note">{t('assign',unit)}</p>}
     </div>}
 
+    {area.singlePlace ? null : noChildren ? <p className="no-cities">{t('noCities')}</p> : <>
     <div className="place-tools">
       <div className="search">
         <Icon name="search" size={19}/>
@@ -116,7 +126,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
           onClick={()=>setFilters({...filters,query:''})}><Icon name="close" size={17}/></button>}
       </div>
       <div className="list-heading">
-        <h3>{filters.query ? t('results') : words.level(level)}</h3>
+        <h3>{filters.query ? t('results') : worldwide ? t('globalTitle') : words.level(level)}</h3>
         <button type="button" className="visited-switch" aria-pressed={filters.visited}
           onClick={()=>setFilters({...filters,visited:!filters.visited})}>
           <span>{filters.visited && <Icon name="check" size={14}/>}</span>{t('visited')}
@@ -127,9 +137,10 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
     <ul className="place-list" key={area.id+':'+filters.query+':'+filters.visited} aria-label={words.level(level)}>
       {matches.map(item=>{
         const count = store.totalsFor(item.id).stays
-        const leaf = atlas.isLeaf(item.id)
+        const leaf = atlas.isLeaf(item.id) || !!item.inline
         const parent = item.parentId && item.parentId!==area.id ? atlas.get(item.parentId) : undefined
-        return <li key={item.id} className={item===selected?'selected':''}>
+        const nested = !filters.query && parent && parent.inline
+        return <li key={item.id} className={(item===selected?'selected ':'')+(nested?'nested':'')}>
           <button type="button" className="place-open" data-list-id={item.id}
             aria-label={[name(item),parent && name(parent),words.stay(count)].filter(Boolean).join(' · ')}
             aria-current={item===selected?'true':undefined}
@@ -137,13 +148,13 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
             <Shape place={item} count={count}/>
             <bdi lang={locale}>{name(item)}</bdi>
             {count>0 && <span className="row-count"> ×{count}</span>}
-            {parent && <span className="parent-name" lang={locale}>{name(parent)}</span>}
+            {parent && !nested && <span className="parent-name" lang={locale}>{name(parent)}</span>}
             {!leaf && <Icon name="right" size={17}/>}
           </button>
           {leaf && <button type="button" className="row-add" aria-label={t('quick',name(item))}
             disabled={store.direct(item.id) >= MAX_COUNT}
             onClick={()=>{
-              if (item.parentId===area.id && item!==selected) onOpen(item)
+              if ((item.parentId===area.id || nested) && item!==selected) onOpen(item)
               onChange(item,1)
             }}><Icon name="plus" size={17}/></button>}
         </li>
@@ -153,6 +164,8 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
         <button type="button" onClick={()=>setFilters({query:'',visited:false})}>{t('showAll',words.level(level))}</button>
       </li>}
     </ul>
+    </>}
+    <SupportLinks/>
 
     {storageNote && <button type="button" className="storage notice" onClick={onInfo}>
       <Icon name="lock" size={15}/><span role="status">{storageNote}</span>

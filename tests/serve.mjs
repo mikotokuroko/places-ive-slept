@@ -6,7 +6,7 @@ import { resolve, extname, sep } from 'node:path'
 const base = '/places-ive-slept/'
 const root = fileURLToPath(new URL('../docs/',import.meta.url))
 const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2',
-  '.svg':'image/svg+xml','.json':'application/json','.webp':'image/webp','.txt':'text/plain'}
+  '.svg':'image/svg+xml','.json':'application/json','.webp':'image/webp','.png':'image/png','.txt':'text/plain'}
 
 export async function serve(port=0) {
   const server = createServer(async (req,res) => {

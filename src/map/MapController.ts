@@ -1,6 +1,7 @@
 import type { Place, Point } from '../domain/atlas.ts'
-import { arrangeLabels, cameraFor, interpolate } from './framing.ts'
+import { arrangeLabels, cameraFor, interpolate, screen } from './framing.ts'
 import type { Frame, Label, Size, Rect } from './framing.ts'
+import { MapZoom } from './MapZoom.ts'
 import { drawCompass } from './MapPainter.ts'
 import { hanFace } from './scale.ts'
 import type { MapPainter } from './MapPainter.ts'
@@ -14,6 +15,7 @@ export interface Scene {
 export interface Placement {
   labels: Label[]
   scale: number
+  zoom?: number
 }
 
 /** Retains one canvas through drill-in, interruptions, resize and reverse navigation. */
@@ -27,11 +29,15 @@ export class MapController {
   private viewport: Size = { width: 0, height: 0 }
   private fullViewport: Size = { width: 0, height: 0 }
   private frame?: Frame
+  private dotTargets = new Set<string>()
+  private cameras: Map<string,MapZoom>
   private scene?: Scene
   private raf = 0
   private destroyed = false
 
-  constructor(canvas: HTMLCanvasElement, painter: MapPainter, onLabels: (placement: Placement) => void) {
+  constructor(canvas: HTMLCanvasElement, painter: MapPainter, onLabels: (placement: Placement) => void,
+    cameras = new Map<string,MapZoom>()) {
+    this.cameras = cameras
     this.canvas = canvas
     this.ctx = canvas.getContext('2d', { alpha: false })!
     this.painter = painter
@@ -63,7 +69,23 @@ export class MapController {
     if (!this.destroyed && this.raf === 0) this.finish()
   }
 
-  private framing(area: Place): Frame {
+  private framing(area: Place) {
+    const frame = this.fit(area)
+    const initial = this.painter.atlas.definition.openingBounds
+    if (!area.parentId && initial && !this.cameras.has(area.id)) {
+      const [l,t,r,b] = initial
+      const {width,height} = this.viewport
+      const factor = Math.max(width/(r-l),height/(b-t))/frame.k
+      const camera = new MapZoom(96)
+      const dx = width/2 - (frame.x+(l+r)/2*frame.k)
+      const dy = height/2 - (frame.y+(t+b)/2*frame.k)
+      camera.adjust(this.viewport,factor,undefined,[dx*factor,dy*factor])
+      this.cameras.set(area.id,camera)
+    }
+    return this.cameras.get(area.id)?.apply(frame,this.viewport) ?? frame
+  }
+
+  private fit(area: Place): Frame {
     const {width,height} = this.viewport
     if (!area.parentId) return cameraFor(this.painter.atlas,area,this.viewport)
     const map = this.canvas.parentElement?.parentElement
@@ -72,6 +94,16 @@ export class MapController {
     const bottom = Math.max(0,roomBelow - Math.min(width,height)*0.06)
     const frame = cameraFor(this.painter.atlas,area,{width,height:height-bottom})
     if (width<480 && height>260) frame.y += 7
+    if (area.composite) {
+      const panel = this.canvas.parentElement
+      const tools = panel?.querySelector<HTMLElement>('.map-zoom')
+      const back = panel?.querySelector<HTMLElement>('.back')
+      const right = (tools?.offsetWidth ?? 0) + 3
+      const top = (back?.offsetHeight ?? 0) + 5
+      const inset = cameraFor(this.painter.atlas,area,{width:width-right,height:height-bottom-top})
+      inset.y += top
+      return inset
+    }
     return frame
   }
 
@@ -84,6 +116,17 @@ export class MapController {
     if (area.parentId && back) exclusions.push({
       x:0, y:0, width:back.offsetLeft+back.offsetWidth+7, height:back.offsetTop+back.offsetHeight+7,
     })
+    const tools = this.canvas.parentElement?.querySelector<HTMLElement>('.map-zoom')
+    if (tools) exclusions.push({
+      x:tools.offsetLeft-3, y:tools.offsetTop-3, width:tools.offsetWidth+6, height:tools.offsetHeight+6,
+    })
+    const foot = this.canvas.parentElement?.parentElement?.querySelector<HTMLElement>('.map-foot')
+    if (foot && this.painter.atlas.definition.layout === 'global') {
+      for (const item of foot.querySelectorAll<HTMLElement>('.legend,.map-info')) {
+        exclusions.push({x:foot.offsetLeft+item.offsetLeft-4,y:foot.offsetTop+item.offsetTop-4,
+          width:item.offsetWidth+8,height:item.offsetHeight+8})
+      }
+    }
     return exclusions
   }
 
@@ -106,14 +149,19 @@ export class MapController {
     const { area, selected } = this.scene
     const frame = this.framing(area)
     const labels = this.draw(frame,area,1,selected)
+    this.dotTargets = new Set(labels.filter(l=>l.dot).map(l=>l.place.id))
     this.canvas.dataset.moving = 'false'
-    this.placeLabels({ labels, scale: frame.k })
+    this.placeLabels({ labels, scale: frame.k, zoom:this.cameras.get(area.id)?.factor ?? 1 })
   }
 
   update(scene: Scene) {
     const old = this.scene
     this.scene = scene
     if (this.raf && scene.area === old?.area) return
+    if (scene.selected && old?.selected!==scene.selected && old?.area===scene.area && this.frame) {
+      const picked = this.painter.atlas.get(scene.selected)
+      this.reveal(screen(this.frame,picked.labelPoint ?? picked.point))
+    }
     if (!old || !this.frame || old.area === scene.area || this.motion.matches) {
       this.finish()
       return
@@ -140,9 +188,39 @@ export class MapController {
     this.raf = requestAnimationFrame(animate)
   }
 
+  adjustZoom(by: number, anchor?: Point, pan?: Point) {
+    if (!this.scene || this.raf || !this.viewport.width) return
+    const { area } = this.scene
+    const camera = this.cameras.get(area.id) ?? new MapZoom(area.parentId ? 16 : 96)
+    camera.adjust(this.viewport,by,anchor,pan)
+    this.cameras.set(area.id,camera)
+    this.finish()
+  }
+
+  reveal(point: Point) {
+    const {width,height} = this.viewport
+    if (point[0] < 8 || point[1] < 8 || point[0] > width-8 || point[1] > height-8) {
+      this.adjustZoom(1,undefined,[width/2-point[0],height/2-point[1]])
+    }
+  }
+
+  resetZoom() {
+    if (!this.scene || this.raf) return
+    this.cameras.set(this.scene.area.id,new MapZoom(this.scene.area.parentId ? 16 : 96))
+    this.finish()
+  }
+
+  /** On point maps, bare land between city names is still inside that country. */
+  inDestinationArea(point: Point) {
+    if (!this.frame || !this.scene) return false
+    const { area } = this.scene
+    return this.painter.atlas.children(area.id).every(p=>!p.geometry) &&
+      this.painter.contains(this.ctx,area,this.frame,point)
+  }
+
   hit(point: Point) {
     if (this.raf || !this.scene || !this.frame) return undefined
-    return this.painter.at(this.ctx,this.scene.area,this.frame,point)
+    return this.painter.at(this.ctx,this.scene.area,this.frame,point,this.dotTargets)
   }
 
   destroy() {

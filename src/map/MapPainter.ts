@@ -151,6 +151,7 @@ export class MapPainter {
     const { width, height } = view
     const unit = 1 / frame.k
     const overview = area.id === this.atlas.root.id
+    const global = this.atlas.definition.layout === 'global'
     ctx.save()
     ctx.fillStyle = colors.sea
     ctx.fillRect(0,0,width,height)
@@ -158,34 +159,47 @@ export class MapPainter {
     ctx.scale(frame.k,frame.k)
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
-    if (this.land) {
+    if (area.composite) {
+      ctx.lineWidth = unit * 0.85
+      ctx.strokeStyle = colors.frame
+      for (const [l,t,r,b] of area.composite.insets) {
+        ctx.beginPath()
+        ctx.roundRect(l,t,r-l,b-t,9*unit)
+        ctx.stroke()
+      }
+    }
+    if (this.land && !area.composite) {
       ctx.fillStyle = colors.land
       ctx.fill(this.land,'evenodd')
       ctx.strokeStyle = colors.coast
       ctx.lineWidth = unit * 0.75
       ctx.stroke(this.land)
     }
-    this.terrain(ctx,frame,overview ? 0.26 : 0.09)
-    if (this.grid) {
+    if (!global) this.terrain(ctx,frame,overview ? 0.26 : 0.09)
+    if (this.grid && !area.composite) {
       ctx.strokeStyle = colors.grid
       ctx.lineWidth = unit * 0.8
       ctx.stroke(this.grid)
     }
-    const chain = [...this.atlas.ancestors(area.id).reverse(),area]
+    const chain = area.composite ? [area] : [...this.atlas.ancestors(area.id).reverse(),area]
+    const covered = new Set(chain.filter(scope => this.atlas.children(scope.id).some(child=>child.geometry)))
     const visible = chain.flatMap(scope => this.atlas.children(scope.id))
+      .filter(p => !covered.has(p) || !this.atlas.definition.layout)
       .filter(p => p.geometry && (!p.bounds || visibleBounds(p.bounds,frame,view)))
     const subdivided = this.atlas.children(area.id).some(p=>p.geometry)
     const active = (place: Place) => place.parentId === area.id || (!subdivided && place === area)
     for (const place of visible) {
       const path = this.paths.get(place.id)!
       const total = this.store.totalsFor(place.id).stays
-      ctx.fillStyle = active(place) ? stayStyle(total,this.theme).fill : colors.inactive
+      const contextual = place === area && !subdivided && this.atlas.children(area.id).length > 0
+      ctx.fillStyle = active(place) ? stayStyle(contextual ? this.store.direct(place.id) : total,this.theme).fill : colors.inactive
       ctx.fill(path,'evenodd')
     }
-    if (this.outline) {
+    if (this.outline || (global && !area.composite)) {
       ctx.save()
-      ctx.clip(this.outline,'evenodd')
-      if (overview) this.terrain(ctx,frame,0.13)
+      if (this.outline) ctx.clip(this.outline,'evenodd')
+      if (global) this.terrain(ctx,frame,overview ? .23 : .15)
+      else if (overview) this.terrain(ctx,frame,0.13)
       if (this.rivers) {
         ctx.strokeStyle = colors.river
         ctx.lineWidth = unit * (overview ? 0.85 : 0.8)
@@ -196,12 +210,15 @@ export class MapPainter {
       for (const place of visible) {
         const count = this.store.totalsFor(place.id).stays
         if (!count || !active(place)) continue
-        ctx.fillStyle = stayStyle(count,this.theme).fill
+        const context = place === area && !subdivided && this.atlas.children(area.id).length
+        if (context && !this.store.direct(place.id)) continue
+        ctx.fillStyle = stayStyle(context ? this.store.direct(place.id) : count,this.theme).fill
         ctx.fill(this.paths.get(place.id)!,'evenodd')
       }
     }
     for (const place of visible) {
-      ctx.lineWidth = unit * (active(place) ? 0.83 : 0.6)
+      const outlineWeight = global && overview ? Math.min(.82, .32 + frame.k * 10) : .83
+      ctx.lineWidth = unit * (active(place) ? outlineWeight : .6)
       ctx.strokeStyle = active(place) ? colors.boundary : colors.line
       ctx.stroke(this.paths.get(place.id)!)
     }
@@ -220,7 +237,7 @@ export class MapPainter {
       ctx.stroke(this.outline)
     }
     for (const id of new Set([!overview && area.id,selected,focus])) {
-      if (!id || !this.paths.has(id)) continue
+      if (!id || !this.paths.has(id) || (this.atlas.definition.layout === 'global' && covered.has(this.atlas.get(id)))) continue
       const path = this.paths.get(id)!
       const compact = view.width < 570 || view.height < 390
       const emphasis = id === selected || id === focus
@@ -245,7 +262,7 @@ export class MapPainter {
     const compact = view.width < 570 || view.height < 390
     const { placeFont, cityFont } = this.atlas.definition.labelPolicy
     for (const label of labels) {
-      if (!label.visible || !label.external) continue
+      if (label.printed || !label.visible || !label.external) continue
       const [ax,ay] = label.anchor
       const line = leaderTo(label.anchor,label)
       ctx.beginPath()
@@ -255,7 +272,19 @@ export class MapPainter {
       ctx.lineWidth = 1
       ctx.stroke()
     }
-    for (const {place,visible,dot:isDot,count,external,selected,anchor:[x,y]} of labels) {
+    for (const {place,visible,dot:isDot,count,external,selected,anchor:[x,y],direct,printed} of labels) {
+      if (printed) continue
+      if (direct) {
+        if (isDot) {
+          if (selected) dot(ctx,x,y,8.2,'#ffffff45',accent,1.5)
+          dot(ctx,x,y,count ? 5 : 3.65, count ? stayStyle(count,this.theme).fill : ink,parchment,1.6)
+          if (count) dot(ctx,x,y,1.65,stayStyle(count,this.theme).ink,stayStyle(count,this.theme).ink,0.4)
+        }
+        if (direct === 'country' && count && !visible && x>3 && x<view.width-3 && y>15 && y<view.height-2) {
+          pin(ctx,x,y,compact ? .58 : .72)
+        }
+        continue
+      }
       if (place.labelPoint) continue
       if (isDot) {
         if (selected) dot(ctx,x,y,8.5,'#ffffff88',accent,2)
@@ -273,6 +302,31 @@ export class MapPainter {
       if (!label.visible) continue
       const { x, y, width, height, dot:isDot, selected, count, external, font } = label
       const style = stayStyle(count,this.theme)
+      if (label.direct) {
+        const local = label.direct === 'destination'
+        const cx=x+width/2, cy=y+height/2
+        const face = '550 '+font+'px "Atlas Sans", "'+hanFace(this.words.language)+'", sans-serif'
+        if (local && (count || selected)) {
+          ctx.beginPath()
+          ctx.roundRect(x+1,y+1,width-2,height-2,5)
+          ctx.fillStyle = style.fill
+          ctx.fill()
+          ctx.strokeStyle = selected ? palettes[this.theme].focus : pine
+          ctx.lineWidth = selected ? 1.6 : 0.9
+          ctx.stroke()
+        }
+        ctx.font=face
+        ctx.textAlign='center'
+        ctx.textBaseline='alphabetic'
+        const baseline=inkBaseline(ctx,label.text,cy)
+        ctx.lineWidth=local ? 3.8 : 2.7
+        ctx.strokeStyle=style.fill
+        ctx.strokeText(label.text,cx,baseline)
+        ctx.fillStyle=style.ink
+        ctx.fillText(label.text,cx,baseline)
+        if (count && !label.printed) ctx.fillRect(x+(local?7:2),cy+font/2+1,width-(local?14:4),1.2)
+        continue
+      }
       const inside = Boolean(label.place.labelPoint)
       const box = !inside && (isDot || external)
       const fg = box ? selected ? parchment : ink : style.ink
@@ -303,7 +357,7 @@ export class MapPainter {
       }
       ctx.fillStyle = fg
       ctx.fillText(text,centerX,baseline)
-      if (inside && count) {
+      if (inside && count && !label.printed) {
         const underline = Math.min(width-4,ctx.measureText(text).width)
         ctx.fillRect(centerX-underline/2,centerY+font/2+1.8,underline,1.3)
       }
@@ -311,19 +365,33 @@ export class MapPainter {
     ctx.restore()
   }
 
-  /** Hit testing uses original projected geometry, never the pixels' colors. */
-  at(ctx: Context, area: Place, frame: Frame, [px,py]: Point): Place | undefined {
-    const items = this.atlas.children(area.id)
-    const dots = items.filter(p => !p.geometry).map(place => {
-      const [x,y] = screen(frame,place.point)
-      return { place, d: Math.hypot(px-x,py-y) }
-    }).sort((a,b) => a.d-b.d)
-    if (dots[0]?.d <= 16) return dots[0].place
+  contains(ctx: Context, area: Place, frame: Frame, [px,py]: Point) {
+    const path = this.paths.get(area.id)
+    if (!path) return false
     ctx.save()
     ctx.resetTransform()
+    const hit = ctx.isPointInPath(path,(px-frame.x)/frame.k,(py-frame.y)/frame.k,'evenodd')
+    ctx.restore()
+    return hit
+  }
+
+  /** Hit testing uses original projected geometry, never the pixels' colors. */
+  at(ctx: Context, area: Place, frame: Frame, [px,py]: Point, targets?: ReadonlySet<string>): Place | undefined {
+    const items = area.singlePlace ? [area] : this.atlas.children(area.id)
+    // Names and the corresponding geographic dot are both tap targets.
+    const candidates = targets ? [...targets].map(id=>this.atlas.get(id)) : items
+    const dots = candidates.filter(p => !p.geometry).map(place => {
+      const [x,y] = screen(frame,place.labelPoint ?? place.point)
+      return { place, d: Math.hypot(px-x,py-y) }
+    }).sort((a,b) => a.d-b.d)
+    if (dots[0]?.d <= 13) return dots[0].place
+    ctx.save()
+    ctx.resetTransform()
+    const x=(px-frame.x)/frame.k, y=(py-frame.y)/frame.k
     const hit = items.find(p => {
+      if (p.bounds && (x<p.bounds[0] || x>p.bounds[2] || y<p.bounds[1] || y>p.bounds[3])) return false
       const path = this.paths.get(p.id)
-      return path && ctx.isPointInPath(path,(px-frame.x)/frame.k,(py-frame.y)/frame.k,'evenodd')
+      return path && ctx.isPointInPath(path,x,y,'evenodd')
     })
     ctx.restore()
     return hit

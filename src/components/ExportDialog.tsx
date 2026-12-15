@@ -1,6 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { useLabels } from './Preferences.tsx'
+import './ExportDialog.css'
 
 interface ExportDialogProps {
   render: () => Promise<Blob>
@@ -45,13 +46,15 @@ export function ExportDialog({ render, onClose, fileName, description, choice }:
     const modal = dialog.current!
     const trigger = document.activeElement
     modal.showModal()
+    modal.querySelector<HTMLButtonElement>('.export-choice [aria-pressed="true"]')?.focus({ preventScroll:true })
     return () => {
       modal.close()
       if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
     }
   }, [])
 
-  useEffect(() => {
+  // Invalidate the old download before the newly selected scope can paint.
+  useLayoutEffect(() => {
     let cancelled = false
     let url: string | undefined
     setFailed(false)
@@ -133,8 +136,8 @@ export function ExportDialog({ render, onClose, fileName, description, choice }:
       <header className="export-header">
         <h2 id={titleId}>{t('exportTitle')}</h2>
         {choice && <div className="export-choice">
-          <button type="button" aria-pressed={!choice.local} onClick={()=>choice.select(false)}>{choice.root}</button>
-          <button type="button" aria-pressed={choice.local} onClick={()=>choice.select(true)}>{choice.area}</button>
+          <button type="button" disabled={busy} aria-pressed={!choice.local} onClick={()=>choice.select(false)}>{choice.root}</button>
+          <button type="button" disabled={busy} aria-pressed={choice.local} onClick={()=>choice.select(true)}>{choice.area}</button>
         </div>}
         <button type="button" className="export-close" aria-label={t('closeExport')} onClick={onClose}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"

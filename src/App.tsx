@@ -49,10 +49,11 @@ export function App({ atlas }: { atlas: Atlas }) {
   function open(place: Place, kind: Origin['kind']) {
     setRestore(undefined)
     setRemoved(undefined)
-    if (kind === 'map' && place.parentId && atlas.isLeaf(place.id)) {
+    if (kind === 'map' && place.parentId &&
+      (atlas.isLeaf(place.id) || place.inline || (area === place && place.singlePlace))) {
       const count = store.toggle(place.id)
       if (count) {
-        nav.open(place.parentId)
+        nav.open(area.id)
         setView({area:nav.area})
         setRemoved({place,count,revision:store.snapshot()})
         setAnnouncement(t('removed',name(place),words.stay(count)))
@@ -63,10 +64,18 @@ export function App({ atlas }: { atlas: Atlas }) {
     const origin = { kind, id:place.id, filters, scroll:document.querySelector('.place-list')?.scrollTop || 0 }
     nav.open(place.id)
     if (area !== nav.area) {
-      history.current.set(nav.area.id,origin)
+      // A search can jump several levels at once. Restore the search at its
+      // actual origin and focus the relevant child on intermediate steps.
+      let step = nav.area
+      while (step.parentId && step.parentId !== area.id) {
+        history.current.set(step.id,{kind:'list',id:step.id,filters:empty,scroll:0})
+        step = atlas.get(step.parentId)
+      }
+      history.current.set(step.id,origin)
       setFilters(empty)
       focus.current = 'back'
     }
+    if (kind === 'map' && nav.selected) setFilters(empty)
     if (nav.selected || area === nav.area) focus.current = 'counter'
     setView({area:nav.area,selected:nav.selected})
     setAnnouncement(name(place)+' · '+words.stay(store.totalsFor(place.id).stays))
@@ -91,6 +100,17 @@ export function App({ atlas }: { atlas: Atlas }) {
 
   useLayoutEffect(()=>{
     if (focus.current) {
+      if (selected) {
+        const list = document.querySelector('.place-list')
+        const row = list?.querySelector<HTMLElement>('[data-list-id="'+CSS.escape(selected.id)+'"]')
+        if (row && list) {
+          const frame = list.getBoundingClientRect()
+          const box = row.getBoundingClientRect()
+          if (box.top<frame.top || box.bottom>frame.bottom || selected.inline) {
+            list.scrollTop += box.top-frame.top
+          }
+        }
+      }
       const ids = {counter:'add-stay', back:'return-to-parent', undo:'undo-stay'}
       document.getElementById(ids[focus.current])?.focus({preventScroll:true})
       focus.current = null
@@ -112,7 +132,8 @@ export function App({ atlas }: { atlas: Atlas }) {
     setAnnouncement(name(place)+' · '+words.stay(store.direct(place.id))+'. '+t('total',store.totalsFor(atlas.root.id).stays))
   }
 
-  return <LanguageContext.Provider value={words}><div className="app" onKeyDown={e=>{
+  return <LanguageContext.Provider value={words}><div className="app" data-layout={atlas.definition.layout}
+    data-view={area.singlePlace ? 'single' : !area.parentId ? 'root' : 'detail'} onKeyDown={e=>{
     if (e.key==='Escape' && !modal && area.parentId) { e.preventDefault(); back() }
   }}>
     <header className="masthead">
@@ -132,7 +153,11 @@ export function App({ atlas }: { atlas: Atlas }) {
     <main>
       <MapPanel painter={painter} area={area} selected={selected} revision={revision}
         focusMap={restore?.kind==='map'?restore.id:undefined} onRestored={restored}
-        onOpen={place=>open(place,'map')} onBack={back} onInfo={()=>setModal('info')}/>
+        onOpen={place=>open(place,'map')} onAreaStay={()=>{
+          if (!area.parentId) return
+          open(area,'list')
+          change(area,1)
+        }} onBack={back} onInfo={()=>setModal('info')}/>
       <RegionExplorer area={area} selected={selected} store={store}
         filters={filters} setFilters={setFilters} onOpen={place=>open(place,'list')}
         removed={removed?.revision === revision ? removed.place : undefined} onUndo={undo}
@@ -141,7 +166,7 @@ export function App({ atlas }: { atlas: Atlas }) {
     <span className="sr-only" role="status" aria-atomic="true">{announcement}</span>
     {modal==='export' && <ExportDialog render={render} onClose={()=>setModal(null)}
       choice={area===atlas.root?undefined:{root:name(atlas.root),area:name(area),local:localCard,select:setLocalCard}}
-      fileName={atlas.definition.filename} description={[name(scope),...(scope===atlas.root?[total.children+' '+words.level(atlas.levelForChildren(scope.id),total.children===1)]:[]),
+      fileName={atlas.definition.filename} description={[name(scope),...(atlas.levelForChildren(scope.id)!==atlas.definition.levels.at(-1)?[total.children+' '+words.summaryUnit(atlas,scope,total.children)]:[]),
         total.cities+' '+words.level(atlas.definition.levels.at(-1)!,total.cities===1), words.stay(total.stays)].join(' · ')}/>}
     {modal==='info' && <InfoDialog atlas={atlas} onClose={()=>setModal(null)}/>}
   </div></LanguageContext.Provider>

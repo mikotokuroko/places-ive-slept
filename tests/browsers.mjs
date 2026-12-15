@@ -5,11 +5,14 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { build } from 'vite'
 import { checkLocales } from './locales.mjs'
+import { checkWorld } from './world-browser.mjs'
 import { serve } from './serve.mjs'
 
 const local = !process.argv[2] ? await serve() : undefined
 const url = new URL(local?.url ?? process.argv[2])
 const live = url.protocol === 'https:'
+const includeWorld = !live || url.searchParams.get('atlas')==='world'
+if (includeWorld) url.searchParams.set('atlas','cn')
 const output = resolve('.work',live?'published':'checks')
 await mkdir(output,{recursive:true})
 const key = 'places-ive-slept:v2:cn'
@@ -54,7 +57,7 @@ async function workflow(browser,{name,viewport,mobile}) {
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if (r.status()>=400) errors.push(r.status()+' '+r.url())})
   page.on('request',r=>{
-    if (r.url().startsWith('http') && (!r.url().startsWith(url.href) || r.method()!=='GET' || (new URL(r.url()).search && !/\/data\/(?:cities|china)\.json\?v=2$/.test(r.url())))) external.push(r.url())
+    if (r.url().startsWith('http') && (!r.url().startsWith(new URL('.',url).href) || r.method()!=='GET' || (r.url()!==url.href && new URL(r.url()).search && !/\/data\/(?:cities|china)\.json\?v=2$/.test(r.url())))) external.push(r.url())
   })
   const {map,list,idle,click,open,stats,snapshot}=locations(page,mobile)
   const add=page.locator('#add-stay')
@@ -336,6 +339,7 @@ try {
     const options=config.mobile && existsSync(app)?{executablePath:app}:{}
     const browser=await config.engine.launch({headless:true,...options})
     try {
+      if (includeWorld) await checkWorld(browser,config,new URL('.',url),output)
       await workflow(browser,config)
       await checkLocales(browser,config,url,output)
       if(!config.mobile) {

@@ -47,6 +47,10 @@ function credits(traditional: boolean) {
   return sources.map((source,i) => ({...source,label:labels[i],detail:details[i]}))
 }
 
+export function sourceList(locale: string) {
+  return locale === 'en' ? sources : credits(locale === 'zh-TW')
+}
+
 async function read<T>(url: string): Promise<T> {
   const response = await fetch(url)
   if (!response.ok) throw new Error('Unable to load the map')
@@ -54,7 +58,8 @@ async function read<T>(url: string): Promise<T> {
 }
 
 // Existing v1 and v2 stays for places outside this edition remain on-device.
-const retainedIds: Record<string, string[]> = {
+export const chinaLegacyKeys = ['places-ive-slept:cn:v1','places-ive-slept:v1','places-ive-been:china:v1','places-ive-been:v1']
+export const retainedIds: Record<string, string[]> = {
   'cn:71': ['71', 'TW', 'CN-TW', '台湾', '臺灣', '台灣'],
   'cn:81': ['81', 'HK', 'CN-HK', '香港'],
   'cn:82': ['82', 'MO', 'CN-MO', '澳门', '澳門'],
@@ -94,7 +99,7 @@ export async function loadChina(base: string): Promise<AtlasDefinition> {
     ],
     filename: 'places-ive-slept-cn.png',
     retainedIds,
-    legacyKeys: ['places-ive-slept:cn:v1','places-ive-slept:v1','places-ive-been:china:v1','places-ive-been:v1'],
+    legacyKeys: chinaLegacyKeys,
     labelPolicy: {
       placeFont: '"Atlas Han", "PingFang SC", "Microsoft YaHei", sans-serif',
       cityFont: '"Atlas Han", "PingFang SC", "Microsoft YaHei", sans-serif',

@@ -21,10 +21,10 @@ export function exportSummary(atlas: Atlas, store: StayStore, area = atlas.root,
       return { id: place.id, name: words.name(place), count, fill: stayStyle(count,theme).fill }
     }),
     entries: store.entries().filter(e => scope.has(e.place.id))
-      .sort((a,b)=>Number(atlas.isLeaf(b.place.id))-Number(atlas.isLeaf(a.place.id)))
+      .sort((a,b)=>Number(atlas.countsAsCity(b.place.id))-Number(atlas.countsAsCity(a.place.id)))
       .map(({place,count}) => ({
         id: place.id, name: words.name(place), count,
-        text: words.name(place) + ' ×' + count + (atlas.isLeaf(place.id) ? '' : ' ('+words.t('unspecified')+')'),
+        text: words.name(place) + ' ×' + count + (atlas.countsAsCity(place.id) ? '' : ' ('+words.t('unspecified')+')'),
       })),
   }
 }
@@ -32,13 +32,20 @@ export function exportSummary(atlas: Atlas, store: StayStore, area = atlas.root,
 async function prepareFonts(sample: string, language: string) {
   if (!document.fonts) return
   await Promise.all([
-    document.fonts.load('550 47px "Atlas Display"', productName),
+    document.fonts.load('550 47px "Atlas Display"', productName+sample),
     document.fonts.load('500 47px "Atlas Italic"', 'slept'),
-    document.fonts.load('500 17px "Atlas Sans"', '0123456789×–'),
+    document.fonts.load('500 17px "Atlas Sans"', '0123456789×–'+sample),
     document.fonts.load('500 20px "'+hanFace(language)+'"', sample),
     document.fonts.load('650 43px "'+titleFace(language)+'"', sample),
   ])
   await document.fonts.ready
+}
+
+function fittedFont(ctx: CanvasRenderingContext2D, text: string, family: string,
+  size: number, limit: number, weight = 550) {
+  ctx.font = weight+' '+size+'px '+family
+  const width = ctx.measureText(text).width
+  return weight+' '+(width>limit ? Math.floor(size*limit/width) : size)+'px '+family
 }
 
 export class ExportCard {
@@ -50,69 +57,89 @@ export class ExportCard {
     this.area = area
   }
 
+  /** Keep the original regional print size, but fit wide projections to a landscape sheet. */
+  private mapHeight() {
+    const bounds = this.area.viewBounds ?? this.area.bounds
+    if (this.painter.atlas.definition.layout !== 'global' || !bounds) return 880
+    const [left,top,right,bottom] = bounds
+    const ratio = (bottom-top)/(right-left || 1)
+    return Math.min(880,Math.max(580,Math.round(120*ratio)*10))
+  }
+
   private drawHeading(ctx: CanvasRenderingContext2D, summary: ReturnType<typeof exportSummary>) {
     const { atlas,theme,words } = this.painter
     const { ink,pine,muted } = palettes[theme]
+    const global = atlas.definition.layout === 'global'
     const prefix = 'Places I’ve '
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
     ctx.font = '550 47px ' + displayFont
-    const baseline = inkBaseline(ctx,prefix,65)
+    const baseline = inkBaseline(ctx,prefix,global ? 45 : 65)
     ctx.fillStyle = ink
     ctx.fillText(prefix,45,baseline)
     const end = 45+ctx.measureText(prefix).width
     ctx.font = '500 47px ' + italicFont
     ctx.fillStyle = pine
     ctx.fillText('slept',end,baseline)
+    if (global) {
+      // Long names should never run over map features or the first statistic.
+      const name = words.name(this.area)
+      const family = '"Atlas Display", "'+titleFace(words.language)+'", '+localizedBody(words.language)
+      textAt(ctx,name,46,90,fittedFont(ctx,name,family,27,670),muted,'left')
+    }
     const leaf = atlas.definition.levels.at(-1)!
     const first = atlas.levelForChildren(this.area.id)
     const measures = [
-      ...(first === leaf ? [] : [[summary.children,words.level(first,summary.children===1)]]),
+      ...(first === leaf ? [] : [[summary.children,words.summaryUnit(atlas,this.area,summary.children)]]),
       [summary.cities,words.level(leaf,summary.cities===1)],
       [summary.stays,words.t(summary.stays===1?'stay':'stays').toLowerCase()],
     ]
     measures.forEach(([value,caption],i) => {
       const x = 1075 - (measures.length-1-i)*137
-      textAt(ctx,String(value),x,46,'550 40px ' + displayFont,ink)
+      textAt(ctx,String(value),x,46,fittedFont(ctx,String(value),displayFont,40,128),ink)
       textAt(ctx,String(caption),x,84,'500 17px ' + localizedBody(words.language),muted)
     })
   }
 
-  private drawLegend(ctx: CanvasRenderingContext2D) {
+  private drawLegend(ctx: CanvasRenderingContext2D, y: number) {
     const { theme,words,atlas } = this.painter
     const { ink,muted } = palettes[theme]
     const body = localizedBody(words.language)
-    textAt(ctx,words.t('staysShort'),46,1037,'600 19px ' + body,ink,'left')
+    textAt(ctx,words.t('staysShort'),46,y,'600 19px ' + body,ink,'left')
     let x = 116
     for (const step of scaleFor(theme)) {
       ctx.beginPath()
-      ctx.roundRect(x,1027,25,19,4)
+      ctx.roundRect(x,y-10,25,19,4)
       ctx.fillStyle = step.fill
       ctx.fill()
       ctx.strokeStyle = theme==='dark' ? '#ddcdb179' : step.from ? '#00000022' : '#bbb1a4'
       ctx.lineWidth=1
       ctx.stroke()
-      textAt(ctx,step.label,x + 34,1037,'500 18px ' + body,ink,'left')
+      textAt(ctx,step.label,x + 34,y,'500 18px ' + body,ink,'left')
       x += 77
     }
     const credits = atlas.definition.creditLine.split('\n')
-    credits.forEach((line,i) => textAt(ctx,line,1154,1037+(i-(credits.length-1)/2)*19,'400 14px ' + body,muted,'right'))
+    credits.forEach((line,i) => textAt(ctx,line,1154,y+(i-(credits.length-1)/2)*19,
+      fittedFont(ctx,line,body,14,640,400),muted,'right'))
   }
 
-  private drawEntries(ctx: CanvasRenderingContext2D, summary: ReturnType<typeof exportSummary>) {
+  private drawEntries(ctx: CanvasRenderingContext2D, summary: ReturnType<typeof exportSummary>, y: number) {
     const { words,theme } = this.painter
     const all = summary.entries
     if (!all.length) return
     const font = '500 22px ' + localizedBody(words.language)
     ctx.font = font
     const labels: string[] = []
+    const separator = '   ·   '
     for (const {text} of all) {
-      const line = [...labels,text].join('   ·   ')
-      if (ctx.measureText(line).width > 975) break
+      const remaining = all.length-labels.length-1
+      const line = [...labels,text]
+      if (remaining) line.push(words.t('more',remaining))
+      if (ctx.measureText(line.join(separator)).width > 1108) break
       labels.push(text)
     }
     if (labels.length !== all.length) labels.push(words.t('more',all.length-labels.length))
-    textAt(ctx,labels.join('   ·   '),600,1104,font,palettes[theme].ink)
+    textAt(ctx,labels.join(separator),600,y,font,palettes[theme].ink)
   }
 
   async render(): Promise<Blob> {
@@ -122,7 +149,9 @@ export class ExportCard {
     await Promise.all([prepareFonts(sample,words.language),this.painter.ready])
     const summary = exportSummary(atlas,store,this.area,words,theme)
     const page = document.createElement('canvas')
-    const width = 1200, height = summary.entries.length ? 1150 : 1080
+    const view = { width:1112, height:this.mapHeight() }
+    const mapBottom = 120+view.height
+    const width = 1200, height = mapBottom+(summary.entries.length ? 150 : 80)
     page.width = width*2
     page.height = height*2
     const ctx = page.getContext('2d', { alpha:false })
@@ -131,10 +160,11 @@ export class ExportCard {
     ctx.fillStyle = colors.paper
     ctx.fillRect(0,0,width,height)
     this.drawHeading(ctx,summary)
-    const view = { width:1112, height:880 }
     const frame = cameraFor(atlas,this.area,view)
-    const labels = arrangeLabels(atlas,store,this.area,frame,view,undefined,
-      [{x:0,y:0,width:185,height:104},{x:1000,y:0,width:112,height:140}],words.name,true)
+    const titleOnMap = atlas.definition.layout !== 'global'
+    const reserved = [{x:1000,y:0,width:112,height:140}]
+    if (titleOnMap) reserved.push({x:0,y:0,width:185,height:104})
+    const labels = arrangeLabels(atlas,store,this.area,frame,view,undefined,reserved,words.name,true)
     ctx.save()
     ctx.translate(44,120)
     ctx.beginPath()
@@ -143,13 +173,15 @@ export class ExportCard {
     this.painter.background(ctx,this.area,frame,view)
     this.painter.labels(ctx,labels,view)
     drawCompass(ctx,view.width-62,77,1.12,theme)
-    textAt(ctx,words.name(this.area),43,57,'650 43px "'+titleFace(words.language)+'", "Atlas Han", serif',colors.ink,'left')
+    if (titleOnMap) {
+      textAt(ctx,words.name(this.area),43,57,'650 43px "'+titleFace(words.language)+'", "Atlas Han", serif',colors.ink,'left')
+    }
     ctx.strokeStyle = colors.frame
     ctx.lineWidth=1.5
     ctx.strokeRect(0,0,view.width,view.height)
     ctx.restore()
-    this.drawLegend(ctx)
-    this.drawEntries(ctx,summary)
+    this.drawLegend(ctx,mapBottom+37)
+    this.drawEntries(ctx,summary,mapBottom+104)
     return new Promise((resolve,reject) => page.toBlob(blob => {
       page.width = page.height = 1
       if (!blob || !blob.size) reject(new Error('PNG encoding failed'))

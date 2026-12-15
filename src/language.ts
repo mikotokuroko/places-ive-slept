@@ -4,6 +4,25 @@ export const languages = ['en', 'zh-CN', 'zh-TW'] as const
 export type Language = typeof languages[number]
 
 const messages = {
+  links: ['Project links','项目链接','專案連結'],
+  coffee: ['Buy me a coffee','请我喝杯咖啡','請我喝杯咖啡'],
+  github: ['View this project on GitHub','在 GitHub 上查看项目','在 GitHub 上查看專案'],
+  noCities: ['No cities are listed here. Use the counter above to record a stay.',
+    '此处没有城市列表。请用上方的计数器记录住宿。','此處沒有城市清單。請用上方的計數器記錄住宿。'],
+  globalTitle: ['Countries & regions','国家和地区','國家和地區'],
+  globalSummary: ['Regions','地区','地區'],
+  globalOne: ['region','地区','地區'],
+  globalSearch: ['Search countries or cities','搜索国家、地区或城市','搜尋國家、地區或城市'],
+  globalSelect: ['Choose a country or region.', '选择国家或地区。', '選擇國家或地區。'],
+  howWorld: ['Use + and − on the map to zoom, then drag to move. Select a country or region to open it. Tap a city dot or name to add a stay. Tap it again to remove its stays. Tap land away from the dots to record a country-only stay. Undo restores the full count. Use the list and + and − for repeat stays. Tap outside the area to return. Hong Kong and Macau each have one counter. Tap their outline to mark or unmark them.',
+    '用地图上的 + 和 − 缩放，拖动可移动地图。选择国家或地区查看详情。点按城市圆点或名称记录一次住宿，再按一次移除该城市的全部记录。点按圆点外的陆地可只记录国家或地区。撤销可恢复原次数。用列表中的 + 和 − 调整次数，点按地区外的空白处返回。香港和澳门各自作为一个地点，点按轮廓即可记录或取消。',
+    '使用地圖上的 + 和 − 縮放，拖曳可移動地圖。選擇國家或地區查看詳情。點選城市圓點或名稱記錄一次住宿，再按一次移除該城市的全部紀錄。點選圓點外的陸地可只記錄國家或地區。復原可恢復原次數。在清單中用 + 和 − 調整次數，點選地區外的空白處返回。香港和澳門各自作為一個地點，點選輪廓即可記錄或取消。'],
+  howStates: ['Tap a US state to mark it. Zoom in to see major cities, or select a state to see them in the list.',
+    '点按美国各州即可标记。放大地图可查看部分主要城市，也可以选择州，在列表中查看城市。',
+    '點選美國各州即可標記。放大地圖可查看部分主要城市，也可以選擇州，在清單中查看城市。'],
+  howWorldOnly: ['If your city isn’t listed, use the area counter. A single unspecified stay moves to the first city you add. Existing China stays in this browser carry over to the world map. Each atlas then saves its own records.',
+    '如果列表中没有您要找的城市，可只记录地区。首次添加城市时，单次未指定住宿将转入该城市。首次使用时会复制本浏览器中的中国地图住宿记录，之后各地图独立保存。',
+    '如果清單中沒有您要找的城市，可只記錄地區。首次新增城市時，單次未指定住宿將轉入該城市。首次使用時會複製本瀏覽器中的中國地圖住宿紀錄，之後各地圖獨立儲存。'],
   language: ['Language', '语言', '語言'],
   theme: ['Appearance', '外观', '外觀'],
   light: ['Light', '浅色', '淺色'],
@@ -22,6 +41,10 @@ const messages = {
   total: ['{0} stays in total.', '共住宿 {0} 次。', '共住宿 {0} 次。'],
   map: ['Interactive travel map', '互动旅行地图', '互動旅行地圖'],
   back: ['Back to', '返回', '返回'],
+  mapZoom: ['Map zoom', '地图缩放', '地圖縮放'],
+  zoomIn: ['Zoom in', '放大', '放大'],
+  zoomOut: ['Zoom out', '缩小', '縮小'],
+  fitMap: ['Fit map', '显示全图', '顯示全圖'],
   mapPlaces: ['Map places', '地图地点', '地圖地點'],
   mapKeys: ['Use arrow keys to move and Enter to open a region or toggle a city’s stays. Escape returns to the previous view.',
     '按方向键移动，回车键打开地区或切换城市的住宿记录，Esc 键返回上一级。', '按方向鍵移動，Enter 鍵開啟地區或切換城市的住宿紀錄，Esc 鍵返回上一層。'],
@@ -108,6 +131,13 @@ export class Labels {
 
   level = (level: Level, singular = false) =>
     level.names?.[this.language] ?? (singular ? level.singular : level.plural)
+
+  summaryUnit(atlas: Atlas, area: Place, count: number) {
+    if (area === atlas.root && atlas.definition.layout === 'global') {
+      return this.t(count === 1 ? 'globalOne' : 'globalSummary').toLowerCase()
+    }
+    return this.level(atlas.levelForChildren(area.id),count === 1)
+  }
 
   stay = (n: number) => n === 1 ? this.t('one') : this.t('count',n)
 }

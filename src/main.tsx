@@ -5,6 +5,7 @@ import { savedPreferences } from './components/Preferences.tsx'
 import { App } from './App.tsx'
 import { AtlasRegistry } from './domain/atlas.ts'
 import { loadChina } from './atlases/china.ts'
+import { loadWorld } from './atlases/world.ts'
 
 // Apply the preferred colors before awaiting local geography and fonts.
 const prefs = savedPreferences()
@@ -19,7 +20,8 @@ const root = createRoot(document.getElementById('root')!)
 
 async function start() {
   try {
-    const definition = await loadChina(import.meta.env.BASE_URL)
+    const loader = new URLSearchParams(location.search).get('atlas') === 'cn' ? loadChina : loadWorld
+    const definition = await loader(import.meta.env.BASE_URL)
     const atlas = registry.register(definition)
     root.render(<App atlas={atlas}/>)
   } catch {

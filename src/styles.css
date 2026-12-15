@@ -81,7 +81,8 @@ a{text-decoration-thickness:from-font;text-underline-offset:0.16em}
 }
 .masthead h1{gap:0.75rem;font:550 2.125rem/1.1 var(--display);letter-spacing:-0.02em}
 .masthead h1 span{padding-top:.16em;white-space:nowrap}
-.masthead img{width:2.75rem;height:2.75rem}
+.masthead img{width:2rem;height:2.34rem}
+:root[data-theme="dark"] .masthead img{filter:brightness(1.6) saturate(.75)}
 .masthead em{font:500 1em/1.1 "Atlas Italic",Georgia,serif;color:var(--accent)}
 .display-controls,.picker{display:flex;align-items:center}
 .display-controls{gap:.18rem}
@@ -134,7 +135,36 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(21rem,26vw,25rem);fl
   display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--paper);
   border-inline-start:1px solid var(--line);box-shadow:-4px 0 20px #211e1608;z-index:1;
 }
-.heading-row{flex:none}
+.heading-row{flex:none;min-width:0}
+.explorer .support-links{
+  display:flex;align-items:center;justify-content:space-between;flex:none;grid-column:1 / -1;
+  padding:.25rem var(--panel-pad) calc(.25rem + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:var(--paper);
+}
+.support-links a{
+  display:inline-flex;align-items:center;justify-content:center;gap:.52rem;border-radius:.5rem;
+  min-height:2.6rem;padding-inline:.62rem;color:var(--secondary);font-size:.88rem;font-weight:550;
+  text-decoration:none;transition:color 140ms ease-out,background-color 140ms ease-out;
+}
+.support-links a:first-child{background:var(--hover);color:var(--accent);padding-inline:.85rem;min-height:2.25rem}
+.support-links a:hover{color:var(--strong);background:var(--hover)}
+.support-links a:first-child:hover{background:var(--accent);color:var(--action-ink)}
+.support-links a:last-child{margin-right:-.6rem;min-width:2.6rem}
+.no-cities{grid-column:1/-1;padding:1rem var(--panel-pad);color:var(--secondary);font-size:.95rem;flex:1}
+[data-layout=global] .landscape h2:lang(en) {font-family:var(--display),var(--han-title),serif;letter-spacing:-.02em;font-weight:550}
+[data-layout=global] .landscape h2{overflow-wrap:anywhere;text-wrap:balance}
+[data-layout=global] .landscape h2.medium{font-size:2rem}
+[data-layout=global] .landscape h2.long{font-size:1.52rem}
+[data-layout=global] .place-open bdi:lang(en),[data-layout=global] .stay-name bdi:lang(en){font-family:"Atlas Sans",var(--han);letter-spacing:0}
+[data-layout=global] .place-open bdi{overflow-wrap:anywhere}
+[data-layout=global] .stay-name bdi{overflow-wrap:anywhere;line-height:1.2}
+[data-layout=global] .back bdi:lang(en){font-family:inherit}
+[data-layout=global] .map-tip strong:lang(en){font-family:"Atlas Sans",var(--han)}
+[data-layout=global] .map-tip{white-space:normal;max-width:10.6rem;text-align:center}
+[data-layout=global] .list-heading h3{font-size:1.25rem}
+[data-layout=global] .overview .totals small{font-size:.87rem}
+[data-layout=global] .landscape p{text-shadow:0 0 6px var(--paper),0 0 12px var(--paper),0 0 16px var(--paper)}
+
 .landscape{
   padding:1.7rem var(--panel-pad) 1.35rem;display:flex;flex-direction:column;justify-content:center;
   gap:.55rem;min-height:8.2rem;background:var(--hills) no-repeat right bottom/100% auto;
@@ -288,6 +318,17 @@ dialog header button{display:grid;place-items:center;width:2.7rem;height:2.7rem;
   .storage{min-height:2.55rem;padding-block:.52rem calc(.52rem + env(safe-area-inset-bottom))}
   .detail{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
   .detail .heading-row{padding:.75rem 0 .75rem var(--panel-pad);align-self:start;min-height:4.9rem}
+  [data-layout=global] .detail{grid-template-columns:minmax(0,35%) minmax(0,1fr)}
+  [data-layout=global] .landscape h2.medium{font-size:1.11rem}
+  [data-layout=global] .landscape h2.long{font-size:.96rem}
+  [data-layout=global] .detail .stay-name bdi{font-size:.98rem}
+  [data-layout=global] .detail .stay-name strong{font-size:.9rem}
+  [data-layout=global] .detail .stay-name span{font-size:.77rem}
+  [data-layout=global] .list-heading h3{font-size:1.15rem}
+  [data-layout=global] .detail .edit-box{padding-inline-start:.48rem}
+  [data-layout=global] .detail .edit-box .stay-controls{gap:.05rem}
+  .explorer .support-links{padding-block:.08rem calc(.08rem + env(safe-area-inset-bottom))}
+  .support-links a:first-child{font-size:.82rem;min-height:2rem}
   .detail .landscape h2{font-size:1.4rem}
   .detail .edit-box{padding:.65rem var(--panel-pad) .6rem .9rem}
   .detail .stay-row{min-height:3rem;gap:.15rem}
@@ -333,6 +374,12 @@ dialog header button{display:grid;place-items:center;width:2.7rem;height:2.7rem;
   .detail .edit-box{padding-inline-start:.5rem}
   .detail .stay-controls button{width:2.35rem;height:2.35rem}
   .detail .stay-name{font-size:.85rem}
+  [data-layout=global] .detail .stay-row{flex-wrap:wrap}
+  [data-layout=global] .detail .stay-row .stay-controls{margin-inline-start:auto}
+  [data-layout=global] .detail .stay-name{display:flex;flex-direction:row;align-items:center;justify-content:space-between;width:100%;gap:.4rem}
+  [data-layout=global] .detail .stay-name span{display:none}
+  [data-layout=global] .detail .stay-name bdi{margin-bottom:.27rem}
+  [data-layout=global] .list-heading h3{font-size:1rem}
   .map-foot .legend{font-size:.75rem;gap:.4rem;padding-inline:.5rem}
   .map-foot .legend i{width:.82rem;height:.82rem}
   .map-foot{inset-inline:.5rem}
@@ -348,6 +395,14 @@ dialog header button{display:grid;place-items:center;width:2.7rem;height:2.7rem;
   .totals{flex:1;padding:0}
   .totals dd{font-size:1.45rem}
   .detail .edit-box{padding-block:.35rem}
+  [data-layout=global] .detail{grid-template-columns:minmax(0,34%) minmax(0,1fr)}
+  [data-layout=global] .landscape h2.medium,[data-layout=global] .landscape h2.long{font-size:1rem}
+  [data-layout=global] .detail .stay-name bdi{font-size:.92rem}
+  [data-layout=global] .detail .stay-name span{display:none}
+  [data-layout=global] .detail .edit-box{padding-left:.25rem}
+  .explorer .support-links{padding-block:0}
+  .support-links a{min-height:2.25rem}
+  .support-links a:first-child{min-height:1.95rem}
   .detail .heading-row{padding-block:.4rem;min-height:4.3rem}
   .detail .stay-controls button{width:2.4rem;height:2.4rem}
   .detail .stay-name{font-size:.85rem}
@@ -374,4 +429,67 @@ dialog header button{display:grid;place-items:center;width:2.7rem;height:2.7rem;
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   button:not(:disabled):active,.export-download:active{scale:1}
+}
+
+/* Single-destination places have an outline and a counter, no empty city index. */
+[data-view=single] .support-links{margin-top:auto}
+[data-view=single] .heading-row h2{font-size:2.35rem}
+.detail .no-cities{grid-row:2 / 4}
+[data-layout=global] .landscape:has(.medium,.long) h2{text-shadow:0 0 5px var(--paper),0 0 13px var(--paper)}
+@media(max-width:830px) and (min-height:581px),(max-width:599px) {
+  [data-layout=global] {min-height:35rem}
+  [data-layout=global][data-view=root] main {grid-template-rows:clamp(13rem,min(48dvh,103vw,100dvh - 24rem),32rem) minmax(0,1fr)}
+  [data-layout=global][data-view=detail] main {grid-template-rows:clamp(13rem,min(46dvh,95vw,100dvh - 25rem),32rem) minmax(0,1fr)}
+  [data-layout=global][data-view=single] main{grid-template-rows:minmax(12rem,1fr) auto}
+  [data-view=single] .detail{grid-template-rows:auto auto}
+  [data-view=single] .detail .heading-row{align-self:center;min-height:4.2rem}
+  [data-view=single] .detail .heading-row h2{font-size:1.35rem}
+  [data-view=single] .detail .edit-box{align-self:center}
+  [data-layout=global] .detail .stay-name bdi{font-size:.94rem}
+}
+@media(max-width:599px) and (max-height:720px) {
+  [data-layout=global] .masthead{padding-block:.35rem}
+  [data-layout=global] .detail .heading-row{min-height:4.1rem;padding-block:.48rem}
+  [data-layout=global] .overview .heading-row{padding-block:.4rem}
+  [data-layout=global] .detail .edit-box{padding-block:.39rem}
+  [data-layout=global] .detail .edit-note{display:none}
+  [data-layout=global] .list-heading{padding-block:0}
+  [data-layout=global] .list-heading h3{font-size:1.09rem}
+  [data-layout=global] .search{height:2.45rem}
+  [data-layout=global] .search input{height:100%}
+}
+@media(max-height:580px) and (min-width:600px) {
+  [data-view=single] .detail{grid-template-rows:auto 1fr}
+  [data-layout=global] .detail .stay-row{display:flex;flex-direction:column;align-items:flex-end;gap:.16rem}
+  [data-layout=global] .detail .stay-name bdi{white-space:normal;text-align:right}
+  [data-layout=global] .detail .stay-name{width:100%;text-align:right}
+  [data-layout=global] .detail .stay-controls button{height:2.25rem;width:2.3rem}
+  [data-layout=global] .detail .heading-row{align-self:center;padding:.5rem 0 .5rem .7rem}
+  [data-layout=global] .detail .landscape h2{font-size:1.13rem}
+  [data-layout=global] .detail .landscape h2.long{font-size:.94rem}
+}
+
+/* Zoom and pan are scoped to the map, leaving page and list scrolling native. */
+[data-layout=global] .map-viewport canvas,[data-layout=global] .map-target{touch-action:none;user-select:none;-webkit-user-select:none}
+[data-layout=global] .map-viewport canvas:not(.is-hot){cursor:grab}
+[data-layout=global] .map-viewport[data-dragging=true] *{cursor:grabbing}
+.map-zoom{
+  position:absolute;right:1.5rem;bottom:5.7rem;z-index:1;display:grid;
+  padding:2px;background:var(--paper);border-radius:.75rem;box-shadow:var(--raise);border:1px solid #43311b29
+}
+.map-zoom button{width:2.55rem;height:2.55rem;display:grid;place-items:center;position:relative;border-radius:.64rem}
+.map-zoom button+button:before{content:"";height:1px;background:var(--line);position:absolute;inset:0 .5rem auto}
+.map-zoom button:hover:enabled{background:var(--hover)}
+.map-zoom button:focus-visible{outline-offset:-1px}
+@media(max-width:1050px){.map-zoom{right:1rem;bottom:4.7rem}}
+@media(max-width:830px),(max-height:580px){
+  .map-zoom{right:.7rem;bottom:3.8rem}
+  .map-zoom button{width:2.4rem;height:2.4rem}
+}
+@media(max-width:365px){.map-zoom{right:.5rem}}
+.place-list li.nested{padding-inline-start:1.4rem}
+.list-heading{gap:.5rem}
+.visited-switch{flex-shrink:0}
+@media(max-height:580px) and (min-width:600px){
+  [data-layout=global] .list-heading h3{font-size:1.05rem}
 }

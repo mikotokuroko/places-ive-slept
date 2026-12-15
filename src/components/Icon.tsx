@@ -3,6 +3,7 @@ const icons = {
   moon: <path d="M20.7 14A9.1 9.1 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/>,
   language: <><path d="M2 5h12M8 2v3m3.5 0C10.7 10 7 14 3 16M5 9c1.1 2.2 3.2 4.4 5.5 5.7M12 21l4.7-12L22 21m-8.3-4h6.5"/></>,
   image: <><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m4 17 4-4 3.6 3.6 4.9-6L21 15"/></>,
+  fit: <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>,
   plus: <path d="M12 5v14M5 12h14"/>,
   minus: <path d="M5 12h14"/>,
   search: <><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></>,

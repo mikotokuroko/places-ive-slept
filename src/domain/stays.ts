@@ -21,6 +21,30 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
     ? value as Record<string, unknown> : undefined
 }
 
+function firstSaved(storage: StoragePort, current: string, older: string[] = []) {
+  for (const key of [current,...older]) {
+    const value = storage.getItem(key)
+    if (value !== null) return value
+  }
+  return null
+}
+
+type Snapshot = { data: Record<string,unknown>; legacy: boolean } | 'corrupt' | 'newer'
+
+/** Decode both editions through one schema. Never assume the shape of future records. */
+function decodeSnapshot(text: string, atlasId: string): Snapshot {
+  let input: unknown
+  try { input = JSON.parse(text) } catch { return 'corrupt' }
+  const record = asRecord(input)
+  if (record?.version !== undefined && record.version !== 2 && record.version !== 1) return 'newer'
+  if (record?.atlas !== undefined && record.atlas !== atlasId) return 'corrupt'
+  const legacy = record?.version !== 2
+  const raw = legacy ? (record?.visited ?? record?.regions ?? record?.counts ?? input) : record?.counts
+  const data = legacy && Array.isArray(raw)
+    ? Object.fromEntries(raw.filter(v => typeof v === 'string').map(v => [v, true])) : asRecord(raw)
+  return data ? {data,legacy} : 'corrupt'
+}
+
 /**
  * Each record is a direct stay count, never a cached sum. A regional stay has no
  * assigned city. A single unnamed first stay can be assigned to the first child.
@@ -59,41 +83,44 @@ export class StayStore {
     if (!this.storage) { this.status = 'unavailable'; return }
     let text: string | null
     try {
-      text = this.storage.getItem(this.key)
-      if (text === null) {
-        for (const oldKey of this.atlas.definition.legacyKeys ?? []) {
-          text = this.storage.getItem(oldKey)
-          if (text !== null) break
-        }
-      }
+      text = firstSaved(this.storage,this.key,this.atlas.definition.legacyKeys)
     } catch { this.status = 'unavailable'; return }
-    if (text === null) return
+    if (text === null) {
+      this.restorePreviousEdition()
+      return
+    }
     this.read(text)
+  }
+
+  /** Copy valid direct counts from an earlier atlas. Never modify the source key. */
+  private restorePreviousEdition() {
+    const origin = this.atlas.definition.previousEdition
+    if (!origin || !this.storage) return
+    try {
+      const text = firstSaved(this.storage,'places-ive-slept:v2:' + origin.atlasId,origin.legacyKeys)
+      if (!text) return
+      const source = decodeSnapshot(text,origin.atlasId)
+      if (typeof source === 'string') return
+      for (const [oldId, value] of Object.entries(source.data)) {
+        const id = origin.placeId(oldId)
+        if (!id || id === this.atlas.root.id || !this.atlas.index.has(id)) continue
+        const n = value === true ? 1 : value
+        if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1 || n > MAX_COUNT) continue
+        this.counts.set(id, Math.min(MAX_COUNT, this.direct(id) + n))
+      }
+    } catch { /* Invalid prior data never blocks a new atlas. */ }
   }
 
   private read(text: string | null) {
     this.status = 'saved'
     if (text === null) { this.counts.clear(); this.retained.clear(); this.totals.clear(); return }
-    let input: unknown
-    try { input = JSON.parse(text) } catch { this.status = 'corrupt'; return }
-    const record = asRecord(input)
-    if (record?.version !== undefined && record.version !== 2 && record.version !== 1) {
-      this.status = 'newer'
-      return
-    }
-    const legacy = record?.version !== 2
-    if (record?.atlas !== undefined && record.atlas !== this.atlas.definition.id) {
-      this.status = 'corrupt'
-      return
-    }
-    const raw = legacy ? (record?.visited ?? record?.regions ?? record?.counts ?? input) : record?.counts
-    const data = legacy && Array.isArray(raw)
-      ? Object.fromEntries(raw.filter(v => typeof v === 'string').map(v => [v, true])) : asRecord(raw)
-    if (!data) { this.status = 'corrupt'; return }
+    const snapshot = decodeSnapshot(text,this.atlas.definition.id)
+    if (typeof snapshot === 'string') { this.status = snapshot; return }
+    const { data, legacy } = snapshot
     const next = new Map<string, number>()
     const retained = new Map<PlaceId, number>()
     for (const [key, value] of Object.entries(data)) {
-      const id = legacy ? this.atlas.fromLegacy(key) : key
+      const id = legacy ? this.atlas.fromLegacy(key) : this.atlas.definition.mergedIds?.[key] ?? key
       const inactive = id && Object.hasOwn(this.atlas.definition.retainedIds ?? {}, id)
       if (!id || (!inactive && !this.atlas.index.has(id)) || id === this.atlas.root.id) {
         this.status = 'corrupt'
@@ -104,7 +131,10 @@ export class StayStore {
         this.status = 'corrupt'
         continue
       }
-      if (n) (inactive ? retained : next).set(id, n)
+      if (n) {
+        const destination = inactive ? retained : next
+        destination.set(id, Math.min(MAX_COUNT, (destination.get(id) ?? 0) + n))
+      }
     }
     this.counts = next
     this.retained = retained
@@ -145,7 +175,7 @@ export class StayStore {
       result.places += sub.places
     }
     if (direct > 0 && !result.children) result.places++
-    if (!children.length && direct > 0) result.cities++
+    if (this.atlas.countsAsCity(id) && direct > 0) result.cities++
     this.totals.set(id, result)
     return result
   }
@@ -174,10 +204,10 @@ export class StayStore {
     return true
   }
 
-  /** A map tap affects only a leaf, never an area opened for browsing. */
+  /** Browsing a parent never changes its total. Only direct stay targets toggle. */
   toggle(id: PlaceId): number {
     const place = this.atlas.get(id)
-    if (!place.parentId || !this.atlas.isLeaf(id)) throw new Error('Expected a leaf place')
+    if (!place.parentId || !this.atlas.canToggle(id)) throw new Error('Expected a direct stay target')
     const removed = this.direct(id)
     if (removed) {
       this.counts.delete(id)
@@ -191,7 +221,7 @@ export class StayStore {
   /** Restore the exact count without reassigning any other stay. */
   restoreRemoved(id: PlaceId, count: number, revision: number): boolean {
     if (revision !== this.revision || this.direct(id) || !this.atlas.get(id).parentId ||
-        !this.atlas.isLeaf(id) || !Number.isSafeInteger(count) || count < 1 || count > MAX_COUNT) return false
+        !this.atlas.canToggle(id) || !Number.isSafeInteger(count) || count < 1 || count > MAX_COUNT) return false
     this.counts.set(id, count)
     this.commit()
     return true

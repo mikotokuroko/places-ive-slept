@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
 import type { Place, Point } from '../domain/atlas.ts'
+import { connectGestures } from '../map/gestures.ts'
 import { MapController } from '../map/MapController.ts'
+import type { MapZoom } from '../map/MapZoom.ts'
 import type { Placement } from '../map/MapController.ts'
 import type { MapPainter } from '../map/MapPainter.ts'
 import { scaleFor } from '../map/scale.ts'
@@ -15,6 +17,7 @@ interface Props {
   focusMap?: string
   onRestored: () => void
   onOpen: (place: Place) => void
+  onAreaStay: () => void
   onBack: () => void
   onInfo: () => void
 }
@@ -34,24 +37,28 @@ function Legend({ painter }: { painter:MapPainter }) {
   </div>
 }
 
-export function MapPanel({ painter, area, selected, revision, focusMap, onRestored, onOpen, onBack, onInfo }: Props) {
+export function MapPanel({ painter, area, selected, revision, focusMap, onRestored, onOpen, onAreaStay, onBack, onInfo }: Props) {
   const { atlas, words } = painter
   const { t,name } = words
   const locale = words.placeLocale(atlas)
   const canvas = useRef<HTMLCanvasElement>(null)
   const controller = useRef<MapController | undefined>(undefined)
+  const cameras = useRef(new Map<string,MapZoom>())
   const buttons = useRef(new Map<string,HTMLButtonElement>())
   const [placement,setPlacement] = useState<Placement>({labels:[],scale:0})
   const [hover,setHover] = useState<Place>()
   const [keyboardId,setKeyboardId] = useState<string>()
-  const { labels } = placement
-  const tabId = labels.find(l=>l.place.id===keyboardId)?.place.id ?? selected?.id ?? labels[0]?.place.id
+  const { labels,zoom=1 } = placement
+  const pannable = atlas.definition.layout === 'global'
+  const tabId = labels.find(l=>l.place.id===keyboardId && l.visible)?.place.id ??
+    labels.find(l=>l.place===selected && l.visible)?.place.id ?? labels.find(l=>l.visible)?.place.id ?? labels[0]?.place.id
   const popup = labels.find(l => l.place.id === hover?.id)
 
   useLayoutEffect(() => {
-    const map = new MapController(canvas.current!,painter,setPlacement)
+    const map = new MapController(canvas.current!,painter,setPlacement,cameras.current)
     controller.current = map
-    return () => map.destroy()
+    const detach = pannable ? connectGestures(canvas.current!.parentElement!,map,()=>setHover(undefined)) : undefined
+    return () => { detach?.(); map.destroy() }
   },[painter])
 
   useLayoutEffect(() => {
@@ -82,10 +89,30 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
     if (event.currentTarget.dataset.moving !== 'false' || !controller.current) return
     const place = controller.current.hit(localPoint(event))
     if (place) enter(place)
-    else if (area.parentId) leaveArea()
+    else if (area.parentId) {
+      if (controller.current.inDestinationArea(localPoint(event))) {
+        setHover(undefined)
+        onAreaStay()
+      } else leaveArea()
+    }
+  }
+
+  function scaleBy(factor: number, id?: string) {
+    // Zoom around what the user can see. After a pan the selected place
+    // may be far outside the viewport.
+    const target = labels.find(label=>label.place.id === (id ?? selected?.id) && (id || label.visible)) ??
+      labels.find(label=>label.place.id === selected?.parentId && label.visible) ??
+      labels.find(label=>label.direct === 'destination' && label.visible && label.count)
+    controller.current?.adjustZoom(factor,target?.anchor)
   }
 
   function move(e: KeyboardEvent<HTMLButtonElement>, id: string) {
+    if (pannable && ['+','=','-','0'].includes(e.key)) {
+      e.preventDefault()
+      if (e.key === '0') controller.current?.resetZoom()
+      else scaleBy(e.key === '-' ? 1/1.55 : 1.55,id)
+      return
+    }
     const directions: Record<string,Point> = { ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1] }
     const index = labels.findIndex(l => l.place.id===id)
     if (index === -1) return
@@ -102,16 +129,27 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
       }).filter(n => Number.isFinite(n.score)).sort((a,b) => a.score-b.score)[0]?.item
     } else return
     e.preventDefault()
-    if (next) buttons.current.get(next.place.id)?.focus({preventScroll:true})
+    if (next) {
+      if (pannable) controller.current?.reveal(next.anchor)
+      buttons.current.get(next.place.id)?.focus({preventScroll:true})
+    }
   }
 
   const parent = area.parentId ? atlas.get(area.parentId) : undefined
   return <section className="map-panel" aria-label={t('map')}>
-    <div className="map-viewport" onMouseLeave={()=>setHover(undefined)}>
+    <div className="map-viewport" data-zoom={zoom.toFixed(3)} onMouseLeave={()=>setHover(undefined)}>
       <canvas ref={canvas} aria-hidden="true" className={hover ? 'is-hot' : parent ? 'can-return' : ''}
         onClick={activateCanvas}
-        onMouseMove={e=>setHover(controller.current?.hit(localPoint(e)))}
+        onMouseMove={e=>{if (!e.buttons) setHover(controller.current?.hit(localPoint(e)))}}
       />
+      {pannable && <div className="map-zoom" role="group" aria-label={t('mapZoom')}>
+        <button type="button" aria-label={t('zoomIn')} title={t('zoomIn')} disabled={zoom>=(parent ? 16 : 96)}
+          onClick={()=>scaleBy(1.55)}><Icon name="plus" size={20}/></button>
+        <button type="button" aria-label={t('zoomOut')} title={t('zoomOut')} disabled={zoom<=1}
+          onClick={()=>scaleBy(1/1.55)}><Icon name="minus" size={20}/></button>
+        <button type="button" aria-label={t('fitMap')} title={t('fitMap')}
+          onClick={()=>controller.current?.resetZoom()}><Icon name="fit" size={17}/></button>
+      </div>}
       {parent && <button type="button" id="return-to-parent" className="back"
         onClick={leaveArea}>
         <Icon name="left" size={18}/>
@@ -122,7 +160,7 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
         {labels.map(l => <button key={l.place.id} type="button" data-map-id={l.place.id}
           tabIndex={l.place.id === tabId ? 0 : -1}
           aria-label={name(l.place)+', '+words.stay(l.count)}
-          aria-pressed={atlas.isLeaf(l.place.id) ? l.count > 0 : undefined}
+          aria-pressed={atlas.isLeaf(l.place.id) || l.place.inline || (l.place === area && area.singlePlace) ? l.count > 0 : undefined}
           aria-current={selected===l.place?'true':undefined}
           className={'map-target'+(l.visible?'':' no-caption')}
           ref={b=>{if(b) buttons.current.set(l.place.id,b); else buttons.current.delete(l.place.id)}}

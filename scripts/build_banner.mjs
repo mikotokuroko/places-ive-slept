@@ -3,15 +3,15 @@
 import { chromium } from 'playwright'
 import { readFile, writeFile } from 'node:fs/promises'
 
-const data = JSON.parse(await readFile('public/data/china.json','utf8'))
+const data = JSON.parse(await readFile('public/data/world.json','utf8'))
 const asset = async (path,mime) => 'data:'+mime+';base64,'+(await readFile('public/'+path)).toString('base64')
 const input = {
-  fonts: await Promise.all(['newsreader','newsreader-italic','notoserifsc'].map(n=>asset('fonts/'+n+'.woff2','font/woff2'))),
+  fonts: await Promise.all(['newsreader','newsreader-italic','dmsans'].map(n=>asset('fonts/'+n+'.woff2','font/woff2'))),
   mark: await asset('assets/mark.svg','image/svg+xml'),
-  relief: await asset('data/relief.webp','image/webp'),
-  terrain: data.reliefBounds, outline:data.outline, grid:data.grid, rivers:data.rivers,
+  relief: await asset('data/world-relief.webp','image/webp'),
+  terrain: data.nodes[0].bounds, grid:data.grid,
   bounds:data.nodes[0].bounds,
-  shapes:data.nodes.filter(n=>n.parentId==='cn:root').map(n=>n.geometry),
+  shapes:data.nodes.filter(n=>n.parentId==='world:root').map(n=>n.geometry),
 }
 const browser = await chromium.launch()
 try {
@@ -41,11 +41,11 @@ try {
     ctx.fillStyle=sky
     ctx.fillRect(0,0,1200,630)
 
-    // The same Albers map as the editor, rendered against a paper sky.
+    // Render unmarked geography in the editor’s Equal Earth projection.
     const [x0,y0,x1,y1]=input.bounds
-    const k = Math.min(596/(x1-x0),508/(y1-y0))
+    const k = Math.min(620/(x1-x0),445/(y1-y0))
     ctx.save()
-    ctx.translate(860-k*(x0+x1)/2,313-k*(y0+y1)/2)
+    ctx.translate(854-k*(x0+x1)/2,322-k*(y0+y1)/2)
     ctx.scale(k,k)
     ctx.lineJoin='round'
     ctx.lineWidth=1/k
@@ -58,7 +58,7 @@ try {
     ctx.fillStyle=mist
     ctx.fillRect(0,0,1200,630)
     ctx.beginPath()
-    ctx.arc(825,206,146,0,Math.PI*2)
+    ctx.arc(869,212,123,0,Math.PI*2)
     ctx.fillStyle='#d9a360'
     ctx.fill()
 
@@ -87,10 +87,10 @@ try {
     mountain([[-2,594],[122,605],[336,666],[615,607],[895,667],[1041,616],[1202,579]],'#575342',16)
 
     ctx.save()
-    ctx.translate(860-k*(x0+x1)/2,313-k*(y0+y1)/2)
+    ctx.translate(854-k*(x0+x1)/2,322-k*(y0+y1)/2)
     ctx.scale(k,k)
     ctx.lineJoin='round'
-    const outline=new Path2D(input.outline)
+    const outline=new Path2D(input.shapes.join(''))
     ctx.fillStyle='#79785d'
     ctx.fill(outline,'evenodd')
     ctx.clip(outline,'evenodd')
@@ -101,21 +101,18 @@ try {
     ctx.globalCompositeOperation='source-over'
     ctx.globalAlpha=1
     for (const shape of input.shapes) {
-      ctx.lineWidth=1.2/k
+      ctx.lineWidth=.52/k
       ctx.strokeStyle='#f9f2d9ae'
       ctx.stroke(new Path2D(shape))
     }
-    ctx.strokeStyle='#f9f2d94a'
-    ctx.lineWidth=1.1/k
-    ctx.stroke(new Path2D(input.rivers))
     ctx.restore()
 
-    ctx.drawImage(mark,74,96,75,75)
+    ctx.drawImage(mark,76,97,44,53)
     ctx.fillStyle='#575342'
-    ctx.font='38px Title'
-    ctx.fillText('中国',167,146)
+    ctx.font='500 32px Title'
+    ctx.fillText('World',139,135)
     ctx.fillStyle='#211e16'
-    ctx.font='106px Display'
+    ctx.font='99px Display'
     ctx.letterSpacing='-3px'
     ctx.fillText('Places I’ve',75,300)
     ctx.fillStyle='#825c42'

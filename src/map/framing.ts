@@ -10,6 +10,8 @@ export interface Label extends Rect {
   text: string
   font: number
   dot: boolean
+  printed?: boolean
+  direct?: 'country' | 'destination'
   external: boolean
   visible: boolean
   count: number
@@ -22,7 +24,7 @@ export function screen(frame: Frame, point: Point): Point {
 
 export function cameraFor(atlas: Atlas, area: Place, viewport: Size): Frame {
   const { width, height } = viewport
-  const [l,t,r,b] = area.bounds ?? atlas.root.bounds!
+  const [l,t,r,b] = area.viewBounds ?? area.bounds ?? atlas.root.bounds!
   const minimum = atlas.definition.labelPolicy.minimumFrame ?? 0.001
   const overview = area === atlas.root
   const margin = Math.min(width, height) * (overview ? 0.045 : 0.065)
@@ -117,7 +119,7 @@ export function leaderTo(a: Point, rect: Rect): Leader {
  * more text. Every outline remains interactive even if its name won't fit.
  */
 function interiorLabels(atlas: Atlas, store: StayStore, area: Place, frame: Frame,
-  viewport: Size, selectedId: string | undefined, reserved: Rect[], name: (place:Place)=>string): Label[] {
+  viewport: Size, selectedId: string | undefined, reserved: Rect[], name: (place:Place)=>string, printCounts: boolean): Label[] {
   const compact = viewport.width < 570 || viewport.height < 390
   const maxFont = compact ? 13 : viewport.width < 900 ? 15 : 17
   const minFont = compact ? 11 : 12
@@ -128,14 +130,14 @@ function interiorLabels(atlas: Atlas, store: StayStore, area: Place, frame: Fram
     const count = store.totalsFor(place.id).stays
     const selected = place.id === selectedId
     const radius = (place.radius ?? 100) * frame.k
-    const text = name(place)
+    const text = name(place) + (printCounts && count ? ' ×' + count : '')
     const font = Math.round(Math.max(minFont, Math.min(maxFont, 10 + radius * 0.27)))
-    const width = Math.ceil(text.length*font) + 3
+    const width = nameWidth(text,font) + 4
     const height = font + 5
     const label: Label = {
       place, anchor, count, selected, x:anchor[0]-width/2, y:anchor[1]-height/2,
       width, height, text, font,
-      dot:false, external:false, visible:false,
+      dot:false, external:false, visible:false, printed:printCounts,
     }
     return { label, radius }
   })
@@ -155,12 +157,147 @@ function interiorLabels(atlas: Atlas, store: StayStore, area: Place, frame: Fram
   return records.map(item => item.label)
 }
 
+let meter: CanvasRenderingContext2D | null
+function nameWidth(text: string, font: number) {
+  if (typeof document === 'undefined') return text.length * font
+  meter ??= document.createElement('canvas').getContext('2d')
+  if (!meter) return text.length * font
+  meter.font = '520 ' + font + 'px "Atlas Sans", "Atlas Han", sans-serif'
+  return Math.ceil(meter.measureText(text).width)
+}
+
+/** Country names fit their interior. Local destinations use direct, tap-sized
+ * text at a sourced coordinate with small offsets only to resolve conflicts. */
+function directLabels(atlas: Atlas, store: StayStore, area: Place, frame: Frame,
+  viewport: Size, selectedId: string | undefined, reserved: Rect[], name: (place:Place)=>string, printCounts: boolean,
+  promote = false, destinations?: readonly Place[]): Label[] {
+  const compact = viewport.width < 570 || viewport.height < 390
+  const overview = area === atlas.root || !!area.singlePlace
+  const occupied = [...reserved]
+  const children = destinations ?? (area.singlePlace ? [area] : atlas.children(area.id))
+  const labels = children.map(place=>{
+    const anchor = screen(frame,place.labelPoint ?? place.point)
+    const count = store.totalsFor(place.id).stays
+    const selected = selectedId === place.id
+    const radius = (place.radius ?? 0) * frame.k
+    const title = name(place)
+    const caption = overview ? (atlas.definition.labelPolicy.abbreviations?.[title] ?? title) : title
+    const text = caption + (printCounts && count ? ' ×' + count : '')
+    let font = overview ? Math.round(Math.max(compact?10:11, Math.min(compact?13:16, 10+radius*.14))) : compact?13:16
+    const available = Math.max(0, Math.min(viewport.width - 18, Math.max(68,viewport.width*.68)))
+    while (font > 11 && nameWidth(text,font)+14 > available) font--
+    const width = nameWidth(text,font) + (overview ? 4 : 9)
+    const height = font + (overview ? 4 : compact ? 11 : 13)
+    const label: Label = { place,anchor,count,selected,text,font,width,height,
+      x:anchor[0]-width/2,y:anchor[1]-height/2,
+      dot:!overview && !printCounts,external:false,visible:false,printed:printCounts,direct:overview?'country':'destination' }
+    return { label,radius }
+  })
+  // Suppress only crowded secondary dots at low zoom. Zoom, a saved stay
+  // or choosing a destination from the list always makes it available again.
+  if (!overview && !printCounts) {
+    const active: Point[] = []
+    for (const {label} of labels) {
+      const [x,y] = label.anchor
+      const priority = label.place.priority ?? 0
+      if (priority >= 4 && !label.count && !label.selected &&
+        active.some(([ax,ay])=>Math.hypot(ax-x,ay-y)<(compact?23:18))) {
+        label.dot=false
+      } else active.push(label.anchor)
+    }
+  }
+  const points = labels.filter(({label})=>label.dot).map(({label})=>({
+    x:label.anchor[0]-4,y:label.anchor[1]-4,width:8,height:8,
+  }))
+  const preferred = overview || promote || printCounts
+  const order = [...labels].sort((a,b)=>
+    (preferred && Number(b.label.selected)-Number(a.label.selected)) ||
+    (preferred && Number(b.label.count>0)-Number(a.label.count>0)) ||
+    (a.label.place.priority ?? 99)-(b.label.place.priority ?? 99) ||
+    b.radius-a.radius)
+  for (const {label,radius} of order) {
+    const {width,height,anchor:[ax,ay]}=label
+    if (!overview && !printCounts && !label.dot) continue
+    if (ax < 0 || ay < 0 || ax > viewport.width || ay > viewport.height) continue
+    const priorityLimit = frame.k > .036 ? 32 : compact ? 12 : 24
+    const prominent = label.place.priority !== undefined && label.place.priority < priorityLimit
+    if (overview && !area.singlePlace && !label.count && !prominent &&
+      (radius < (compact?3.6:5) || width > radius*3.2+10)) continue
+    const gap = overview ? compact ? 2 : 5 : 1.5
+    const dx=Math.min(width*.38,compact?22:34), dy=height*.64
+    const side = width/2+6, above=height/2+5.5
+    const tries = overview ? [[0,0]] : label.dot ?
+      [[side,0],[-side,0],[0,-above],[0,above],[side,-dy],[-side,-dy],[side,dy],[-side,dy],
+        [dx,-above],[-dx,-above],[dx,above],[-dx,above]] :
+      [[0,0],[0,-dy],[0,dy],[dx,0],[-dx,0],[dx,-dy],[-dx,-dy],[dx,dy],[-dx,dy],
+        [dx*1.65,-dy],[-dx*1.65,-dy],[dx*1.65,dy],[-dx*1.65,dy]]
+    if (!overview && !label.dot) {
+      // Tuck a nearby name against an occupied row before moving it farther.
+      const nudges = occupied.flatMap(other => {
+        if (!overlap(label,other,gap)) return []
+        return [other.y-height/2-gap-ay, other.y+other.height+height/2+gap-ay]
+      }).filter(y=>Math.abs(y)<=dy).sort((a,b)=>Math.abs(a)-Math.abs(b))
+      tries.splice(1,0,...nudges.map(y=>[0,y]))
+    }
+    // A back button or compass must never hide the selected destination.
+    if (!overview) for (const box of reserved) {
+      if (!overlap(label,box,2)) continue
+      const below = box.y + box.height + height / 2 + 3 - ay
+      const side = box.x < ax ? box.x + box.width + width / 2 + 3 - ax : box.x - width / 2 - 3 - ax
+      tries.push(...[[0,below],[side,0]].sort(([x,y],[u,v])=>Math.hypot(x,y)-Math.hypot(u,v)))
+    }
+    for (const [x,y] of tries) {
+      let left=ax+x-width/2, top=ay+y-height/2
+      if (!overview) {
+        left=Math.max(4,Math.min(viewport.width-width-4,left))
+        top=Math.max(4,Math.min(viewport.height-height-4,top))
+      }
+      const rect={x:left,y:top,width,height}
+      if (left<3 || left+width>viewport.width-3 || top<3 || top+height>viewport.height-3) continue
+      if (occupied.some(other=>overlap(rect,other,gap))) continue
+      if (label.dot && points.some(other=>overlap(rect,other,.6))) continue
+      label.x=left
+      label.y=top
+      label.visible=true
+      occupied.push(label)
+      break
+    }
+  }
+  // Keep visible city targets stable through a tap. Change priority only
+  // for a destination that couldn't be shown in its ordinary position.
+  if (!preferred && labels.some(({label})=>(label.count || label.selected) && !label.visible)) {
+    return directLabels(atlas,store,area,frame,viewport,selectedId,reserved,name,printCounts,true,destinations)
+  }
+  return labels.map(item=>item.label)
+}
+
 /** Overview callouts preserve exact anchors for small offshore and coastal regions. */
 export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame: Frame,
   viewport: Size, selectedId?: string, reserved: Rect[] = [], name: (place:Place)=>string = p=>p.name,
   printCounts = false): Label[] {
+  if (area.composite) {
+    const zoom = frame.k / cameraFor(atlas,area,viewport).k
+    // At the default scale a city caption could cover several states and
+    // steal the next tap. Keep them in the list until there is room to zoom.
+    const cities = printCounts || zoom < (viewport.width<570 ? 1.9 : 1.35) ? [] :
+      atlas.children(area.id).flatMap(region=>atlas.children(region.id))
+    const points = directLabels(atlas,store,area,frame,viewport,selectedId,reserved,name,false,false,cities)
+    const busy = [...reserved,...points.filter(label=>label.visible), ...points.filter(l=>l.dot).map(l=>({
+      x:l.anchor[0]-6,y:l.anchor[1]-6,width:12,height:12,
+    }))]
+    const caption = (place: Place) => {
+      const ideal = name(place)
+      const available = (place.radius ?? 0) * frame.k * 2.7
+      return zoom >= 1.35 && nameWidth(ideal,16)<available ? ideal : place.shortName ?? ideal
+    }
+    const regions = interiorLabels(atlas,store,area,frame,viewport,selectedId,busy,caption,printCounts)
+    return [...regions,...points]
+  }
+  if (atlas.definition.layout === 'global' && (area === atlas.root || atlas.children(area.id).every(p=>!p.geometry))) {
+    return directLabels(atlas,store,area,frame,viewport,selectedId,reserved,name,printCounts)
+  }
   if (atlas.children(area.id).every(p=>p.geometry && p.labelPoint)) {
-    return interiorLabels(atlas,store,area,frame,viewport,selectedId,reserved,name)
+    return interiorLabels(atlas,store,area,frame,viewport,selectedId,reserved,name,printCounts)
   }
   const { width, height } = viewport
   const compact = width < 570 || height < 390
@@ -169,13 +306,14 @@ export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame
   const items = atlas.children(area.id).map(place => ({
     place,
     count: store.totalsFor(place.id).stays,
-    dot: !place.geometry,
+    dot: !printCounts && !place.geometry,
+    printed:printCounts,
     anchor: screen(frame,place.point),
     selected: selectedId === place.id,
   }))
   const busy: Rect[] = [...reserved]
   const leaders: Leader[] = []
-  const dots = items.filter(item => item.dot || item.count)
+  const dots = printCounts ? [] : items.filter(item => item.dot || item.count)
   const points = dots.map(({dot,anchor:[x,y]}) => ({
     x:x-4, y:y-(dot?4:16), width:8, height:dot?8:18,
   }))
@@ -196,7 +334,7 @@ export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame
     const important = selected || count>0
     const margin = dot && !count && (place.priority ?? 99)<2 ? Math.round(size*0.85) : 0
     const factor = preset ? Math.max(.8,Math.min(1.25,width/390,height/328)) : compact ? 0.87 : 1.1
-    const tries = candidates(place,dot,count>0,hint,w+2*margin,h,factor)
+    const tries = candidates(place,dot,!printCounts && count>0,hint,w+2*margin,h,factor)
     const limit = Math.max(9,Math.round(width*height/(dot?9000:5100)))
     const crowded = compact && shown>=limit && !important && (dot || !preset)
     let label: Label | undefined
@@ -211,8 +349,9 @@ export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame
       if (rect.x<4 || rect.y<4 || rect.x+w>width-4 || rect.y+h>height-4) continue
       if (points.some(ex=>overlap(padded,ex,1.5))) continue
       if (busy.some(ex=>overlap(padded,ex,compact ? 2.5 : 3))) continue
-      const external = Math.hypot(dx,dy)>(count ? h/2+6 : h/2)
+      const external = Math.hypot(dx,dy)>(!printCounts && count ? h/2+6 : h/2)
       const candidate = { ...item,...rect,text,font:size,external,visible:true }
+      if (printCounts) { label = candidate; break }
       const leader = leaderTo(item.anchor,rect)
       if (important && !fallback) fallback=candidate
       if (leaders.some(other=>intersects(other,padded))) continue
@@ -223,7 +362,7 @@ export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame
     }
     label ??= fallback
     if (label) {
-      if (label.external) leaders.push(leaderTo(item.anchor,label))
+      if (!printCounts && label.external) leaders.push(leaderTo(item.anchor,label))
       busy.push({...label,x:label.x-margin,width:label.width+2*margin})
       shown++
     }
