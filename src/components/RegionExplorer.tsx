@@ -1,0 +1,162 @@
+import type { Place } from '../domain/atlas.ts'
+import { MAX_COUNT } from '../domain/stays.ts'
+import type { StayStore } from '../domain/stays.ts'
+import { stayStyle } from '../map/scale.ts'
+import { useLabels } from './Preferences.tsx'
+import { Icon } from './Icon.tsx'
+
+export interface Filters { query: string; visited: boolean }
+interface ExplorerProps {
+  area: Place
+  selected?: Place
+  store: StayStore
+  filters: Filters
+  setFilters: (filters: Filters) => void
+  onOpen: (place: Place) => void
+  onChange: (place: Place, step: 1 | -1) => void
+  onInfo: () => void
+}
+
+function Shape({ place, count }: { place: Place; count: number }) {
+  if (!place.bounds || !place.geometry) return <span className={'city-dot' + (count ? ' recorded' : '')}/>
+  const [x,y,x2,y2] = place.bounds
+  return <svg aria-hidden="true" className="shape" viewBox={[x,y,x2-x,y2-y].join(' ')}>
+    <path d={place.geometry} vectorEffect="non-scaling-stroke" fillRule="evenodd"
+      fill={count ? stayStyle(count).fill : '#d7e5df'} stroke={count ? '#21685e' : '#809b93'}
+      strokeWidth="0.8" strokeLinejoin="round"/>
+  </svg>
+}
+
+export function StayControls({ place, store, onChange }: {
+  place: Place
+  store: StayStore
+  onChange: ExplorerProps['onChange']
+}) {
+  const {t,name} = useLabels()
+  const count = store.direct(place.id)
+  const only = !store.atlas.isLeaf(place.id)
+  const label = name(place)+(only ? ' ('+t('unspecified')+')' : '')
+  return <div className="stay-controls" role="group" aria-label={t('counter',label)}>
+    <button type="button" aria-label={t('remove',label)} disabled={!count}
+      onClick={()=>onChange(place,-1)}><Icon name="minus"/></button>
+    <span className="counter" aria-hidden="true">×{count}</span>
+    <button type="button" id="add-stay" aria-label={t('add',label)} disabled={count >= MAX_COUNT}
+      onClick={()=>onChange(place,1)}><Icon name="plus"/></button>
+  </div>
+}
+
+export function RegionExplorer({ area, selected, store, filters, setFilters, onOpen, onChange, onInfo }: ExplorerProps) {
+  const { atlas } = store
+  const words = useLabels()
+  const { t,name } = words
+  const locale = words.placeLocale(atlas)
+  const { levels } = atlas.definition
+  const root = area === atlas.root
+  const stats = store.totalsFor(area.id)
+  const level = atlas.levelForChildren(area.id)
+  const leafLevel = levels.at(-1)
+  const searchText = root && leafLevel && leafLevel !== level
+    ? t('searchAll',words.level(level),words.level(leafLevel)) : t('search',words.level(level))
+  const areaLabel = words.level(area.parentId ? atlas.levelForChildren(area.parentId) : level,true)
+  const unit = words.level(level,true)
+  const headingLabel = areaLabel.charAt(0).toUpperCase()+areaLabel.slice(1)
+  const childLabel = unit.charAt(0).toUpperCase()+unit.slice(1)
+  const target = selected ?? area
+  const matches = atlas.search(area.id, filters.query)
+    .filter(item => !filters.visited || store.totalsFor(item.id).stays)
+  const storageNote = t(store.status)
+  return <section className={'explorer '+(root?'overview':'detail')} aria-label={t('explorer')}>
+    <div className="heading-row">
+      <div className="landscape">
+        <h2 lang={locale}>{name(area)}</h2>
+        <p>{root ? t('select',unit) : words.stay(stats.stays)}</p>
+      </div>
+      {root && <dl className="totals">
+        <div><dt>{words.level(level)}</dt><dd data-stat="regions">{stats.children}<small> / {atlas.children(area.id).length}</small></dd></div>
+        <div><dt>{words.level(leafLevel!)}</dt><dd data-stat="cities">{stats.cities}</dd></div>
+        <div><dt>{t('stays')}</dt><dd data-stat="stays">{stats.stays}</dd></div>
+      </dl>}
+    </div>
+
+    {!root && <div className="edit-box">
+      <div className="stay-row">
+        <div className="stay-name">
+          {selected
+            ? <><span className="micro-label">{t('stayedIn')}</span><bdi lang={locale}>{name(target)}</bdi></>
+            : <><strong>{t('areaOnly',headingLabel)}</strong><span>{t('unknown',childLabel)}</span></>}
+        </div>
+        <StayControls place={target} store={store} onChange={onChange}/>
+      </div>
+      {selected
+        ? <button type="button" className="unnamed-link" onClick={()=>onOpen(area)}>
+            {t('areaOnly',headingLabel)} · {t('unspecifiedCount',stats.direct)}
+          </button>
+        : <p className="edit-note">{store.isAssignable(area.id)
+          ? t('assign',unit)
+          : t('choose',unit)}</p>}
+    </div>}
+
+    <div className="place-tools">
+      <div className="search">
+        <Icon name="search" size={19}/>
+        <input type="search" aria-label={searchText} placeholder={searchText}
+          value={filters.query} onChange={e=>setFilters({...filters,query:e.target.value})}
+          autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
+          onKeyDown={e=>{
+            if (e.nativeEvent.isComposing) return
+            if (e.key === 'Escape' && filters.query) {
+              e.stopPropagation(); e.preventDefault()
+              setFilters({...filters,query:''})
+            }
+            if (e.key === 'Enter' && matches.length) {
+              e.preventDefault()
+              onOpen(matches[0])
+            }
+          }}/>
+        {filters.query && <button type="button" aria-label={t('clear')}
+          onClick={()=>setFilters({...filters,query:''})}><Icon name="close" size={17}/></button>}
+      </div>
+      <div className="list-heading">
+        <h3>{filters.query ? t('results') : words.level(level)}</h3>
+        <button type="button" className="visited-switch" aria-pressed={filters.visited}
+          onClick={()=>setFilters({...filters,visited:!filters.visited})}>
+          <span>{filters.visited && <Icon name="check" size={14}/>}</span>{t('visited')}
+        </button>
+      </div>
+    </div>
+
+    <ul className="place-list" key={area.id+':'+filters.query+':'+filters.visited} aria-label={words.level(level)}>
+      {matches.map(item=>{
+        const count = store.totalsFor(item.id).stays
+        const leaf = atlas.isLeaf(item.id)
+        const parent = item.parentId && item.parentId!==area.id ? atlas.get(item.parentId) : undefined
+        return <li key={item.id} className={item===selected?'selected':''}>
+          <button type="button" className="place-open" data-list-id={item.id}
+            aria-label={[name(item),parent && name(parent),words.stay(count)].filter(Boolean).join(' · ')}
+            aria-current={item===selected?'true':undefined}
+            onClick={()=>onOpen(item)}>
+            <Shape place={item} count={count}/>
+            <bdi lang={locale}>{name(item)}</bdi>
+            {count>0 && <span className="row-count"> ×{count}</span>}
+            {parent && <span className="parent-name" lang={locale}>{name(parent)}</span>}
+            {!leaf && <Icon name="right" size={17}/>}
+          </button>
+          {leaf && <button type="button" className="row-add" aria-label={t('quick',name(item))}
+            disabled={store.direct(item.id) >= MAX_COUNT}
+            onClick={()=>{
+              if (item.parentId===area.id && item!==selected) onOpen(item)
+              onChange(item,1)
+            }}><Icon name="plus" size={17}/></button>}
+        </li>
+      })}
+      {!matches.length && <li className="empty-list">
+        <p>{filters.visited && !filters.query ? t('empty') : t('noMatch')}</p>
+        <button type="button" onClick={()=>setFilters({query:'',visited:false})}>{t('showAll',words.level(level))}</button>
+      </li>}
+    </ul>
+
+    <button type="button" className={'storage '+(store.status==='saved'?'':'notice')} onClick={onInfo}>
+      <Icon name="lock" size={15}/><span>{storageNote}</span>
+    </button>
+  </section>
+}

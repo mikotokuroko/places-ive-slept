@@ -1,0 +1,136 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import type { KeyboardEvent, MouseEvent } from 'react'
+import type { Place, Point } from '../domain/atlas.ts'
+import { MapController } from '../map/MapController.ts'
+import type { Placement } from '../map/MapController.ts'
+import type { MapPainter } from '../map/MapPainter.ts'
+import { scaleFor } from '../map/scale.ts'
+import { Icon } from './Icon.tsx'
+
+interface Props {
+  painter: MapPainter
+  area: Place
+  selected?: Place
+  revision: number
+  focusMap?: string
+  onRestored: () => void
+  onOpen: (place: Place) => void
+  onBack: () => void
+  onInfo: () => void
+}
+
+function localPoint(e: MouseEvent<HTMLCanvasElement>): Point {
+  const { left, top } = e.currentTarget.getBoundingClientRect()
+  return [e.clientX-left,e.clientY-top]
+}
+
+function Legend({ painter }: { painter:MapPainter }) {
+  const { t } = painter.words
+  return <div className="legend" role="group" aria-label={t('legend')}>
+    <span>{t('staysShort')}</span>
+    {scaleFor(painter.theme).map(band => <span key={band.from}>
+      <i style={{ backgroundColor:band.fill }}/>{band.label}
+    </span>)}
+  </div>
+}
+
+export function MapPanel({ painter, area, selected, revision, focusMap, onRestored, onOpen, onBack, onInfo }: Props) {
+  const { atlas, store, words } = painter
+  const { t,name } = words
+  const locale = words.placeLocale(atlas)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const controller = useRef<MapController | undefined>(undefined)
+  const buttons = useRef(new Map<string,HTMLButtonElement>())
+  const [placement,setPlacement] = useState<Placement>({labels:[],scale:0})
+  const [hover,setHover] = useState<Place>()
+  const [keyboardId,setKeyboardId] = useState<string>()
+  const { labels } = placement
+  const tabId = labels.find(l=>l.place.id===keyboardId)?.place.id ?? selected?.id ?? labels[0]?.place.id
+  const popup = labels.find(l => l.place.id === hover?.id)
+
+  useLayoutEffect(() => {
+    const map = new MapController(canvas.current!,painter,setPlacement)
+    controller.current = map
+    return () => map.destroy()
+  },[painter])
+
+  useLayoutEffect(() => {
+    controller.current?.update({ area, selected: selected?.id, hover:hover?.id })
+  },[area,selected,hover,revision,painter])
+
+  useLayoutEffect(() => {
+    if (focusMap && labels.some(l => l.place.id === focusMap)) {
+      const button = buttons.current.get(focusMap)
+      button?.focus({preventScroll:true})
+      if (button) onRestored()
+    }
+  },[focusMap,labels,onRestored])
+
+  function enter(place?: Place) {
+    if (!place) return
+    setHover(undefined)
+    onOpen(place)
+  }
+
+  function move(e: KeyboardEvent<HTMLButtonElement>, id: string) {
+    const directions: Record<string,Point> = { ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1] }
+    const index = labels.findIndex(l => l.place.id===id)
+    if (index === -1) return
+    let next
+    if (e.key === 'Home') next = labels[0]
+    else if (e.key === 'End') next = labels.at(-1)
+    else if (e.key in directions) {
+      const [dx,dy] = directions[e.key]
+      const [x,y] = labels[index].anchor
+      next = labels.map(l => {
+        const u=l.anchor[0]-x, v=l.anchor[1]-y
+        const distance=u*dx+v*dy, side=Math.abs(u*dy-v*dx)
+        return { item:l, score: distance>0 ? Math.hypot(distance,side)+side*1.6 : Infinity }
+      }).filter(n => Number.isFinite(n.score)).sort((a,b) => a.score-b.score)[0]?.item
+    } else return
+    e.preventDefault()
+    if (next) buttons.current.get(next.place.id)?.focus({preventScroll:true})
+  }
+
+  const parent = area.parentId ? atlas.get(area.parentId) : undefined
+  const stayCount = popup ? store.totalsFor(popup.place.id).stays : 0
+  return <section className="map-panel" aria-label={t('map')}>
+    <div className="map-viewport" onMouseLeave={()=>setHover(undefined)}>
+      <canvas ref={canvas} aria-hidden="true" className={hover?'is-hot':''}
+        onClick={e=>enter(controller.current?.hit(localPoint(e)))}
+        onMouseMove={e=>setHover(controller.current?.hit(localPoint(e)))}
+      />
+      {parent && <button type="button" id="return-to-parent" className="back"
+        onClick={()=>{setHover(undefined);onBack()}}>
+        <Icon name="left" size={18}/> {t('back')} <bdi lang={locale}>{name(parent)}</bdi>
+      </button>}
+      <div className="map-targets" role="group" aria-label={t('mapPlaces')} aria-describedby="map-keys">
+        <span id="map-keys" className="sr-only">{t('mapKeys')}</span>
+        {labels.map(l => <button key={l.place.id} type="button" data-map-id={l.place.id}
+          tabIndex={l.place.id === tabId ? 0 : -1}
+          aria-label={name(l.place)+', '+words.stay(l.count)}
+          aria-current={selected===l.place?'true':undefined}
+          className={'map-target'+(l.visible?'':' no-caption')}
+          ref={b=>{if(b) buttons.current.set(l.place.id,b); else buttons.current.delete(l.place.id)}}
+          style={{left:l.x, top:l.y, width:l.width, height:l.height}}
+          onMouseEnter={()=>setHover(l.place)}
+          onMouseLeave={()=>setHover(undefined)}
+          onFocus={e=>{setKeyboardId(l.place.id); if (e.target.matches(':focus-visible')) setHover(l.place)}}
+          onBlur={()=>setHover(undefined)}
+          onKeyDown={e=>move(e,l.place.id)}
+          onClick={()=>enter(l.place)}><span className="sr-only" lang={locale}>{l.text}</span></button>)}
+      </div>
+      {popup && <div aria-hidden="true" className="map-tip" style={{
+        left:'clamp(86px, '+(popup.x+popup.width/2)+'px, calc(100% - 86px))',
+        top:popup.y>61 ? popup.y-50 : popup.y+popup.height+8,
+      }}><strong lang={locale}>{name(popup.place)}</strong>
+        {words.stay(stayCount)}</div>}
+    </div>
+    <div className="map-foot">
+      <Legend painter={painter}/>
+      <button type="button" className="map-info" aria-label={t('sourcesPrivacy')} onClick={onInfo}>
+        <Icon name="info" size={17}/><span>{t('mapInfo')}</span>
+      </button>
+    </div>
+  </section>
+}
