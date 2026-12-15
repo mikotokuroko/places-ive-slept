@@ -1,4 +1,4 @@
-import type { Point } from '../domain/atlas.ts'
+import type { Bounds, Point } from '../domain/atlas.ts'
 import type { Frame, Size } from './framing.ts'
 
 /** Camera adjustments are transient. The exporter always uses the original
@@ -24,6 +24,28 @@ export class MapZoom {
     this.x = offset(this.x,anchor[0],pan[0],view.width)
     this.y = offset(this.y,anchor[1],pan[1],view.height)
     this.factor = next
+  }
+
+  /** Constrain the projected world itself, rather than the larger rectangle
+   * containing the fit margins. Keep a smaller axis stationary until it fills
+   * the canvas. Store the correction so a reversed drag responds immediately. */
+  within(frame: Frame, view: Size, bounds: Bounds, canvas: Size): Frame {
+    const current = this.apply(frame,view)
+    if (this.factor === 1) return current
+    const [l,t,r,b] = bounds
+    const limit = (start: number,end: number,offset: number,base: number,length: number) => {
+      const gap = length - (end-start)*current.k
+      if (gap >= 0) {
+        const free = length - (end-start)*frame.k
+        return gap * Math.max(0,Math.min(1,(base + start*frame.k)/(free || 1))) - start*current.k
+      }
+      return Math.min(-start*current.k,Math.max(length-end*current.k,offset))
+    }
+    const x = limit(l,r,current.x,frame.x,canvas.width)
+    const y = limit(t,b,current.y,frame.y,canvas.height)
+    this.x += (x-current.x)/view.width
+    this.y += (y-current.y)/view.height
+    return {x,y,k:current.k}
   }
 
   apply(frame: Frame, size: Size): Frame {

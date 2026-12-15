@@ -82,7 +82,13 @@ export class MapController {
       camera.adjust(this.viewport,factor,undefined,[dx*factor,dy*factor])
       this.cameras.set(area.id,camera)
     }
-    return this.cameras.get(area.id)?.apply(frame,this.viewport) ?? frame
+    const camera = this.cameras.get(area.id)
+    if (!camera) return frame
+    if (!area.parentId && area.viewBounds) {
+      const bounds = displayBounds(this.painter.atlas,area,this.painter.store)
+      return camera.within(frame,this.viewport,bounds,this.fullViewport)
+    }
+    return camera.apply(frame,this.viewport)
   }
 
   private fit(area: Place): Frame {

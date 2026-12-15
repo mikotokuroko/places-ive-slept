@@ -191,7 +191,12 @@ function directLabels(atlas: Atlas, store: StayStore, area: Place, frame: Frame,
   const overview = area === atlas.root || !!area.singlePlace
   const occupied = [...reserved]
   const children = destinations ?? (area.singlePlace ? [area] : atlas.children(area.id))
-  const labels = children.map(place=>{
+  const crop = area === atlas.root && area.viewBounds && displayBounds(atlas,area,store)
+  const labels = children.filter(place=>{
+    if (!crop) return true
+    const [x,y] = place.labelPoint ?? place.point
+    return x>=crop[0] && x<=crop[2] && y>=crop[1] && y<=crop[3]
+  }).map(place=>{
     const anchor = screen(frame,place.labelPoint ?? place.point)
     const count = store.totalsFor(place.id).stays
     const selected = selectedId === place.id

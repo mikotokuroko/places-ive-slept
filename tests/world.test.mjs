@@ -225,3 +225,25 @@ test('print layout preserves text counts and never reserves dots for marked plac
     }
   }
 })
+
+test('world panning stops at all four projected edges and reverses immediately',()=>{
+  for(const view of [{width:390,height:356},{width:1080,height:800}]){
+    const canvas={...view,height:view.height+46}
+    const start=cameraFor(atlas,atlas.root,view)
+    const bounds=displayBounds(atlas,atlas.root)
+    const [left,top,right,bottom]=bounds
+    const camera=new MapZoom(96)
+    camera.adjust(view,7)
+    for(const direction of [-1,1]){
+      camera.adjust(view,1,undefined,[direction*50000,direction*50000])
+      const frame=camera.within(start,view,bounds,canvas)
+      const nw=screen(frame,[left,top]),se=screen(frame,[right,bottom])
+      assert.ok(nw[0]<=1e-7 && nw[1]<=1e-7)
+      assert.ok(se[0]>=canvas.width-1e-7 && se[1]>=canvas.height-1e-7)
+      camera.adjust(view,1,undefined,[-direction*5,-direction*5])
+      const moved=camera.within(start,view,bounds,canvas)
+      assert.ok(Math.abs(moved.x-frame.x+direction*5)<1e-7)
+      assert.ok(Math.abs(moved.y-frame.y+direction*5)<1e-7)
+    }
+  }
+})
