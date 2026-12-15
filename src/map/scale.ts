@@ -1,12 +1,12 @@
 // The four visit bands never change. Only the neutral ground adapts at night.
 export const STAY_SCALE = [
-  { from: 0, label: '0',   fill: '#faf9f3', ink: '#102c2c' },
-  { from: 1, label: '1',   fill: '#a6e2d9', ink: '#102c2c' },
-  { from: 2, label: '2–3', fill: '#42baac', ink: '#102c2c' },
-  { from: 4, label: '4–7', fill: '#0f7369', ink: '#ffffff' },
-  { from: 8, label: '8+',  fill: '#093e38', ink: '#ffffff' },
+  { from: 0, label: '0',   fill: '#f8f5ec', ink: '#211e16' },
+  { from: 1, label: '1',   fill: '#e9cda9', ink: '#211e16' },
+  { from: 2, label: '2–3', fill: '#cc9145', ink: '#211e16' },
+  { from: 4, label: '4–7', fill: '#825c42', ink: '#ffffff' },
+  { from: 8, label: '8+',  fill: '#492e21', ink: '#ffffff' },
 ] as const
-const nightScale = [{...STAY_SCALE[0],fill:'#364649',ink:'#edf4ee'},...STAY_SCALE.slice(1)]
+const nightScale = [{...STAY_SCALE[0],fill:'#575342',ink:'#fdf9f0'},...STAY_SCALE.slice(1)]
 export type Theme = 'light' | 'dark'
 export const scaleFor = (theme: Theme) => theme === 'light' ? STAY_SCALE : nightScale
 export function stayStyle(stays: number, theme: Theme = 'light') {
@@ -19,16 +19,16 @@ export function stayStyle(stays: number, theme: Theme = 'light') {
 
 export const palettes = {
   light: {
-    ink:'#102c2c', sea:'#d5e7ec', paper:'#fffefa', pine:'#105b53', muted:'#45625f',
-    accent:'#c65229', land:'#e4e9e1', inactive:'#e1e8e1', coast:'#b6cccc',
-    grid:'#486b7224', river:'#64a3b86e', boundary:'#8a9e99', outer:'#60827c',
-    line:'#b3c4bf', guide:'#3e6866ad', frame:'#102c2c44', focus:'#104943',
+    ink:'#211e16', sea:'#d1dbd8', paper:'#fbf9f4', pine:'#825c42', muted:'#625e4e',
+    accent:'#b25c33', land:'#e3ded1', inactive:'#e1dbcf', coast:'#bdb9a7',
+    grid:'#73694f22', river:'#718e956b', boundary:'#9a957f', outer:'#797454',
+    line:'#bfb8aa', guide:'#63573ca3', frame:'#211e1644', focus:'#5f402c',
   },
   dark: {
-    ink:'#ebf4ee', sea:'#0e242d', paper:'#142324', pine:'#8bdbca', muted:'#b0c7c5',
-    accent:'#ffa37b', land:'#233536', inactive:'#213333', coast:'#36525a',
-    grid:'#8eacab21', river:'#91c5d553', boundary:'#778b8e', outer:'#9bafa8',
-    line:'#44585a', guide:'#a0bebaba', frame:'#b8d3ce55', focus:'#c1fae7',
+    ink:'#f7f0e5', sea:'#252b2b', paper:'#211e17', pine:'#e3c290', muted:'#c8beae',
+    accent:'#edb673', land:'#38372f', inactive:'#38362d', coast:'#4a4d42',
+    grid:'#c8bb9e1e', river:'#afc4c952', boundary:'#979176', outer:'#bbb1a4',
+    line:'#4e4c40', guide:'#d2c0a6b6', frame:'#e1d8cc55', focus:'#f7dbb0',
   },
 }
 

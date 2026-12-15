@@ -22,7 +22,7 @@ function Shape({ place, count }: { place: Place; count: number }) {
   const [x,y,x2,y2] = place.bounds
   return <svg aria-hidden="true" className="shape" viewBox={[x,y,x2-x,y2-y].join(' ')}>
     <path d={place.geometry} vectorEffect="non-scaling-stroke" fillRule="evenodd"
-      fill={count ? stayStyle(count).fill : '#d7e5df'} stroke={count ? '#21685e' : '#809b93'}
+      fill={count ? stayStyle(count).fill : '#d9d7c6'} stroke={count ? '#724c34' : '#928b70'}
       strokeWidth="0.8" strokeLinejoin="round"/>
   </svg>
 }

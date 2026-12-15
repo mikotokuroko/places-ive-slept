@@ -126,8 +126,8 @@ async function workflow(browser,{name,viewport,mobile}) {
     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data
     const tally=[0,0]
     for(let i=0;i<pixels.length;i+=4) {
-      if(pixels[i]===15&&pixels[i+1]===115&&pixels[i+2]===105)tally[0]++
-      if(pixels[i]===166&&pixels[i+1]===226&&pixels[i+2]===217)tally[1]++
+      if(pixels[i]===130&&pixels[i+1]===92&&pixels[i+2]===66)tally[0]++
+      if(pixels[i]===233&&pixels[i+1]===205&&pixels[i+2]===169)tally[1]++
     }
     return { width:img.naturalWidth,height:img.naturalHeight,tally }
   })
@@ -276,7 +276,7 @@ async function keysAndLayout(browser) {
     const chunk=(Array.isArray(bundle)?bundle[0]:bundle).output.find(x=>x.type==='chunk')
     await page.addScriptTag({content:chunk.code})
     const result=await page.evaluate(()=>window.runAtlasFixture())
-    assert.deepEqual(result,{label:'D',color:[9,62,56,255],width:2400,height:2300,count:8,original:1,area:'sample:root',independent:2})
+    assert.deepEqual(result,{label:'D',color:[73,46,33,255],width:2400,height:2300,count:8,original:1,area:'sample:root',independent:2})
     console.log('PASS · deeper dataset through actual canvas, controller and PNG')
   }
   await page.close()

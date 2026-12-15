@@ -205,11 +205,11 @@ export class MapPainter {
       ctx.strokeStyle = active(place) ? colors.boundary : colors.line
       ctx.stroke(this.paths.get(place.id)!)
     }
-    // A light rim keeps the deepest teal distinct from neutral slate at night.
+    // A light rim keeps the deepest clay distinct from the dark neutral at night.
     if (this.theme==='dark') {
       for (const place of visible) {
         if (!active(place) || this.store.totalsFor(place.id).stays<4) continue
-        ctx.strokeStyle = '#9ee5d4'
+        ctx.strokeStyle = '#e5bd84'
         ctx.lineWidth = unit * 1.45
         ctx.stroke(this.paths.get(place.id)!)
       }
@@ -225,7 +225,7 @@ export class MapPainter {
       const compact = view.width < 570 || view.height < 390
       const emphasis = id === selected || id === focus
       if (emphasis) {
-        ctx.strokeStyle = this.theme==='light' ? '#ffffffda' : '#11272c'
+        ctx.strokeStyle = this.theme==='light' ? '#ffffffda' : '#291f16'
         ctx.lineWidth = unit * (compact ? 2.5 : 3.4)
         ctx.stroke(path)
       }
@@ -285,7 +285,7 @@ export class MapPainter {
         ctx.fillStyle = bg
         ctx.fill()
         if (isDot) {
-          ctx.strokeStyle = selected ? '#ffffff' : count ? pine : '#a0b5b2'
+          ctx.strokeStyle = selected ? '#ffffff' : count ? pine : '#bbb1a4'
           ctx.lineWidth = selected ? 1.4 : 0.8
           ctx.stroke()
         }

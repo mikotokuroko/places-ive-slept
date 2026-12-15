@@ -89,7 +89,7 @@ export class ExportCard {
       ctx.roundRect(x,1027,25,19,4)
       ctx.fillStyle = step.fill
       ctx.fill()
-      ctx.strokeStyle = theme==='dark' ? '#a5c7c060' : step.from ? '#00000022' : '#9eaea8'
+      ctx.strokeStyle = theme==='dark' ? '#ddcdb179' : step.from ? '#00000022' : '#bbb1a4'
       ctx.lineWidth=1
       ctx.stroke()
       textAt(ctx,step.label,x + 34,1037,'500 18px ' + body,ink,'left')
