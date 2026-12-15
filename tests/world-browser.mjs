@@ -248,6 +248,10 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
     await point(...dot)
     assert.equal((await counts())['world:FR'],undefined)
     assert.equal((await counts())['world:FR:2988507'],1)
+    const landmark=locate('.destination-art')
+    assert.equal(await landmark.getAttribute('aria-hidden'),'true')
+    assert.equal(await landmark.isVisible(),!mobile)
+    if (!mobile) await page.waitForFunction(()=>document.querySelector('.destination-art use')?.getBBox().width>10)
     await shot('france')
     if(mobile) {
       const handle=locate('.sheet-toggle')

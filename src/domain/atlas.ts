@@ -21,6 +21,8 @@ export interface Place {
   /** Directly markable subdivisions can share their parent's map with cities. */
   inline?: boolean
   shortName?: string
+  /** Optional SVG symbol for the explorer heading, resolved by the atlas loader. */
+  illustration?: string
   composite?: { level: Level; insets: Bounds[] }
   geometry?: string
   aliases?: string[]

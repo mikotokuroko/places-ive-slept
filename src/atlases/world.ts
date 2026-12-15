@@ -114,6 +114,11 @@ function addStates(nodes: Place[], sheet: StateSheet) {
   nodes.push(...Object.values(sheet.cities))
 }
 
+const illustratedCountries = new Set([
+  'AT','AU','BR','CA','CH','CN','DE','EG','ES','FR','GB','HK',
+  'IN','IT','JP','KR','MO','SE','SG','TH','TR','TW','US','VN',
+])
+
 /** One atlas with national, subnational and point-based child layers. */
 export async function loadWorld(base: string): Promise<AtlasDefinition> {
   const [{nodes, ...layers}, destinations, detail, sheet] = await Promise.all([
@@ -129,7 +134,9 @@ export async function loadWorld(base: string): Promise<AtlasDefinition> {
     'MX','ID','FR','NG','IR','DZ','ES','KZ','PE','CD','SA','ET',
     'TW','HK','KR','PH','TH','VN','MY','SG']
   for (const place of nodes) {
-    const priority = prominent.indexOf(place.id.slice(6))
+    const code = place.id.slice(6)
+    if (illustratedCountries.has(code)) place.illustration = base + 'assets/destinations.svg#' + code
+    const priority = prominent.indexOf(code)
     if (priority >= 0) place.priority = priority
     if (place.id === 'world:HK' || place.id === 'world:MO') place.singlePlace = true
     if (place.parentId) place.childLevel = place.id === 'world:CN' ? 1 : 2

@@ -7,6 +7,7 @@ import type { StayStore } from '../domain/stays.ts'
 import { stayStyle } from '../map/scale.ts'
 import { useLabels } from './Preferences.tsx'
 import { Icon } from './Icon.tsx'
+import './Landmarks.css'
 
 export interface Filters { query: string; visited: boolean }
 interface ExplorerProps {
@@ -100,6 +101,10 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
           : (!journal || root) && <span>{words.stay(store.totalsFor(target.id).stays)}</span>}
       </div>
       <div className="landscape">
+        {area.illustration && <svg className="destination-art" viewBox="0 0 216 120"
+          preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
+          <use href={area.illustration}/>
+        </svg>}
         <h2 lang={locale} className={name(area).length>20?'long':name(area).length>8?'medium':''}>{name(area)}</h2>
         {journal && selected && <bdi className="entry-place" lang={locale}>{name(target)}</bdi>}
         {!area.singlePlace && <p>{worldwide ? t('globalSelect') : root ? t('select',unit) : scopeCount+words.stay(stats.stays)}</p>}

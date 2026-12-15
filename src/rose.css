@@ -46,7 +46,7 @@
 :root[data-palette=rose] .export-scope-note{font-size:.875rem;line-height:1.4;color:var(--secondary);margin-top:.85rem}
 @media(min-width:831px) and (min-height:581px){
   :root[data-palette=rose] .landscape{background:none;position:relative;isolation:isolate}
-  :root[data-palette=rose] .landscape:before{
+  :root[data-palette=rose] .landscape:not(:has(.destination-art)):before{
     content:"";position:absolute;inset:0;z-index:-1;
     background:linear-gradient(#b65072,#b65072),var(--hills) no-repeat right bottom/100% auto;
     background-color:var(--paper);background-blend-mode:color,normal;

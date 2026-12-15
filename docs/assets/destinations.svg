@@ -1,0 +1,910 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="AT" viewBox="0 0 216 120">
+    <!-- A Salzburg overture -->
+    <circle fill="var(--scene-sun, #d2984e)" cx="139" cy="34" r="23"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 73l22-12 13 5 31-22 7 3 11-10 21 15 10-3 9 5 10-6 9 4 14-7 4 3 19-14 13 7 14-13 9 7v58H0z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m71 51 13-14 16 12-9-4-3 2-4-6-2 7-3-2zm112-1 24-22 9 7v5l-9-7-3 6-2-3z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 75l24-6 9 2 29-15 10 4 10-5 17 7 27-6 17 9 15-4 27-15 10 2 21-8v53H0z"/>
+    <!-- Fortress and domes -->
+    <path fill="var(--scene-stone, #81775d)" d="M123 69V56h4v-9h8v2h5V42h8v5h6v-5h11v9h5v12h-13v6z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M127 61V48h6v3h8V43h5v5h9v-5h7v10h5v8z"/>
+    <path fill="var(--scene-rust, #995c40)" d="m125 48 6-6 6 6zm13-5 6-6 6 6zm15 0 4-5h6l4 5z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 91q27-4 54-18l16-2 8-4 14 4 13-6 26-9 15 1 13-4 10 2 18 8 29-6v49H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M0 90h34V78h11l3-6 4 6h13v-5h8V61h-2l4-5 1-11 2 11 4 5h-2v15h4q-1-10 8-13l2-8 2 8q9 3 8 13h5V53h-2l4-5 1-11 2 11 4 5h-2v19h15v4h49V62h8v5h7l10-12 11 11v41H0z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M20 93V84h47v-6h6V62h5v16h6v-4h19v4h6V54h5v22h19v5h14v13z"/>
+    <path stroke="var(--scene-stone, #81775d)" stroke-width="5" stroke-dasharray="1.8 4" d="M41 87h96m-60-6h60m-51-5h15m10-16h3M75 68h3"/>
+    <path fill="var(--scene-stone, #81775d)" d="M0 96q35-9 77-6 32 3 64-5 39-7 75-16v51H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M30 120q24-14 49-13 18-8 60-9t77-18v40z"/>
+    <!-- A phrase of music -->
+    <g fill="var(--scene-stone, #81775d)">
+      <path d="M87 32V19l14-4v13h-1.5v-9L89 22v10zM160 26V12l13-4v14h-1.5v-10l-10 3v11z"/>
+      <ellipse cx="85.5" cy="32" rx="3.5" ry="2.3" transform="rotate(-24 85.5 32)"/>
+      <ellipse cx="98" cy="28" rx="3.5" ry="2.3" transform="rotate(-24 98 28)"/>
+      <path fill="var(--scene-near, #585440)" d="M124 31V14l2-1c0 6 10 5 6 13 0-4-4-5-6-6v11z"/>
+      <ellipse fill="var(--scene-near, #585440)" cx="122" cy="31" rx="4" ry="2.6" transform="rotate(-24 122 31)"/>
+      <ellipse cx="158" cy="26" rx="3.5" ry="2.3" transform="rotate(-24 158 26)"/>
+      <ellipse cx="170" cy="22" rx="3.5" ry="2.3" transform="rotate(-24 170 22)"/>
+    </g>
+    <path fill="var(--scene-shadow, #403c30)" d="M78 120q20-10 54-13l37-4 47-11v28z"/>
+    <!-- Maple violin and bow -->
+    <g transform="translate(165 69) rotate(31)">
+      <path fill="var(--scene-rust, #995c40)" stroke="var(--scene-shadow, #403c30)" stroke-width="1.2" d="M0-18c14 0 17 10 14 17-7 2-4 12 3 13C27 24 24 42 0 42s-27-18-17-30c7-1 10-11 3-13-3-7 0-17 14-17z"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.3" d="M0-16c11 0 15 9 12 14-8 5-3 14 4 16 8 10 5 26-16 26s-24-16-16-26c7-2 12-11 4-16-3-5 1-14 12-14z"/>
+      <path fill="var(--scene-shadow, #403c30)" d="M-2-57h4L4 3h-8zM-4 19h8l-3 24h-2zM-5-55H5v2H-5zm0 5H5v2H-5z"/>
+      <circle cy="-60" r="4.5" fill="var(--scene-rust, #995c40)" stroke="var(--scene-shadow, #403c30)"/>
+      <circle cy="-60" r="2" fill="var(--scene-gold, #e3b773)"/>
+      <path fill="none" stroke="var(--scene-shadow, #403c30)" stroke-width="1.7" stroke-linecap="round" d="M-6 2c-6-1 0 16-7 13M6 2c6-1 0 16 7 13"/>
+      <path fill="none" stroke="var(--scene-foam, #f7f3e9)" d="M-6 14H6m-7-58-1 65m3-65 1 65"/>
+    </g>
+    <path fill="var(--scene-shadow, #403c30)" d="m95 63 1-3 118 43-1 4z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="1.3" d="m95 62 119 43"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" d="m95 63 108 42"/>
+    <path fill="var(--scene-rust, #995c40)" d="m200 101 8 3-1 3-8-3z"/>
+  </symbol>
+  <symbol id="AU" viewBox="0 0 216 120">
+    <!-- Sydney Harbour at golden hour -->
+    <circle cx="113" cy="32" r="21" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 43h26q7-7 14-3 11-11 23-1 6-2 12 3l14 1H0zm134 8 27-3q9-6 16-2 11-9 22-3 8-8 17-7v30h-64z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M72 25h36l-13 1H81zm52-7h30l-12 1h-12z"/>
+    <path d="M164 28q4 0 6 3 1-4 6-5m-21-6q3 0 4 2 1-3 5-3m17-4q4 0 5 3 2-4 7-5" stroke="var(--scene-stone, #81775d)" fill="none" stroke-width="1.1" stroke-linecap="round"/>
+    <!-- North shore -->
+    <path fill="var(--scene-far, #c1b69c)" d="M0 57h16v-5h13v9h12v-3h5v15h9V55h8v11h7v-5h5v8h5V58h8v8h5v8h11v-9h14v7h7V51h5V40h3v10h2v17h8V47h7v8h6v9h8V49h4v11h8v-7h4v9h5V49h7v10h6v-3h4V43h9v14h5v34H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 71q19-7 38 3l13-1 9 4 15-4 12 1 7-6h5l7 3q11-3 24 3l31-2 5 2 11-5 7-1 7-3h6l11-8 8-1v37H0z"/>
+    <!-- The steel arch, piers and suspended deck -->
+    <g fill="none" stroke="var(--scene-stone, #81775d)">
+      <path stroke-width="1.4" d="M41 80Q102-20 163 80M41 80Q102-2 163 80"/>
+      <path stroke-width=".85" d="M41.0 80.0 47.1 70.5 53.2 65.2 59.3 54.5 65.4 53.8 71.5 42.5 77.6 45.6 83.7 34.5 89.8 40.6 95.9 30.5 102.0 39.0 108.1 30.5 114.2 40.6 120.3 34.5 126.4 45.6 132.5 42.5 138.6 53.8 144.7 54.5 150.8 65.2 156.9 70.5 163 80"/>
+      <path stroke-width=".8" d="M60 61V58.4M66 61V53.3M72 61V48.9M78 61V45.3M84 61V42.6M90 61V40.6M96 61V39.4M102 61V39.0M108 61V39.4M114 61V40.6M120 61V42.6M126 61V45.3M132 61V48.9M138 61V53.3"/>
+      <path stroke-width="3.5" d="M0 62h146"/>
+      <path d="M0 59h140"/>
+    </g>
+    <path fill="var(--scene-stone, #81775d)" d="M36 46h11l1 37H34zm116 0h11l2 37h-15z"/>
+    <path fill="var(--scene-near, #585440)" d="M43 46h4l1 36h-6zm116 0h4l2 36h-7zM0 85v-8l10-2 8 4 15-3 12 1 11 5 8 1v3z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 84h216v36H0z"/>
+    <path d="M26 98h30m-14-11h25m4 2h16m-35 24h52m-45-7h54m-32-9h17m31-1h20m-13 5h28m1 7h32m-24 6h46m-26-13h34" stroke="var(--scene-foam, #f7f3e9)" stroke-width="1.2"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="1.4" d="M94 89h26m-16 5h22m-26 4h16m-19 6h20m-2 6h13m-22 5h16"/>
+    <!-- Opera House, Bennelong Point -->
+    <path fill="var(--scene-near, #585440)" d="M102 84h14l7-15 10 4 10-20 12 2 8 7 19-2 17 8 8 14h9v11H102z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="m122 82 13-16 5-8 12-5 11 19 8-12 17 2 9 19z"/>
+    <g fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-stone, #81775d)" stroke-linejoin="round" stroke-width=".55">
+      <path d="M150 80q-2-23-19-43 31 0 47 37z"/>
+      <path d="M133 81q-5-20-23-29 29-3 43 25z"/>
+      <path d="M117 82q-6-9-16-12 15-5 34 9z"/>
+      <path d="M154 80q13-31 40-32-16 11-20 32z"/>
+      <path d="M176 80q10-21 33-20-11 7-14 20z"/>
+    </g>
+    <path fill="var(--scene-far, #c1b69c)" d="M131 37q24 11 29 31l-9 10q-6-21-20-41zm-21 15q20 5 30 24l-8 5q-7-20-22-29zM101 70q13-2 23 10l-6 2zm93-22q-17 10-21 32h-7q8-24 28-32zm15 12q-11 8-14 20h-8q4-12 22-20z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m113 81 17-4h12l13 3 13-3h37l8 5H102z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M109 82h91v1H109zm15 3h75v1h-75zm-6 3h81v1h-81z"/>
+    <path fill="var(--scene-near, #585440)" d="M99 90h117v4H93z"/>
+    <path fill="var(--scene-rust, #995c40)" d="M109 94h95v1h-95z"/>
+    <!-- Harbour ferry and sails -->
+    <path fill="var(--scene-foam, #f7f3e9)" d="M76 68v29H57zm2 5 10 24H78z"/>
+    <path fill="var(--scene-near, #585440)" d="m54 98 36-.5-5 4H60zm75 8h40l-5 5h-29zm5-5h30v5h-30zm6-5h17v5h-17z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M133 104h32v2h-32zm7-5h17v2h-17z"/>
+    <path d="M136 102h27m-20-5h13" stroke="var(--scene-foam, #f7f3e9)" stroke-width="1.25" stroke-dasharray="2 2"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M173 120q11-9 19-7 3-6 8-4 5-8 10-5l6-4v20z"/>
+  </symbol>
+  <symbol id="BR" viewBox="0 0 216 120">
+    <!-- The silhouettes of Rio de Janeiro -->
+    <circle fill="var(--scene-sun, #d2984e)" cx="131" cy="35" r="23"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M6 49h41l7-4 10 1q11-9 23-1l19 4zm150 7h23q17-8 26-5l11-4v9z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M89 31h46l-12 1h-19zm39 13h33l-19 1z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" stroke-width="1.1" d="M74 24q5-1 7 3 1-4 7-5m1 14q5-1 7 2 2-4 6-4m95-19q4-1 6 2 2-3 6-4"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 68q31-19 53-14l10 4 10-6 15 4 16-5 8-2 11 5 17 3 13-5 15 8 15-4 13 3 15-6 5 1v33H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 70l18-3 20-11 18 3 18 6 25-6 13 4 11-6q9-4 18 5l16 6 20-4 39-2v14H0z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 68h216v52H0z"/>
+    <!-- Sugarloaf Mountain and Botafogo Bay -->
+    <path fill="var(--scene-stone, #81775d)" d="M0 78q23-8 46-9 14-11 21-8 11 7 18 7 8-3 15-17 8-16 16-9 4 3 7 17 6 15 19 17l10 3H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M59 78q14-3 21-8 9 3 19-2 12-7 14-27 6 1 9 14 6 19 17 20l16 5z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M101 61q4-15 11-19l-4 13z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M122 70h24v1h-24zm-8 14h38v1h-38zm7 3h20v1h-20zm-4 6h25v1h-25z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M0 82h69q24-1 42 3-34 4-40 11 0 5 25 3l51-5 32 3q-45 0-77 13H0zm114-1h32v1h-32zm-17 8h15v1H97z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 114V79h9v-4h7v4h5v-8h6v4h4v5h9v-8h5v6h7v3h9v-6h4v5h6v3h25Q43 93 79 103l82-7v24H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M0 120v-19l23 2 12-5 8-1 7 4 13-1 10 4 12-3 9 3 17-4 13 2 22-9 17 4 25-11 28 8v26z"/>
+    <!-- Christ the Redeemer on Corcovado -->
+    <g transform="translate(-6 0)">
+    <path fill="var(--scene-near, #585440)" d="M137 31l34-5 2-2-2-5q0-6 5-6t5 6l-2 5 2 2 35 5v4h-9l-1 4-21 3 3 30h-24l3-30-21-3-1-4h-8z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M137 31l34-5 3-2-2-6 4-4v10l2 2-8 12-3 31h-3l3-28-21-3-1-3h-8z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M145 30l26-3-8 5-16 1zm34-4 28 4-1 3-20-1zm-2 4 3 11-2 24-6 4 3-21zm6 13 3 26h-4z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-width=".8" d="m137 31 34-5m10 0 34 5"/>
+    <path fill="var(--scene-stone, #81775d)" d="m163 35 6-6-3 11zm19-5 6 4-2 6zm8 5h15l-14 3zm-42 0h13l-1 3z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M160 69h32v3h-2v8h4v4h-36v-4h4v-8h-2z"/>
+    </g>
+    <path fill="var(--scene-shadow, #403c30)" d="M65 120q39-6 69-25l9-8 11-3 5-5h33q11-2 24 12v29z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M103 120q29-13 49-33l20-4-14 9 7-3-34 28 8-11z"/>
+    <path fill="var(--scene-near, #585440)" d="M136 120l32-27 5-1 8-7-9 16-18 11zm45-34 9-4 12 7-9-2-4 9z"/>
+  </symbol>
+  <symbol id="CA" viewBox="0 0 216 120">
+    <!-- Toronto from the islands -->
+    <circle fill="var(--scene-sun, #d2984e)" cx="126" cy="37" r="22"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 53h35q13-8 20-4 16-13 38 0l23 4zm154-11h24q10-6 19-5 12-7 19-4v9z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M86 31h42l-18 1H94zm45 14h41l-15 1h-11z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" d="M75 16q4 0 6 3 2-4 7-5m-3 11q5-1 7 2 2-4 6-4m33-9q4-1 6 2 2-4 6-4"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 78l28-8 14 1 15-4h11v-8h9v5h6V47h9v8h7v13h4V57h5v-4h9v16h6v-9h8V48h7v-7h6v30h10V52h8v-6h6v10h8V46h8v22h6V57h7v9h9V55h10v37H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 78h23V63h11v5h12V54h12v16h9V49h10v21h10V58h11v16h5V43h7v-5h6v29h10V53h9v12h12v10h21V49h7v-6h6v15h7V37h11v26h7V49h10v38H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M0 82h32v-2h8V67h7v9h8V65h10v10h9V56h6v-7h4v26h12V58h11v-7h9v25h16V64h19V53h9v22h7V38h8v31h8V52h10v-7h9v13h6v-3h8v32H0z"/>
+    <path stroke="var(--scene-far, #c1b69c)" stroke-width="2" d="M76 56v18m6-23v25m16-16v13m12-21v22m59-35v30m16-16v18m10-25v19"/>
+    <!-- The stadium and CN Tower -->
+    <path fill="var(--scene-foam, #f7f3e9)" d="M85 81q6-17 31-17t33 17z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M85 81q8-15 33-15-14 4-19 15zm18 0q4-12 18-15-9 8-11 15zm30 0q-1-11-9-16 14 3 25 16z"/>
+    <path fill="var(--scene-near, #585440)" d="M137 84q10-15 11-46l-5-5v-5h5l2-23h1l2 23h5v5l-5 5q1 31 11 46z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M137 84q10-15 11-46h2l-5 46zm6-55h15v1h-15z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="1.5" d="M143 33h15m-12 2h9m-6-14h3"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M0 87V76q12-4 28 2l12-5 20 6 11-5 11 6h49l9-4 11 2 10-3 20-4 14 4 15-3 6 2v14z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="2" stroke-dasharray="2 4" d="M80 83h56m26-4h54m-54 4h44"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 87h216v33H0z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M35 94h63v1H35zm17 9h55v1H52zm87-11h59v1h-59zm-16 17h26v1h-26zm19-10h36v1h-36z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M109 89h46v1h-46zm5 5h24v1h-24zm-10 6h31v1h-31zm6 14h25v1h-25z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M73 103h37l-6 4H80zm17-24h1v24h-1z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M88 80v21H74zm5 5 13 16H93z"/>
+    <!-- Autumn maple branches at the water’s edge -->
+    <path fill="var(--scene-shadow, #403c30)" d="M114 120q37-10 55-9 9-6 17-5 18-14 30-12v26z"/>
+    <path stroke="var(--scene-near, #585440)" stroke-width="2.5" fill="none" d="M126 120q31-4 54-24l19-14m-45 30 5-21m14 11 20-1m-15-4 5-30m7 24 26-2"/>
+    <g transform="translate(182 58) rotate(9) scale(0.89)">
+      <path fill="var(--scene-rust, #995c40)" d="m0-18 4 7 3-2-2 13 6-6 1 3 6-1-2 7 3 1-10 8 1 3-10-2-10 2 1-3-10-8 3-1-2-7 6 1 1-3 6 6-2-13 3 2z"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.1" d="M0-10v23m-12-12 12 8 12-8"/>
+      <path stroke="var(--scene-near, #585440)" stroke-width="1.6" d="M0 13v8"/>
+    </g>
+    <g transform="translate(158 87) rotate(-25) scale(0.62)">
+      <path fill="var(--scene-rust, #995c40)" d="m0-18 4 7 3-2-2 13 6-6 1 3 6-1-2 7 3 1-10 8 1 3-10-2-10 2 1-3-10-8 3-1-2-7 6 1 1-3 6 6-2-13 3 2z"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.1" d="M0-10v23m-12-12 12 8 12-8"/>
+      <path stroke="var(--scene-near, #585440)" stroke-width="1.6" d="M0 13v8"/>
+    </g>
+    <g transform="translate(200 81) rotate(28) scale(0.7)">
+      <path fill="var(--scene-rust, #995c40)" d="m0-18 4 7 3-2-2 13 6-6 1 3 6-1-2 7 3 1-10 8 1 3-10-2-10 2 1-3-10-8 3-1-2-7 6 1 1-3 6 6-2-13 3 2z"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.1" d="M0-10v23m-12-12 12 8 12-8"/>
+      <path stroke="var(--scene-near, #585440)" stroke-width="1.6" d="M0 13v8"/>
+    </g>
+    <g transform="translate(176 92) rotate(-4) scale(0.58)">
+      <path fill="var(--scene-rust, #995c40)" d="m0-18 4 7 3-2-2 13 6-6 1 3 6-1-2 7 3 1-10 8 1 3-10-2-10 2 1-3-10-8 3-1-2-7 6 1 1-3 6 6-2-13 3 2z"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.1" d="M0-10v23m-12-12 12 8 12-8"/>
+      <path stroke="var(--scene-near, #585440)" stroke-width="1.6" d="M0 13v8"/>
+    </g>
+  </symbol>
+  <symbol id="CH" viewBox="0 0 216 120">
+    <!-- A snow line on the Matterhorn -->
+    <circle fill="var(--scene-sun, #d2984e)" cx="132" cy="33" r="21"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 72l31-14 14 2 32-28 9 8 7-2 16 17 6-1 12 8 33-26 21 4 19-14 9 4 7-3v62H0z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m55 51 22-19 9 8 7-2 16 17-13-9-5 4-5-7-7 5-2-9zm31-21h45l-17 1H96zm45-9h33l-17 1zm42 26 27-21 9 4 7-3v8l-12-2-5 5-1-7z"/>
+    <path stroke="var(--scene-stone, #81775d)" stroke-linecap="round" stroke-width="1.1" fill="none" d="M77 16q5 0 7 3 2-4 7-5m0 11q4-1 6 2 2-4 6-4m80-8q5 0 7 3 2-4 7-5"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 73l34-9 13-10 15 6 9-5 13-1 9-5 14 9 24 6 13-1 12-10 11 2 18-7 12-2 19-11v58H0z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m78 77 33-15 13-13 9-4 20-28 9-10 5 4 3 14 7 8 6 15 12 6 21 4v33z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m78 77 33-15 13-13 9-4 20-28 9-10 5 4 3 14 7 8-6-3-6-10-4-4-6 18-9 8-3 12-16 10-7 9z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="m110 67 19-13 9-10 13-9-5 9-8 4-1 5-12 4zm22-12 18-30-4 12-5 3zm24-33 6-13-4 18-5 6zm6 1 5 16 9 7-8-2-2 7-10 6 9-11-5-14z"/>
+    <path fill="var(--scene-near, #585440)" d="m164 14 5 11 8 8 6 15 12 6 21 4v15l-41-8-12-7 21-1-10-11 3 1-10-17z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M0 74l42-10 16 1 20-3 25 7 12-2 21-8-13 10 22-2 22-10 12 5 20-4 17 2v42H0z"/>
+    <!-- Pine forest and stone railway viaduct -->
+    <path fill="var(--scene-near, #585440)" d="M0 87l25-5 9-7 12 3 7-18 5 13 7-4 4 4 5-21 7 20 7 6 6-16 6 14 8-8 4 16 27 4 9-20 7 9 9-6 6-9 5 8 16-8 9 4 6-20 8 13 2-2v63H0z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M0 99q46-12 92-2 35 6 61-6 36-22 63-5v34H0z"/>
+    <g transform="rotate(-7 148 88)">
+      <path fill="var(--scene-far, #c1b69c)" d="M0 88h216v32h-9v-11a12 12 0 0 0-24 0v11h-7v-11a12 12 0 0 0-24 0v11h-7v-11a12 12 0 0 0-24 0v11h-7v-11a12 12 0 0 0-24 0v11h-7v-11a12 12 0 0 0-24 0v11h-7v-11a12 12 0 0 0-24 0v11h-7v-11a12 12 0 0 0-24 0v11H0z"/>
+      <path stroke="var(--scene-stone, #81775d)" stroke-width="2" d="M0 92h216"/>
+      <path fill="var(--scene-shadow, #403c30)" d="M0 87h216v2H0zm76-13h112l11 13H76z"/>
+      <path fill="var(--scene-rust, #995c40)" d="M76 75h111l12 9v2H76z"/>
+      <path fill="var(--scene-foam, #f7f3e9)" d="M76 77h106v5H76zm108-1h4l7 6h-8zM76 84h122v1H76z"/>
+      <path stroke="var(--scene-near, #585440)" stroke-width="4" stroke-dasharray="5 2" d="M77 79h105"/>
+      <path stroke="var(--scene-shadow, #403c30)" stroke-width="1.6" d="M102 74v13m28-13v13m28-13v13"/>
+    </g>
+    <path fill="var(--scene-shadow, #403c30)" d="M0 120V79q26 5 47 13l31 28zM128 120q23-9 45-13 13-12 22-11l5-8-4 1 6-12-4 2 8-20 7 20-3-1 6 9v33z"/>
+  </symbol>
+  <symbol id="CN" viewBox="0 0 216 120">
+    <!-- Great Wall. The far watchtowers follow the ridge above the valley. -->
+    <circle cx="124" cy="34" r="23" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M59 40q6-7 12-5 10-10 21 0 6-1 11 5h34l-15 1H59zm101-13h15q6-6 11-4 8-9 17-1 9-2 13 5z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m91 29 35 1H88zm23 16h41l-30 1.5z"/>
+    <path d="M76 22q4 0 6 4 2-4 6-4m-19 9q3 0 4 2 1-3 4-3m13-15q3 0 4 2 1-3 4-3" stroke="var(--scene-stone, #81775d)" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 72 26 55 39 59 70 43 79 49 89 42 105 52 118 48 126 52 145 36 149 38 171 24 189 37 196 35 211 31 216 32V95H0z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="m0 85 40-17 17 3 17-8 16 2 10-10 7 1 7-6 13 7 6-6 6 4 21-19 10 7 22-6 11-10 5 3 8-8v72z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="m3 84 40-11 22-3 11-8 11 3 25-14 8 6 11 1 9-11 8-3 5-6 9-2 10-4 16 12 8 1 13 8 7 8v37H0z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="m65 71 54-2-26 3zM102 61h46l-16 1zM93 79h77l-52 2z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-width="3" d="M102 59q15-16 23-6t15-5 25-14q8-1 14 7t18 5"/>
+    <path fill="none" stroke="var(--scene-foam, #f7f3e9)" stroke-width="1" d="M102 57q15-16 23-6t15-5 25-14q8-1 14 7t18 5"/>
+    <path fill="var(--scene-near, #585440)" d="M112 51v-6h1v1h2v-1h1v1h2v-1h1v6zM145 41v-6h2v1h2v-1h2v1h1v-1h1v6zM162 35l1-10h2v2h2v-2h2v2h2v-2h2l1 9-7 1z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M166 33v-3a1 1 0 0 1 2 0v3zm4-2v-2h1v2zm-22 8v-2h1v2z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m0 93 24-9 17 1 14-9 15 6 20-5 9 1 15-9 11 2 15-11 23-6 22-8 10-3 6 1 15-6v82H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M0 94 51 82 79 91 108 73 117 79 128 73 137 77 144 73 168 66 185 58 196 57 209 49 216 51V120H0z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M216 59q-14 2-24 12l-7 9-18 9-15 13-14-2-16-4-14 3-13-5-21 8-27-8-47 14v12h216z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M196 44q-19 2-24 8-4 4-19 6-29 4-31 13-2 10 25 16l12 2 1-9-16-4q-19-4-6-8l18-5q17-3 20-8l21-6z"/>
+    <path fill="none" stroke="var(--scene-mist, #e1d9c7)" stroke-width="2" d="M196 44q-19 2-24 8-4 4-19 6-29 4-31 13t35 18M196 47q-16 2-21 7-5 5-22 7-43 8 5 18"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" stroke-width="2.6" fill="none" stroke-dasharray="2 2" d="M196 42q-19 2-24 8-4 4-19 6-29 4-31 13t35 18"/>
+    <path fill="var(--scene-hill, #a0997d)" d="m187 47 1-12h3v2h3v-2h3v2h3v-2h2l1 11-9 4z"/>
+    <path fill="var(--scene-near, #585440)" d="m194 37 7-2 2 11-9 4zM189 44v-5h2v5z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M196 43v-4h2v4z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m151 98 2-21 7-7 20 2 3 22-12 8z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="m151 98 2-21 17 1 1 24z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M151 79v-6h4v3h4v-3h4v3h4v-3h4v6z"/>
+    <path fill="var(--scene-near, #585440)" d="m171 79 1-5 8-4 2 6z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="m149 75 4-3q5-1 9-8 5 6 15 4l6 4-12 4zm13-11v-3h1v4zM155 87v-4a1 1 0 0 1 2 0v4zm5 1v-4a1 1 0 0 1 2 0v4zm5 1v-4a1 1 0 0 1 2 0v4zm8-1v-6a1 1 0 0 1 2 0v5zm5-2v-6a1 1 0 0 1 2 0v5z"/>
+    <path fill="var(--scene-rust, #995c40)" d="m149 75 20 .5 14-4-13 6-18-1z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M158 98v-5a3 3 0 0 1 6 0v6zM177 69h3l-16-4z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="m156 97 11 1-26 12-10 10H76q28-18 80-23z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m151 98-25 7-30 15h14l23-13 28-9zm18-4-1 4-21 10-12 12h-19l16-11z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="m151 95-27 7-29 13-9 5h-9l8-5 5-1 1-3 5-2 1 2 5-3-1-2 6-2 1 2 6-3-1-2 6-2 1 2 5-2-1-2 6-1 1 2 5-1v-2l4-1v2l5-1v-2l6-1z"/>
+    <path fill="var(--scene-near, #585440)" d="m166 101 11 3 14-7 7-9 5 4 5-10 8-3v41h-83z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="m216 85-4 13-3-5-4 7-1-4-5 6-3-9-3 12-9 4-4-4-1 5-12 4-3-3-2 5-16 4h70z"/>
+  </symbol>
+  <symbol id="DE" viewBox="0 0 216 120">
+    <!-- Alpine light over Neuschwanstein -->
+    <circle cx="130" cy="35" r="21" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 58h33l31-29 15 13 9-9 13 10 14-5 12 7 23-5 29 4 14-13 5 3 14-15 4 2v72H0z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M46 46l18-17 15 13-9-3-3 6-4-10-6 9-2-3zm30 0 12-13 13 10-8-3-2 4-3-7zm117-6 19-21 4 2v9l-5-6-2 8-4-4zm-102-9h39l-8 1H99zm35 6h28l-10 1z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 62l23-6 14-6 19 4 10-3 13 7 22-13 8 4 14-5 9 7 10-4 22 3 13 4 16-8 8 1 15-10v48H0z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" stroke-width="1.1" d="M81 16q4 0 6 3 1-4 6-5m0 10q4-1 6 2 1-3 5-4m68-10q4-1 6 2 2-4 6-5"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 66l35-8 12 3 12-1 20 12 9-3 22-11 10-1 9 5 21-6 16 12 15-3 21-13 14-3v52H0z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 74h125l-29 7 24 6-22 28H0z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M65 78h33v1H65zm-18 8h54v1H47zm33-4h18v1H80z"/>
+    <!-- Palace, turrets and the red gatehouse -->
+    <path fill="var(--scene-near, #585440)" d="M103 81q25-23 41-19l13 4 19 5 40 10v39H61z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M119 75V48h12V37h14V26h11v11h9v18h12v-7h9v8h14v25z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M119 73V48h8v25zm12 0V37h12v36zm14 0V28h6v45zm12 2V38h5v37zm7-1V56h12v18zm13 1V47h6v28zm12 2V58h8v19z"/>
+    <path fill="var(--scene-near, #585440)" d="m117 48 7-22 7 22zm12-10 6-13h11l8 13zm14-10 7-23 7 23zm11 10 6-21 7 21zm10 18 6-15 8 15zm11-9 7-24 6 24zm12 11 7-18 8 18z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m117 48 7-22v22zm13-10 5-13 7 13zm13-10 7-23v23zm11 10 6-21v21zm10 18 6-15v15zm11-9 7-24v24zm12 11 7-18v18z"/>
+    <path fill="var(--scene-rust, #995c40)" d="M166 81V65h21v16zm-3-16 6-6h14l7 6z"/>
+    <path stroke="var(--scene-near, #585440)" stroke-width="4" stroke-dasharray="1.8 3.6" d="M122 53h39m-39 8h37m-37 7h38m-27-24h30m-16-10h3m28 17h5m-16 8h7m17 5h5"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M122 51h2v5h-2zm12-9h2v5h-2zm24 10h2v4h-2zm11 15h3v4h-3zm12 0h3v4h-3z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M174 80v-7a3 3 0 0 1 6 0v7z"/>
+    <!-- Granite bluff and evergreens -->
+    <path fill="var(--scene-stone, #81775d)" d="M50 120q21-20 37-23l22-19 19-11 25 6 19 10 17-5 27 9v33z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="m79 109 24-22 25-20-11 22-7 1-12 14zm30-5 17-20 8-13 8 3-12 11-4 12zm26-21 10-9 12 3-12 1z"/>
+    <path fill="var(--scene-near, #585440)" d="M52 109l3-6-2 1 3-6-2 1 3-6 3 6-2-1 3 6-2-1 3 6zM59 106l3-6-2 1 3-6-2 1 3-13 3 13-2-1 3 6-2-1 3 6zM66 103l3-6-2 1 3-6-2 1 3-9 3 9-2-1 3 6-2-1 3 6zM73 100l3-6-2 1 3-6-2 1 3-6 3 6-2-1 3 6-2-1 3 6zM80 97l3-6-2 1 3-6-2 1 3-13 3 13-2-1 3 6-2-1 3 6zM87 94l3-6-2 1 3-6-2 1 3-9 3 9-2-1 3 6-2-1 3 6zM94 91l3-6-2 1 3-6-2 1 3-6 3 6-2-1 3 6-2-1 3 6zM101 88l3-6-2 1 3-6-2 1 3-13 3 13-2-1 3 6-2-1 3 6zM108 85l3-6-2 1 3-6-2 1 3-9 3 9-2-1 3 6-2-1 3 6zM115 82l3-6-2 1 3-6-2 1 3-6 3 6-2-1 3 6-2-1 3 6zM0 109q35-10 55-6l22-8 23-6 28-8 9 9 27-6 52-11v47H0z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M137 113l3-6-2 1 3-6-2 1 3-6 3 6-2-1 3 6-2-1 3 6zM145 110l3-6-2 1 3-6-2 1 3-13 3 13-2-1 3 6-2-1 3 6zM153 107l3-6-2 1 3-6-2 1 3-9 3 9-2-1 3 6-2-1 3 6zM161 104l3-6-2 1 3-6-2 1 3-6 3 6-2-1 3 6-2-1 3 6zM169 101l3-6-2 1 3-6-2 1 3-13 3 13-2-1 3 6-2-1 3 6zM177 98l3-6-2 1 3-6-2 1 3-9 3 9-2-1 3 6-2-1 3 6zM185 95l3-6-2 1 3-6-2 1 3-6 3 6-2-1 3 6-2-1 3 6zM193 92l3-6-2 1 3-6-2 1 3-13 3 13-2-1 3 6-2-1 3 6zM201 89l3-6-2 1 3-6-2 1 3-9 3 9-2-1 3 6-2-1 3 6zM209 86l3-6-2 1 3-6-2 1 3-6 3 6-2-1 3 6-2-1 3 6zM92 120l32-12 16 1 21-8 9 2 21-12 25-6v35zM188 98l7-15-5 2 7-13-4 1 6-19 6 19-4-1 7 13-5-2 7 15z"/>
+  </symbol>
+  <symbol id="EG" viewBox="0 0 216 120">
+    <!-- The Giza plateau -->
+    <circle cx="131" cy="36" r="23" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 58h39q9-4 18-4 12-10 20-3 9-1 16 3h38l-21 4zm156-25h18q10-8 17-6 10-9 25-6v12z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M89 29h43l-17 1h-14zm42 16h44l-18 1h-16z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" stroke-width="1.1" d="M80 14q5-1 7 3 2-4 7-5m-2 10q4-1 6 2 1-3 5-4m63-15q5 0 7 3 2-5 6-5"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 70q37-7 90-4l13-7 9-2 9 3 31-4 20 3 7-1 13 3 24-3v32H0z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 78h216v42H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="m46 81 33-34 33 34z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m46 81 33-34-9 34z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m61 86 50-49 57 49z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="m61 86 50-49-19 49z"/>
+    <path fill="var(--scene-near, #585440)" d="m98 88 64-61 54 52v9z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="m98 88 64-61-14 61z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m98 88 64-61-37 61zm1-40 12-11-4 11z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m162 27 13 12h-10l-3-3-3 2z"/>
+    <path stroke="var(--scene-hill, #a0997d)" stroke-width=".9" d="M141 49h6m1 0h8m-23 9h11m2 0h8m-28 6h9m3 0h4m-15 7h10m2 0h10m-32 5h9m4 0h17m-17-18v3m18-8v5m-8 12v5m-5 1v4m-51-9h9m-8-7h14m-6-7h7"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 91q72-12 111-8 53 5 105-9v46H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 104q38-22 105-14t111-11v41H0z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 105q42-27 116-10 51 11 100-5v30H0z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M54 120q41-23 97-18 35 4 65-6v24z"/>
+    <path fill="var(--scene-near, #585440)" d="M66 120q57-24 107-16l43-5v21z"/>
+    <!-- Caravan and date palms -->
+    <g transform="translate(102 102) scale(0.72)" fill="var(--scene-shadow, #403c30)">
+      <path d="M0-15q5-3 6-1 3 9 5 7l5-5q2-2 5 1l4 3 4 1 2 5-2 1-3-5 1 5-1 9h-2l1-8-3-2-9 1-4 8H7l3-8q-5 1-6-10l-4 1z"/>
+      <path d="m13-5 2 10h2l-2-11zm8 0-3 10h2l4-10zM4-15l1-4 1 4z"/>
+      <path fill="var(--scene-rust, #995c40)" d="M13-10h10l-1 4h-7z"/>
+    </g>
+    <g transform="translate(128 100) scale(0.85)" fill="var(--scene-shadow, #403c30)">
+      <path d="M0-15q5-3 6-1 3 9 5 7l5-5q2-2 5 1l4 3 4 1 2 5-2 1-3-5 1 5-1 9h-2l1-8-3-2-9 1-4 8H7l3-8q-5 1-6-10l-4 1z"/>
+      <path d="m13-5 2 10h2l-2-11zm8 0-3 10h2l4-10zM4-15l1-4 1 4z"/>
+      <path fill="var(--scene-rust, #995c40)" d="M13-10h10l-1 4h-7z"/>
+    </g>
+    <g transform="translate(159 99) scale(0.95)" fill="var(--scene-shadow, #403c30)">
+      <path d="M0-15q5-3 6-1 3 9 5 7l5-5q2-2 5 1l4 3 4 1 2 5-2 1-3-5 1 5-1 9h-2l1-8-3-2-9 1-4 8H7l3-8q-5 1-6-10l-4 1z"/>
+      <path d="m13-5 2 10h2l-2-11zm8 0-3 10h2l4-10zM4-15l1-4 1 4z"/>
+      <path fill="var(--scene-rust, #995c40)" d="M13-10h10l-1 4h-7z"/>
+    </g>
+    <path fill="var(--scene-shadow, #403c30)" d="M123 120q47-12 67-15 12-20 12-45-12 7-16 17-1-12 11-20-16-1-24 5 9-13 25-10-9-10-19-11 15-5 23 9 0-12 14-17-6 7-9 17 4-6 9-6v6l-9 5q7-1 9 1v8l-10-6q-1 26-9 45l19-4v21z"/>
+  </symbol>
+  <symbol id="ES" viewBox="0 0 216 120">
+    <!-- Barcelona between the hills and the Mediterranean -->
+    <circle cx="126" cy="39" r="22" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M12 49h30q7-4 15-3 11-8 20-2 7-3 12 2l49 3zm155-21h18q11-11 21-5 3-2 10-2v7z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M79 34h47l-12 1H91zm44-9h25l-17 1z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" d="M78 18q4-1 6 2 2-3 7-5m-1 10q3-1 5 2 1-3 5-4m87-13q4-1 6 2 2-5 7-6"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 61l35-7 12 2 16-5 20 4 11 5 19-2 13 4 8-3 23 4 25-11 11 3 23-7v29H0z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 65h216v23H0z"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" d="M49 70h74m68 0h25M63 75h25"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 84h36v-7h8v4h13v-9h8v3h11v8h6V70q0-12 4-14 5 2 5 14v8h11v-8h12v5h7v-6h12v10h38V67h12v5h11v-9h10v5h12v34H0z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M0 98h42V85h10v4h6v-9h11v3h7v-5h12v9h9v-9h9v7h14v-9h9v8h17v-7h26v-3h27v3h9v-4h8v34H0z"/>
+    <!-- Nativity facade of the Sagrada Família -->
+    <path fill="var(--scene-hill, #a0997d)" d="M131 80l8-44 6 14 14-39 14 39 7-17 10 47z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="m145 56 14-45v45zm20-4 8-17v17z"/>
+    <path stroke="var(--scene-stone, #81775d)" stroke-width="2" d="M159 5.5v12m-5-8h10"/>
+    <g transform="translate(128 42) scale(0.85)">
+      <path fill="var(--scene-stone, #81775d)" d="M-8 58Q-6 20-2 4h4q4 16 6 54z"/>
+      <path fill="var(--scene-far, #c1b69c)" d="M-8 58Q-6 20-2 4h2v54z"/>
+      <path stroke="var(--scene-near, #585440)" stroke-width="2" stroke-dasharray="4 1.6" d="M-1 10l-3 43m5-43 3 43"/>
+      <path fill="var(--scene-rust, #995c40)" d="M-4 5h8L2 0h-4zM-2-1v-4h4v4z"/>
+      <path fill="var(--scene-gold, #e3b773)" d="M0-8l3 4-3 5-3-5zM-5 20H5v1H-5z"/>
+    </g>
+    <g transform="translate(146 26) scale(1)">
+      <path fill="var(--scene-stone, #81775d)" d="M-8 58Q-6 20-2 4h4q4 16 6 54z"/>
+      <path fill="var(--scene-far, #c1b69c)" d="M-8 58Q-6 20-2 4h2v54z"/>
+      <path stroke="var(--scene-near, #585440)" stroke-width="2" stroke-dasharray="4 1.6" d="M-1 10l-3 43m5-43 3 43"/>
+      <path fill="var(--scene-rust, #995c40)" d="M-4 5h8L2 0h-4zM-2-1v-4h4v4z"/>
+      <path fill="var(--scene-gold, #e3b773)" d="M0-8l3 4-3 5-3-5zM-5 20H5v1H-5z"/>
+    </g>
+    <g transform="translate(171 26) scale(1)">
+      <path fill="var(--scene-stone, #81775d)" d="M-8 58Q-6 20-2 4h4q4 16 6 54z"/>
+      <path fill="var(--scene-far, #c1b69c)" d="M-8 58Q-6 20-2 4h2v54z"/>
+      <path stroke="var(--scene-near, #585440)" stroke-width="2" stroke-dasharray="4 1.6" d="M-1 10l-3 43m5-43 3 43"/>
+      <path fill="var(--scene-rust, #995c40)" d="M-4 5h8L2 0h-4zM-2-1v-4h4v4z"/>
+      <path fill="var(--scene-gold, #e3b773)" d="M0-8l3 4-3 5-3-5zM-5 20H5v1H-5z"/>
+    </g>
+    <g transform="translate(189 42) scale(0.85)">
+      <path fill="var(--scene-stone, #81775d)" d="M-8 58Q-6 20-2 4h4q4 16 6 54z"/>
+      <path fill="var(--scene-far, #c1b69c)" d="M-8 58Q-6 20-2 4h2v54z"/>
+      <path stroke="var(--scene-near, #585440)" stroke-width="2" stroke-dasharray="4 1.6" d="M-1 10l-3 43m5-43 3 43"/>
+      <path fill="var(--scene-rust, #995c40)" d="M-4 5h8L2 0h-4zM-2-1v-4h4v4z"/>
+      <path fill="var(--scene-gold, #e3b773)" d="M0-8l3 4-3 5-3-5zM-5 20H5v1H-5z"/>
+    </g>
+    <path fill="var(--scene-far, #c1b69c)" d="M117 100V78l6-11 4 3 5-7 5 3 6-16 5 10 5-3 6-19 6 19 5 3 5-10 6 16 5-3 5 7 4-3 6 11v22z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M121 101V81l10-12 5 7 10-14 4 5 9-21 9 21 4-5 10 14 5-7 10 12v20z"/>
+    <path fill="var(--scene-rust, #995c40)" d="M129 98V84l9-9 9 9v14zm21-1V80l9-15 9 15v17zm21 0V84l9-9 9 9v14z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M132 98V85l6-7 6 7v13zm21 0V81l6-9 6 9v17zm21 0V85l6-7 6 7v13z"/>
+    <circle cx="159" cy="61" r="4" fill="var(--scene-gold, #e3b773)"/>
+    <path fill="var(--scene-near, #585440)" d="M0 107q28-5 48-3l19-6 11 1 9-8 11-1 5 2 9-9 9 1 6 5 14 6 20 1 28-6q10-8 16-7 3-8 11-6v43H0z"/>
+    <!-- A sinuous mosaic terrace -->
+    <path fill="var(--scene-shadow, #403c30)" d="M76 120q38-20 74-14 39 8 66-17v31z"/>
+    <path fill="none" stroke="var(--scene-foam, #f7f3e9)" stroke-width="9" d="M74 124q31-27 74-18t71-13"/>
+    <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-dasharray="7 3 4 8" stroke-width="6" d="M74 124q31-27 74-18t71-13"/>
+    <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-dasharray="6 16" stroke-dashoffset="-15" stroke-width="6" d="M74 124q31-27 74-18t71-13"/>
+  </symbol>
+  <symbol id="FR" viewBox="0 0 216 120">
+    <!-- The iron tower above the quays of the Seine. -->
+    <circle cx="136" cy="42" r="23" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M15 56h52q7-7 15-4 12-12 26 2h23l-9 2H15zm142-13h24q3-5 8-4 8-10 21 0l6-1v6z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M81 48h45l6 1-35 1zm39 4h44l-40 1.4z"/>
+    <path d="M65 27q4-1 7 3 1-4 7-5m-1 12q4 0 6 2 2-4 6-4m-3-16q3 0 5 3 1-3 5-4" fill="none" stroke="var(--scene-stone, #81775d)" stroke-width="1.1" stroke-linecap="round"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 80q50-17 77-10l16-3 25 5q10-6 28-6l18 7 52-16v39H0z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M3 87V74h42v-6h7v6h13v-5h3v-6h8v9h6v5h3v-7h9v-5h4v7h12v-1h4v-7h5v-3h2v6h7v8h7v-5h10v4h14v-7h5v5h6v-8h6v5h5v-9h13v-8l9-5 8 5v6h5v27z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M57 84V72h8v-6l7-5 7 5v11h14v-8h3q0-11 8-13l1-6 1 6q9 3 8 13h4v9h8v9z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M95 67h20v2H95zm7-11h6v1h-6zm2.4-8h1.2v8h-1.2zM92 76h26v2H92z"/>
+    <path d="M98 70v6m4-6v6m5-6v6m4-6v6" stroke="var(--scene-mist, #e1d9c7)" stroke-width="1.7"/>
+    <g fill="var(--scene-iron, #403c30)" stroke="var(--scene-edge, none)" stroke-width=".65">
+      <path d="M154.4 5h1.2l1 10h-3zM152 14h6v3h-6zm1 3h4q1 24 5.5 39l-4.6-.1L155 26l-2.9 30-4.6.1q4.5-15 5.5-39Z"/>
+      <path fill-rule="evenodd" d="M147.5 54h15c3 11 8 25 16 33h-10.2c-4.7-17.4-20.9-17.4-25.1 0H132q12-14 15.5-33Zm4 3L148 68h14l-3.5-11Zm-5 14-4.5 8q13-17 26 0l-4.5-8Z"/>
+      <path d="M145 53h20v3h-20zm-5 14h30v3h-30zm-9 19h13v3h-13zm36 0h13v3h-13z"/>
+    </g>
+    <path fill="none" stroke="var(--scene-truss, #c1b69c)" stroke-width=".8" d="m148 56 2 5-5 2 2 4m15-11-2 5 5 2-2 4m-22 4 2 4-5 2 2 4-5 2m34-12-2 4 5 2-2 4 5 2M149 51l3-5-1-4m10 9-3-5 1-4M141 69h28m-22-14h16"/>
+    <path fill="var(--scene-stone, #81775d)" d="M0 90V78l23 2 13-5h12l4-5h9l8 6h9l7 5h23l6-5 4 3 8-3v10h53V66h8v-6h19l4 6h7v25z"/>
+    <path fill="var(--scene-near, #585440)" d="M169 86v-7h9V63l5-7h6v-4h2v4h6v-9h5v7h7l4 8 3-1v30z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M180 65h22v23h-22zm24-2h12v25h-12z"/>
+    <path d="M181 67h21m-21 7h21m-21 7h21m3-14h11m-11 7h11" stroke="var(--scene-mist, #e1d9c7)"/>
+    <path d="M184 68v16m5-16v16m5-16v16m5-16v16m9-18v18m5-18v18" stroke="var(--scene-near, #585440)" stroke-dasharray="4 3" stroke-width="2"/>
+    <path fill="var(--scene-near, #585440)" d="M0 90v-8h61q6-11 13-4 7-11 14 0 10-7 15 4 7-9 14 0 9-7 13 2h51q3-11 10-6 7-8 12-5 6-10 13-4v30H0z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 90h216v30H0z"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" stroke-width="1.1" d="M49 102h32m19-6h22m15 5h24m-40 4h30m-60 5h33m9 4h27m-104-4h14m8 7h23m70-11h17"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="1.1" d="M112 101h22m-16 3h12m-3 7h18m-10 6h8"/>
+    <path fill="var(--scene-stone, #81775d)" d="M19 87h197v14h-7c0-10-40-10-41 0h-8c-1-11-45-11-46 0h-7c-1-11-45-11-46 0h-7q0-8-35-7z"/>
+    <path stroke="var(--scene-shadow, #403c30)" stroke-width="1.5" d="M13 88h203"/>
+    <path stroke="var(--scene-mist, #e1d9c7)" d="M17 90h199"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M146 120q9-9 26-11 3-5 8-4 5-9 12-5l24-7v27zM84 107h31l-4 4H90zm6-3h17l3 3H87zm4-3h6v3h-6z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M205 101V76q-14 5-14-4-9 1-6-8-3-7 5-11-2-11 11-10 8-10 15-6v61Z"/>
+    <path fill="var(--scene-near, #585440)" d="M196 54q8-7 11 2 8-1 9 3v11q-11 7-15 0-11 3-9-5-6-7 4-11Z"/>
+    <g opacity="var(--scene-light, 0)"><path stroke="var(--scene-sun, #d2984e)" stroke-width="1.3" fill="none" d="M154 14h2m-2 4-4 32m-4 4h18m-23 14h28m-33 17 4-7"/><path stroke="var(--scene-gold, #e3b773)" stroke-width="1.7" stroke-dasharray="1 7" d="M60 87h141"/></g>
+  </symbol>
+  <symbol id="GB" viewBox="0 0 216 120">
+    <!-- A winter afternoon at Westminster -->
+    <circle cx="131" cy="40" r="19" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M18 58h50q5-5 11-3 11-8 19 1h23l-12 2H18Zm122-10h37q7-5 12-2 12-10 22-1h5v3z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M88 50h35l18 1-32 1zm47-16h23l-6 1-15 .5z"/>
+    <path d="M92 18q4 0 6 3 1-4 6-5m-2 12q4 0 5 2 2-3 5-3m-2-15q4 0 5 3 1-4 6-5" fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" stroke-width="1.1"/>
+    <!-- Far bank and the London Eye -->
+    <g fill="none" stroke="var(--scene-hill, #a0997d)" stroke-width=".8">
+      <circle cx="111" cy="67" r="20"/>
+      <circle cx="111" cy="67" r="21.4" stroke-width="1.6" stroke-dasharray="1.9 4.2"/>
+      <path d="M111 47v40M91 67h40M97 53l28 28m0-28L97 81m-4-22 36 16m0-16L93 75m10-26 16 36m0-36-16 36" stroke-width=".36"/>
+      <path d="m103 88 8-21 9 21" stroke-width="1.6"/>
+      <circle cx="111" cy="67" r="1" fill="var(--scene-hill, #a0997d)"/>
+    </g>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 81h35l5-4h11v-7h6v7h7v-3h3v-8h6v7h6l3-5 3 5h8v3h13v-4h5v4h6v-9h5v4h12l4-6 4 6h4v-8h8v6h20v-8h7v9h9v-5h5v-7h11v5h12v31H0z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M0 91h33v-6q6-5 13-2 4-6 12-3l8-2h4v-3h4v3h4v4h12v-3h7v4h7v-3h15v-5h5v5h16v-8h8v5h12v17H0z"/>
+    <!-- Gothic tracery and pinnacles of the palace -->
+    <path fill="var(--scene-near, #585440)" d="M122 92V75h2l2-10 2 10h2v5h3v-7l3-6 3 6v4h4v-6l3-12 2 12v4h8v-5h14v-7h2l1-6 1 6h4v-6l2-9 2 9v4h3l1-6 1 6h3l1-4 1 4h3l1-7 1 7h3v-6l2-15 2 15h3l1-6 1 6h4l2-9 1 9v37z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M124 76h4v16h-4zm10-3h4v19h-4zm10-2h4v21h-4zm28-7h44v28h-44z"/>
+    <path fill="var(--scene-near, #585440)" d="M169 66h47v2h-47zm0 12h47v2h-47zm0 10h47v4h-47z"/>
+    <path stroke="var(--scene-shadow, #403c30)" stroke-width="2" stroke-dasharray="2 2" fill="none" d="M175 69v18m4-18v18m4-18v18m4-18v18m4-18v18m4-18v18m4-18v18m4-18v18m4-18v18m4-18v18m4-18v18"/>
+    <path fill="var(--scene-near, #585440)" d="M177 92V60l3-11 3 11v32zm23 0V56l3-15 3 15v36zm12 0V59l3-13 1 12v34z"/>
+    <path stroke="var(--scene-mist, #e1d9c7)" stroke-width="1.3" fill="none" d="M179 62v25m23-29v29m12-27v27M125 78v12m10-15v15m10-17v17"/>
+    <!-- Elizabeth Tower -->
+    <path fill="var(--scene-shadow, #403c30)" d="M155 92V39h-2l3-10v-5h1l4-12 1-8 1 8 4 12h1v5l3 10h-2v53z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m162 12-4 13h7zm-5 14h10v4h-10zm0 5-2 7h12l-3-7zM155 40h14v52h-14z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M156 41h10v50h-10zm1-15h1v3h-1zm3 0h1v3h-1zm3 0h1v3h-1z"/>
+    <path fill="var(--scene-near, #585440)" d="M153 38h18v2h-18zm0 15h18v2h-18zm2 4h14v2h-14zm2 3h1.6v30H157zm3.3 0h1.6v30h-1.6zm3.3 0h1.6v30h-1.6zM154 37v-7l2 7zm14 0 1-7 1 7z"/>
+    <circle cx="161.2" cy="46.7" r="5.15" fill="var(--scene-gold, #e3b773)" stroke="var(--scene-shadow, #403c30)" stroke-width="1.2"/>
+    <circle cx="161.2" cy="46.7" r="4" fill="var(--scene-foam, #f7f3e9)"/>
+    <path d="m158.7 45.6 2.5 1.1 1.5-3.2" fill="none" stroke="var(--scene-shadow, #403c30)" stroke-linecap="round" stroke-width="1.05"/>
+    <!-- The Thames -->
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 91h216v29H0z"/>
+    <path d="M121 99h15m-24 6h25m-17 4h8m-2 6h11m9-11h16m-11 8h25m4-11h31" stroke="var(--scene-gold, #e3b773)" stroke-width="1.4"/>
+    <path d="M54 106h26m18-7h11m-43 14h35m3-10h8m-15 7h29m-2-7h21m-36 13h14m16-6h15m-12 7h32m-11-9h16m8-5h11" stroke="var(--scene-foam, #f7f3e9)" stroke-width=".9"/>
+    <path fill="var(--scene-stone, #81775d)" d="M0 87h216v13h-4c-2-10-27-10-30 0h-6c-3-10-30-10-33 0h-6c-3-10-29-10-32 0h-6c-3-10-29-10-32 0h-6c-3-10-28-10-31 0h-5c-3-9-22-9-25-4z"/>
+    <path stroke="var(--scene-shadow, #403c30)" stroke-width="1.6" d="M0 88h216"/>
+    <path stroke="var(--scene-mist, #e1d9c7)" stroke-width="1.2" d="M0 90h216"/>
+    <path fill="var(--scene-shadow, #403c30)" d="m76 108 3 4h21l6-4zm7-4h12l2 4H81zm2-3h5v3h-5zm58 19 73-21v21z"/>
+    <path d="M190 110V83m-7 2q7 0 7 7 0-7 7-7" fill="none" stroke="var(--scene-shadow, #403c30)" stroke-width="1.55"/>
+    <path fill="var(--scene-shadow, #403c30)" d="m186 75 4-6 4 6-2 8h-4zm-6 5 3-4 3 4-1.5 6h-3zm14 0 3-4 3 4-1.5 6h-3zm-7 32 1-17h4l1 17z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M187.5 76h5l-1 5h-3zm-6 5h3l-.6 3h-2zm14 0h3l-.6 3h-2z"/>
+  </symbol>
+  <symbol id="HK" viewBox="0 0 216 120">
+    <!-- Victoria Peak and the Central skyline -->
+    <circle fill="var(--scene-sun, #d2984e)" cx="128" cy="34" r="22"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M8 50h42q7-6 16-5 9-8 20-2l11 1 12 6zm112-24h18q6-2 11-1l5-2 4 3z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M94 38h39l-9 1h-18zm39-9h36l-21 1z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" d="M78 20q6-1 8 3 2-4 7-5m-2 12q4-1 6 2 1-3 5-4m40-13q4-1 6 2 1-3 5-5"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 72l29-14 18-1 14 5 14-8 7-2 23 4 10 5 15-3 9-7 10 1 17-10 12 3 13-8 11 3 14-4v56H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 75h17l11-9 7-3 6 3 8 1 14 7 15-9 13-2 15-6 11 9 26-5 15-9 21-6 17 4 20-5v43H0z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M0 87h27V71h7v5h5V59h6v-4h4v4h4v19h6V68h7v8h8V54h9v17h4V52h9v22h5V60h6v9h14v-5h8V50h11v11h8V45h9v17h10V42h13v18h5V45h9v23h12V52h10v35z"/>
+    <path fill="var(--scene-near, #585440)" d="M45 86V69h10v10h8V63h6V44l7-14 6 14v31h12V60h9v16h31V58h10V36l3-5h5l3 5v36h6V23l16 15v47h11V23l4-9h7l4 9v56h9V48h4v39z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M69 47h6v34h-6zm76-11h4v34h-4zm16-13 8 8v49h-8zm27 1 4-10v68h-4zm10-10 4 9v58h-4z"/>
+    <path fill="none" stroke="var(--scene-near, #585440)" d="M76 25v12m85-26v14m3-10v11"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" stroke-width="1.1" fill="none" d="M161 23l16 15-16 16 16 16-15 14m-1-45 16 15-16 16 15 14m20-67v59"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M0 87h31V77h11v4h10v-5h11v-4h16v9h17v-8h13v5h19v-5h23v2h14v-8h12v8h7v-7h9v13h5V69h8v-8h10v27H0z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="2" stroke-dasharray="2 3.8" d="M52 80h37m43 0h81m-69-42h11m-11 13h11m33-27h15m-15 14h15m-15 11h15m-15 12h15"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 87h216v33H0z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M26 92h65v1H26zm134-2h64v1h-64zm20 8h28v1h-28zm-130 6h36v1H50zm74 10h51v1h-51z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M68 89h35v1H68zm90 5h38v1h-38zm19 9h25v1h-25zm-96 9h37v1H81z"/>
+    <!-- A three-masted red-sailed junk -->
+    <path fill="var(--scene-shadow, #403c30)" d="M78 93q43 9 92 0l-12 12-58 2-21-8zm20-38h1.5v44H98zm26-20h1.5v64H124zm26 21h1.5v43H150z"/>
+    <path fill="var(--scene-rust, #995c40)" stroke="var(--scene-foam, #f7f3e9)" stroke-width=".75" d="M98 56q-3 15 6 33l-23 3q5-28 17-36zm25-20q-3 28 20 53l-36-1q-13-27 16-52zm26 18q3 21 16 32l-16 3q-15-13 0-35z"/>
+    <path fill="none" stroke="var(--scene-shadow, #403c30)" stroke-width="1.3" d="m91 67 7-2m-11 9 12-2m-14 10 16-2m11-29 11-3m-16 12 19-3m-21 12 25-2m-24 11 29-1m8-9 9-2m-9 10 12-2m-9 9 14-2"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M94 99q39 5 71-1l-3 2q-32 5-65 1z"/>
+    <path fill="var(--scene-near, #585440)" d="M85 109h81l-25 2H99zm37 8h26v1h-26z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M161 120q17-8 29-7 7-5 26-6v13z"/>
+  </symbol>
+  <symbol id="IN" viewBox="0 0 216 120">
+    <!-- The Taj Mahal and reflecting pool at Agra. -->
+    <circle cx="119" cy="39" r="24" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M28 55h29q8-10 16-6 11-8 21 3l25 1zm142-30h11q5-4 10-3 10-9 19-2l6 1v5z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M91 31h31l-5 1H83Zm9 9h40l-25 1z"/>
+    <path d="M70 26q4 0 6 4 1-4 6-5m-23 11q3 0 4 3 2-3 5-3m19-20q3 0 5 2 1-3 4-3" stroke="var(--scene-stone, #81775d)" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 87Q39 59 74 68T143 62Q188 43 216 48V88z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 83V70q8-12 14-6 7-5 11 1 15-8 21 5 5-4 9 1 3-10 14-7 10-6 15 4 8-8 11 0 13-6 20 0l65 9q10-10 20-9 3-9 16-7v28z"/>
+    <g transform="translate(110 83) scale(0.75)"><path fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-hill, #a0997d)" stroke-width=".8" d="M-4 0 4 0 2-50h-4zM-3-51v-4q-2-3 3-7 5 4 3 7v4z"/><path fill="var(--scene-hill, #a0997d)" d="M1 0h3L2-50H.4zM-4-51h8v2h-8zm-.5 15h9l-1 2h-7zm-.5 16H5l-1 2h-8zM-1-52v-4h2v4zM-.5-64h1v4h-1z"/></g><g transform="translate(192 83) scale(0.75)"><path fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-hill, #a0997d)" stroke-width=".8" d="M-4 0 4 0 2-50h-4zM-3-51v-4q-2-3 3-7 5 4 3 7v4z"/><path fill="var(--scene-hill, #a0997d)" d="M1 0h3L2-50H.4zM-4-51h8v2h-8zm-.5 15h9l-1 2h-7zm-.5 16H5l-1 2h-8zM-1-52v-4h2v4zM-.5-64h1v4h-1z"/></g>
+    <path fill="var(--scene-mist, #e1d9c7)" stroke="var(--scene-hill, #a0997d)" stroke-width="1" d="M111 80V52h12V45h56v7h12v28Z"/>
+    <g transform="translate(124 53) scale(0.82)"><path fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-hill, #a0997d)" stroke-width=".9" d="M-8 0v-10q-5-7 8-14 13 7 8 14V0z"/><path d="M1-1h6v-9Q11-17 0-24q7 8 1 14zM-8-10H9v2H-8zM-5-1v-5h2v5zm4 0v-5h2v5zM-.6-27h1.2v4H-.6z" fill="var(--scene-stone, #81775d)"/></g><g transform="translate(178 53) scale(0.82)"><path fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-hill, #a0997d)" stroke-width=".9" d="M-8 0v-10q-5-7 8-14 13 7 8 14V0z"/><path d="M1-1h6v-9Q11-17 0-24q7 8 1 14zM-8-10H9v2H-8zM-5-1v-5h2v5zm4 0v-5h2v5zM-.6-27h1.2v4H-.6z" fill="var(--scene-stone, #81775d)"/></g>
+    <path stroke="var(--scene-stone, #81775d)" fill="none" stroke-width="1.1" d="M151 7v12m-3-8q3 4 6 0"/>
+    <circle cx="151" cy="12.5" r="1.3" fill="var(--scene-gold, #e3b773)"/>
+    <path fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-hill, #a0997d)" stroke-width="1" d="M133 49v-6q-9-12 5-20l13-8 13 8q14 8 5 20v6z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M151 16q19 15 6 27v6h12v-6q8-11-5-20z"/>
+    <path stroke="var(--scene-hill, #a0997d)" stroke-width="1.5" d="M132 43h38m-59 10h80m-79 14h79"/>
+    <path fill="var(--scene-stone, #81775d)" d="M114 78v-6l2-3 2 3v6zm0-14v-5l2-3 2 3v5zM122 78v-6l2-3 2 3v6zm0-14v-5l2-3 2 3v5zM130 78v-6l2-3 2 3v6zm0-14v-5l2-3 2 3v5zM168 78v-6l2-3 2 3v6zm0-14v-5l2-3 2 3v5zM176 78v-6l2-3 2 3v6zm0-14v-5l2-3 2 3v5zM184 78v-6l2-3 2 3v6zm0-14v-5l2-3 2 3v5z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-hill, #a0997d)" stroke-width="1" d="M136 80V47h30v33Z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M139 80V59q0-5 12-9 12 4 12 9v21z"/>
+    <path fill="var(--scene-near, #585440)" d="M144 80V66q0-4 7-6 7 2 7 6v14z"/>
+    <path stroke="var(--scene-mist, #e1d9c7)" d="M151 61v19m-7-10h14" stroke-width=".8"/>
+    <g transform="translate(96 83) scale(0.96)"><path fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-hill, #a0997d)" stroke-width=".8" d="M-4 0 4 0 2-50h-4zM-3-51v-4q-2-3 3-7 5 4 3 7v4z"/><path fill="var(--scene-hill, #a0997d)" d="M1 0h3L2-50H.4zM-4-51h8v2h-8zm-.5 15h9l-1 2h-7zm-.5 16H5l-1 2h-8zM-1-52v-4h2v4zM-.5-64h1v4h-1z"/></g><g transform="translate(206 83) scale(0.96)"><path fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-hill, #a0997d)" stroke-width=".8" d="M-4 0 4 0 2-50h-4zM-3-51v-4q-2-3 3-7 5 4 3 7v4z"/><path fill="var(--scene-hill, #a0997d)" d="M1 0h3L2-50H.4zM-4-51h8v2h-8zm-.5 15h9l-1 2h-7zm-.5 16H5l-1 2h-8zM-1-52v-4h2v4zM-.5-64h1v4h-1z"/></g>
+    <path fill="var(--scene-far, #c1b69c)" d="M88 79h126v7H88z"/>
+    <path stroke="var(--scene-stone, #81775d)" d="M87 79h128m-127 5h126"/>
+    <path fill="var(--scene-stone, #81775d)" d="M0 88q34-24 98-2h118v34H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M0 94q30-9 82-4l134 2v28H0z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M136 86h30l48 34H88z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M140 86h22l39 34H101z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m138 88 27-1 3 3-8 1 10 1-6 2 1 3-10 1 11 1-3 3 5 1-5 3-1 3-10 6-14-8 1-4-8-1 11-1-8-4 14-1-16-2 9-2-7-2z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M145 88h12l-1 6-5 2-4-2z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="1.2" d="M124 104h10m-18 4h21m-29 8h20m-6-4h8m39 0h21"/>
+    <path transform="translate(169 87) scale(0.28)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(133 87) scale(0.28)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(174.75 88.80000000000001) scale(0.43400000000000005)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(127.25 88.80000000000001) scale(0.43400000000000005)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(184 92.39999999999999) scale(0.6160000000000001)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(118 92.39999999999999) scale(0.6160000000000001)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(196.75 97.8) scale(0.8260000000000001)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(105.25 97.8) scale(0.8260000000000001)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(213 105) scale(1.064)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(89 105) scale(1.064)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(232.75 114) scale(1.33)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/><path transform="translate(69.25 114) scale(1.33)" fill="var(--scene-shadow, #403c30)" d="M-1 0v-6q-8-1 1-25 9 24 1 25v6z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M0 120V89q10-5 29 0 28-4 37 7 8-3 18 3l31 1-39 20zm216-21v21h-22l-21-23z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="m136 86-42 26-8 1 45-27zm30 0 46 27-6-1-45-26z"/>
+  </symbol>
+  <symbol id="IT" viewBox="0 0 216 120">
+    <!-- Late afternoon above Rome. The travertine arches recede into the curve. -->
+    <circle cx="118" cy="38" r="24" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="m40 38 15-3q5-6 11-2 12-10 25 2l40 2zm106-13 26-1q10-7 15-3 12-9 21 0l8 1v4z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m88 29 29 1H88zm23 16h38l-15 1z"/>
+    <path d="M156 18q4 0 6 4 1-4 6-5m-23 11q3 0 4 3 2-3 5-3m20-17q3 0 5 2 1-3 4-3" stroke="var(--scene-stone, #81775d)" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 82Q30 55 56 63t34 2q21-12 40-4t59-10l27-4v65H0z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 87V74h16v-8h22v6h6v-5h12q-1-13 9-16l1-7 1 7q9 4 8 16h8v-5h7v9h10v-8h6v-6h9v6h4v32z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 105V78h25v-6h8v5h43V65h8v3h10v26l122-3v19z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M81 95V73q6-18 32-23l6 3 10-2 2-8 9-1-1 51z"/>
+    <path fill="var(--scene-near, #585440)" d="M90 68q11-10 29-10l17 6-13 18z"/>
+    <path fill="var(--scene-outer, #c1b69c)" d="M84 99V71q10-12 42-12l8-5v-7l3-3V34q38-4 68 12l7 9v47z"/>
+    <path fill="var(--scene-arcade, #e1d9c7)" d="M137 35q20-3 43 2v61l-54 1V60l8-5v-9l3-2z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M190 39q16 5 22 16v47l-22-4z"/>
+    <path d="M83 83q3-10 66-11 51 0 62 10M84 69q9-12 48-12m2 0q63-4 77 10M134 53q50-4 77 10M137 34q52-4 71 16M85 99q58-8 126-1" stroke="var(--scene-rust, #995c40)" stroke-width="1.6" fill="none"/>
+    <path fill="var(--scene-stone, #81775d)" d="M142 47v-7h4v7zm10 0v-7h4v7zm10 0v-7h4v7zm10 0v-6h4v6zm10 1v-6h4v6zm10 2v-5h3v5zm7 2v-4h2v4z"/>
+    <path fill="var(--scene-arches, #585440)" d="M87 100v-8a1.5 2.5 0 0 1 3 0v8zM93 99v-8a2 3 0 0 1 4 0v8zM100 98v-8a2.5 3.5 0 0 1 5 0v8zM108 97v-8a3 4 0 0 1 6 0v8zM117 96v-8a3.5 4.5 0 0 1 7 0v8zM127 95v-8a3.5 4.5 0 0 1 7 0v8zM137 94v-8a3.8 4.8 0 0 1 7.6 0v8zM148 94v-8a4 5 0 0 1 8 0v8zM159 94v-8a4 5 0 0 1 8 0v8zM170 94v-8a4 5 0 0 1 8 0v8zM181 95v-8a3.5 4.5 0 0 1 7 0v8zM191 96v-8a2.8 3.8 0 0 1 5.6 0v8zM199 97v-8a2.3 3.3 0 0 1 4.6 0v8zM206 97v-8a1.5 2.5 0 0 1 3 0v8zM87 91v-9a1.5 2.5 0 0 1 3 0v9zM93 89v-9a2 3 0 0 1 4 0v9zM100 87v-9a2.5 3.5 0 0 1 5 0v9zM108 85v-9a3 4 0 0 1 6 0v9zM117 83v-9a3.5 4.5 0 0 1 7 0v9zM127 81v-9a3.5 4.5 0 0 1 7 0v9zM137 80v-9a3.8 4.8 0 0 1 7.6 0v9zM148 79v-9a4 5 0 0 1 8 0v9zM159 79v-9a4 5 0 0 1 8 0v9zM170 80v-9a4 5 0 0 1 8 0v9zM181 81v-9a3.5 4.5 0 0 1 7 0v9zM191 82v-9a2.8 3.8 0 0 1 5.6 0v9zM199 84v-9a2.3 3.3 0 0 1 4.6 0v9zM206 86v-9a1.5 2.5 0 0 1 3 0v9zM137 65v-10a3.8 4.8 0 0 1 7.6 0v10zM148 64v-10a4 5 0 0 1 8 0v10zM159 64v-10a4 5 0 0 1 8 0v10zM170 65v-10a4 5 0 0 1 8 0v10zM181 67v-10a3.5 4.5 0 0 1 7 0v10zM191 69v-10a2.8 3.8 0 0 1 5.6 0v10zM199 72v-10a2.3 3.3 0 0 1 4.6 0v10zM206 74v-10a1.5 2.5 0 0 1 3 0v10z"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" stroke-width=".85" d="M135 55q43-4 67 5M96 78q57-10 103-1M134 52l1 43m11-43v45m10-45v45m11-45v45m12-44v44m-55-34v34m-10-32v34" fill="none"/>
+    <path fill="var(--scene-near, #585440)" d="M64 96v-8q7-1 9-13 0-20 4-24 6 20 1 38v9h12V75q-4-19 1-30 6 12 1 32v21l59-3 65 4v21H0V99Z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M0 109Q58 92 101 98t83 2l23 1-9 19H0Z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M81 102q45-4 72 1-40-1-57 3l21 1 33 10-69-8-14-7z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M216 34q-8-3-21 3-13-5-10 5-8 0-7 6 13 3 28 1l-1 35-6 10-13 3-9 8q-21 0-36 15h75z"/>
+    <path fill="var(--scene-near, #585440)" d="M216 30q-2-3-6-1-5-3-10 2-6-1-9 2-7-1-9 6-8 0-7 6 24 6 41-3z"/>
+    <path fill="none" stroke="var(--scene-shadow, #403c30)" stroke-width="1.9" d="m187 48 20 14 8-14m-19 0 11 13"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M0 65q11-5 21-7 1-6 12-5 9-7 19-3 13-3 19 6 7 1 5 9l-19 4-6 10 1 17q15-2 17 5 19 0 25 10 18 0 30 9H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M13 58q8-7 16-7 5-5 12-4 11-5 18 2 15-2 16 7 5 2 3 9-13 1-21-1-13 6-28 1z"/>
+  </symbol>
+  <symbol id="JP" viewBox="0 0 216 120">
+    <!-- Fuji and the five-storey pagoda -->
+    <circle cx="108" cy="36" r="22" fill="var(--scene-sun, #d2984e)"/>
+    <path d="M61 29q4 0 6 3 1-3 6-5m-1 11q3 0 4 2 1-3 5-3m48-17q4 0 5 3 2-4 7-5" stroke="var(--scene-stone, #81775d)" fill="none" stroke-width="1.1" stroke-linecap="round"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 50h36q5-5 10-3 12-12 24-1 6-2 11 3l17 1H0zm130-11h14q6-6 13-3 12-11 29-1h30v6h-86z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m67 31 32-1 21 1-31 1zm56-4h27l-8 1z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 79 33 65l28 7 19-9 14 9 39-4 13-11 15 5 10-7 10 5 9-4 8 1 18-10v49H0z"/>
+    <!-- Mountain snow and ridges -->
+    <path fill="var(--scene-hill, #a0997d)" d="M19 83Q75 70 93 54q9-7 15-15l4-1 4 1 7-1q11 15 24 22t47 16v18H21z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M121 39q12 15 26 21l43 17-44 3-14-10-10-16 4 15-11-16z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M85 60q16-12 23-21l4-1 4 1 7-1q8 12 24 22l-13-5 4 7-14-11 2 8-7-12-3 11-3-7-14 16 7-13-10 6 4-8z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="m117 39 6-1 14 16-10-7 4 6-11-10-4 6z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" opacity=".74" d="M32 63h82L82 65H45zm43 6h63l-37 2z"/>
+    <path fill="var(--scene-near, #585440)" d="M0 72q20-2 36 6l14-3 10 1 19 7 15-1 8 3 18-4 7-4 8-1 8-5 13 1 8-4 9-1 32-9 11-9v48H0z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 86h216v34H0z"/>
+    <path d="M18 94h50m8-5h28m-14 9h33m13-8h21m-42 3h12m-78 13h35m5-2h25m-47 11h68" stroke="var(--scene-foam, #f7f3e9)" stroke-width="1.25"/>
+    <path d="M94 89h27m-16 5h8m-15 5h25m-14 7h8m-24 5h25m-13 6h22" stroke="var(--scene-gold, #e3b773)" stroke-width="1.4"/>
+    <path fill="var(--scene-stone, #81775d)" d="M48 120q26-10 52-12 18-2 38-14 18-9 40-7l38-16v49z"/>
+    <!-- The bronze finial and tiered roofs -->
+    <path d="M172 6v24" stroke="var(--scene-near, #585440)" stroke-width="1.25"/>
+    <path d="M172 12v12" stroke="var(--scene-stone, #81775d)" stroke-width="4" stroke-dasharray="1.2 1.2"/>
+    <circle cx="172" cy="10" r="1.65" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-near, #585440)" d="m167 28 5-6 5 6z"/>
+    <g>
+      <g transform="translate(172 27)">
+        <path fill="var(--scene-rust, #995c40)" d="M-8 4h16v12h-16zM-12 9h24v2h-24z"/>
+        <path stroke="var(--scene-gold, #e3b773)" stroke-width=".95" d="M-7 7v3m7-3v3m7-3v3"/>
+        <path fill="var(--scene-shadow, #403c30)" d="M-16 4Q-10 6-2 0h4Q10 6 16 4l-5 4h-22z"/>
+        <path fill="var(--scene-stone, #81775d)" d="M-16 3Q-9 6-2 0h4Q9 6 16 3l-2 2q-14 3-28 0z"/>
+      </g>
+      <g transform="translate(172 38)">
+        <path fill="var(--scene-rust, #995c40)" d="M-9 4h18v12h-18zM-13 9h26v2h-26z"/>
+        <path stroke="var(--scene-gold, #e3b773)" stroke-width=".95" d="M-8 7v3m8-3v3m8-3v3"/>
+        <path fill="var(--scene-shadow, #403c30)" d="M-18 4Q-10 6-2 0h4Q10 6 18 4l-5 4h-26z"/>
+        <path fill="var(--scene-stone, #81775d)" d="M-18 3Q-9 6-2 0h4Q9 6 18 3l-2 2q-16 3-32 0z"/>
+      </g>
+      <g transform="translate(172 49)">
+        <path fill="var(--scene-rust, #995c40)" d="M-10 4h20v12h-20zM-14 9h28v2h-28z"/>
+        <path stroke="var(--scene-gold, #e3b773)" stroke-width=".95" d="M-9 7v3m9-3v3m9-3v3"/>
+        <path fill="var(--scene-shadow, #403c30)" d="M-20 4Q-10 6-2 0h4Q10 6 20 4l-5 4h-30z"/>
+        <path fill="var(--scene-stone, #81775d)" d="M-20 3Q-9 6-2 0h4Q9 6 20 3l-2 2q-18 3-36 0z"/>
+      </g>
+      <g transform="translate(172 60)">
+        <path fill="var(--scene-rust, #995c40)" d="M-11 4h22v12h-22zM-15 9h30v2h-30z"/>
+        <path stroke="var(--scene-gold, #e3b773)" stroke-width=".95" d="M-10 7v3m10-3v3m10-3v3"/>
+        <path fill="var(--scene-shadow, #403c30)" d="M-22 4Q-10 6-2 0h4Q10 6 22 4l-5 4h-34z"/>
+        <path fill="var(--scene-stone, #81775d)" d="M-22 3Q-9 6-2 0h4Q9 6 22 3l-2 2q-20 3-40 0z"/>
+      </g>
+      <g transform="translate(172 71)">
+        <path fill="var(--scene-rust, #995c40)" d="M-12 4h24v23h-24zM-16 9h32v2h-32z"/>
+        <path stroke="var(--scene-gold, #e3b773)" stroke-width=".95" d="M-11 7v3m11-3v3m11-3v3"/>
+        <path fill="var(--scene-shadow, #403c30)" d="M-24 4Q-10 6-2 0h4Q10 6 24 4l-5 4h-38z"/>
+        <path fill="var(--scene-stone, #81775d)" d="M-24 3Q-9 6-2 0h4Q9 6 24 3l-2 2q-22 3-44 0z"/>
+      </g>
+    </g>
+    <path fill="var(--scene-shadow, #403c30)" d="M151 95h42v4h-42zm13-12h6v12h-6zm10 0h6v12h-6z"/>
+    <path stroke="var(--scene-gold, #e3b773)" d="M161 83v12m11-12v12m11-12v12"/>
+    <!-- Cedar hillside and flowering bough -->
+    <path fill="var(--scene-near, #585440)" d="M54 120q25-10 53-12l8-4 5-13 4 12 3-2 6-15 4 11 6-1 3-9 2 10 17 1q20 4 29-10l5-14 3 6 5-9 4 3 5-11v57z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M112 120q21-16 56-13l17-5 6-4 4 1 6-5-1-8 2 2 4-13 3 13 4-8 3 3v37zM216 7q-17 14-34 10l12 3q-3 4-10 5 9 1 15-5l8-2-5 12 10-13 4-1z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M187 12q-2-5 4-4 2-6 7-1 11-4 9 4l-10 4q-7 3-13-1zm29 6q-9-1-9 7-7 2-4 7 4 2 7 0 5 5 6-1z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M184 14q-3-4 1-6 3-6 8-2 6-2 5 4l-3 2-1 3zm22-6q-5-3-1-6 3-4 8-1l3 1v5zm-18 17q-3-5 2-5 3-5 7-1 5 3 0 6zm18 3q-3-5 2-5 2-6 8-2v6z"/>
+    <path d="M182 11h4m5 12h4m13 8h4m-5 7h2m-17-7h2" stroke="var(--scene-sun, #d2984e)" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="KR" viewBox="0 0 216 120">
+    <!-- N Seoul Tower above Namsan -->
+    <circle cx="116" cy="32" r="21" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M31 47h42l7-3 11 1 11-6 10 3 9 5zm123-18h22q8-5 13-3 8-10 17-5l10-1v9z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M78 35h42l-14 1H89zm52-12h36l-24 1z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" d="M73 16q4 0 6 3 1-3 6-4m-2 10q4-1 6 2 1-3 4-4m76-9q4-1 6 2 2-4 6-5"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 74l24-16 30-8 10 4 9-3 14 8 20-6 8-6 14 5 16-8 21-6 13 6 13-8 9-1 8-5 7 3v55H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 77q36-18 60-16l16 6 10-8 12-3 10-8 8-2 4-5 8 3 5 4 10 4 17 11 25-5 14-7 9-6 8-2v44H0z"/>
+    <g transform="translate(-7 0)">
+    <path fill="var(--scene-near, #585440)" d="m120 47 2-20h-2l-2-4v-5h4V6h1v12h4v5l-2 4h-2l1 20z"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" stroke-width="1.1" d="M118 20h9m-9 3h9m-5-8h1m-1-3h1"/>
+    </g>
+    <path fill="var(--scene-stone, #81775d)" d="M0 81h34q15-10 33-8l9-4 7 2 10-6 6 2 17-6 9 2 16-9 18 10 24 3 12-8 21-1 10-5v45H0z"/>
+    <!-- Double-eaved Gwanghwamun, tiled outer walls -->
+    <path fill="var(--scene-far, #c1b69c)" d="M27 83h189v27H27z"/>
+    <path fill="var(--scene-near, #585440)" d="M25 82h191v5H25zm1 18h190v8H26z"/>
+    <path stroke="var(--scene-near, #585440)" stroke-width="5" stroke-dasharray="1.5 6" d="M51 93h165"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M112 108l4-28h83l5 28z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M190 81h10l4 27h-9z"/>
+    <path fill="none" stroke="var(--scene-far, #c1b69c)" stroke-width=".8" d="M115 90h83m-84 5h86m-87 6h87m-75-16v5m19-5v5m30-5v5m14-5v5m-68 5v6m19-6v6m36-6v6m14-6v6"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M127 108V98a6 6 0 0 1 12 0v10zm22 0V96a8 8 0 0 1 16 0v12zm26 0V98a6 6 0 0 1 12 0v10z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M114 82h87v3h-87z"/>
+    <path fill="var(--scene-rust, #995c40)" d="M121 70h72v12h-72zm7-20h58v14h-58z"/>
+    <path fill="var(--scene-near, #585440)" d="M124 73h66v7h-66zm7-20h52v8h-52z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="7" stroke-dasharray="1.4 6" d="M126 76.5h62m-54-20h48"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M114 42q13 6 27-9 16 2 32 0 14 15 27 9l-7 8q-36 6-72 0zm-9 19q14 7 28-3h48q14 10 28 3l-9 9q-43 6-86 0z"/>
+    <path fill="var(--scene-near, #585440)" d="M119 44q9 5 22-10h32q13 15 22 10-23 6-76 0m-8 19q15 4 22-5 24 2 48 0 7 9 22 5-29 8-92 0"/>
+    <path fill="none" stroke="var(--scene-foam, #f7f3e9)" d="M114 42q21 10 86 0m-95 19q29 11 104 0m-72-29q20 3 40 0"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M149 50h16v6h-16z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M150 51h14v4h-14z"/>
+    <!-- Stone approach and the old pines -->
+    <path fill="var(--scene-far, #c1b69c)" d="M0 107h216v13H0z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M149 107h16l20 13h-56zm-23 0h12l-17 13H93zm49 0h12l26 13h-21z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M31 110h107l-3 1H31zm72 7h55v1h-55zm54-4h44l2 1h-46z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M0 120v-10h70q12-10 27-6l2-10-19-11q-14 4-22-2 8-14 20-9 6-6 14 0 10-2 15 6l-22 3 13 6 1-16q-17 2-26-7 6-6 13-4 5-8 13-4 7-2 13 8l-10 3v17l8-5-7 13 1 13q14-1 21 15zm168 0q1-5 13-5 7-9 16-6 15-9 19-6v17z"/>
+  </symbol>
+  <symbol id="MO" viewBox="0 0 216 120">
+    <!-- St Paul’s above the old town -->
+    <circle cx="129" cy="38" r="21" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M6 53h36q12-7 20-5 12-9 22-1 9-1 20 6zm142-18h24q8-5 14-4 8-10 17-6 4-1 13 2v8z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M84 43h47l-16 1H98zm45-14h31l-12 1z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" d="M68 21q5 0 7 3 2-5 7-6m14 13q4-1 6 2 2-4 6-4m76-14q4 0 6 3 2-4 6-5"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 71q31-16 53-14l8-4 14 3 11 6 18-6 17 6 45-5 9-6 17-4 24-8v51H0z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m85 73 2-35h-2l-2-6h3l2-15 2 15h3l-2 6h-2l3 35z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 78h35V59h9v8h7V57h19v7h11V50h7v13h16V48h5v-8h3v8h6v12h21v-8h33v19h9V48h6v-6h6v-4h6v14h17v38H0z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M24 87V61h45v11h24v-9h31v24zm171 0V55h21v32z"/>
+    <path fill="var(--scene-rust, #995c40)" d="M18 61l4-6h44l8 6zm44 11 8-7h20l6 7zm27-9 5-6h30v6zm104-7 5-6h18v6z"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" stroke-width="3" d="M24 67h42m29 1h23m82-7h16"/>
+    <path stroke="var(--scene-near, #585440)" stroke-dasharray="3 4" stroke-width="7" d="M30 76h36m9 2h15m10-4h20m84-6h12"/>
+    <path fill="var(--scene-near, #585440)" d="M0 89V77q23-5 44 0 12-13 23 2l18 3q4-16 18-10 2-8 9-8 4-9 15-6l12 6h44q11-9 18-5 2-14 15-13v45z"/>
+    <!-- The carved granite facade -->
+    <path fill="var(--scene-stone, #81775d)" d="M116 87V49h9q10-8 10-16h8l3-9 14-10 15 10 3 9h8q0 8 10 16h8v38z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M116 87V49h9q10-8 10-16h8l3-9 14-10 13 10 1 9h7q0 8 10 16h8v38z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="m142 26 18-13 18 13h-4l-14-9-14 9zm-11 8h58v2h-58zm-17 14h92v2h-92zm0 17h92v3h-92z"/>
+    <path stroke="var(--scene-stone, #81775d)" stroke-width="1.5" d="M160 7v8m-3-5h6m-21 16h36m-44 11h52m-72 14h92m-92 17h92m-88 17h84"/>
+    <path stroke="var(--scene-mist, #e1d9c7)" stroke-width="2.4" d="M121 52v32m5-32v32m17-32v32m5-32v32m24-32v32m5-32v32m17-32v32m5-32v32m-59-46v8m10-8v8m20-8v8m10-8v8"/>
+    <path fill="var(--scene-near, #585440)" d="M129 87v-9a5 5 0 0 1 10 0v9zm24 0V76a7 7 0 0 1 14 0v11zm28 0v-9a5 5 0 0 1 10 0v9zM131 63v-6a3 3 0 0 1 6 0v6zm25 0V56a4 4 0 0 1 8 0v7zm27 0v-6a3 3 0 0 1 6 0v6zm-26-17v-5a3 3 0 0 1 6 0v5z"/>
+    <circle fill="var(--scene-near, #585440)" cx="160" cy="29" r="3"/>
+    <path fill="none" stroke="var(--scene-mist, #e1d9c7)" stroke-width="1.6" d="M124 48q5-6 9-6t0 4m63 2q-5-6-9-6t0 4m-42-14 5-5 2 5m23 0-5-5-2 5"/>
+    <!-- Broad steps and calçada -->
+    <path fill="var(--scene-foam, #f7f3e9)" d="M0 87h216v33H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M115 86h90l11 12H79z"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" d="M108 89h100m-108 3h111m-120 3h123"/>
+    <path fill="var(--scene-near, #585440)" d="M0 103q24-5 51 0t50 0 50 0 50 0l15-3v3l-15 3q-24 5-50 0t-50 0-50 0-51 0zm0 12q26-7 51 0t50 0 50 0 50 0l15-4v6l-15 3q-25 7-50 0t-50 0-50 0-51 0z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M0 98V84h34q3-11 12-9 8-6 23 3 12 1 12 11l25 2-22 7zm200-7q3-13 16-15v20z"/>
+  </symbol>
+  <symbol id="SE" viewBox="0 0 216 120">
+    <!-- Stockholm, looking across the water to Gamla Stan -->
+    <circle cx="128" cy="35" r="21" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 55h53q12-7 22-5 13-8 23 1l29 4zm159-19 17-3q5-5 13-3 10-9 18-3l9-1v10z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M103 41h39l-9 1h-19zm30-15h32l-16 1z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" d="M73 22q5 0 7 3 2-5 7-6m-2 13q4 0 6 3 1-4 6-5m74-14q5-1 8 3 1-4 6-5"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 76q22-12 48-12l14-5 7 1 14-8 32 9 18-2 21 7 27-9 19-2 16-4v39H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 78h37V64h11v8h8V61h3l4-5 6 4v6h7V54h5v-6h2v6h6v14h13v-9l4-6 4 6v7h23v-6h7v-8h8v8h23v-9h8l5-8 5 8h14l6-9 7 8v39H0z"/>
+    <!-- Spires and steep copper roofs -->
+    <path fill="var(--scene-near, #585440)" d="M138 67V46h-2l5-8 3-28 4 28 4 8h-2v21zm-38-2V50h-2l5-4 1-5q-6-3 0-9l2-9 2 9q6 6 0 9l1 5 5 4h-2v15zm94-5V40h-2l5-7 3-17 2 17 5 7h-2v20z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="m140 43 4-24v24zm-1 4h4v15h-4zm-38 4h5v10h-5zm94-10h5v16h-5z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M140 55v-6h2v6zm-37 2v-4h2v4zm93-9v-5h2v5z"/>
+    <circle fill="var(--scene-gold, #e3b773)" cx="144" cy="10" r="1.5"/>
+    <path fill="var(--scene-rust, #995c40)" d="M45 82V68l11-5 8 5h10l4-8h15l4 9h14V56l4-4v-4h3v-6h4v6h3v4l4 4v29zm98 6V62l5-9h13l4 7v26zm37-2V60l8-11 10 11v26z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M93 87V65h17v22zm37 0V58h14v29zm34 0V59l9-15 10 15v28zm34 0V58h18v29z"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M50 85V70h21v15zm23 0V67h20v18zm72 3V64h19v24zm38 0V63h14v25z"/>
+    <path fill="var(--scene-near, #585440)" d="M89 66l5-7h14l3 7zm37-7 5-7h12l5 7zm35 1 12-18 12 18h-3l-9-14-9 14zm32-1 8-9h15v9z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M110 58v-3l4-4v-4h3v-6h6v6h3v4l4 4v3l-6-6v-4h-3v-5h-2v5h-3v4zm0 3h20v1h-20zm0 8h20v1h-20zm61-14h4v4h-4z"/>
+    <path stroke="var(--scene-near, #585440)" stroke-width="4" stroke-dasharray="2.2 3.5" d="M55 73h53m24-8h11m5 4h14m4-5h14m6 5h9m6-5h15M55 80h53m24-7h11m5 4h14m4-5h14m6 5h9m6-5h15m-84 8h11m23 0h14m21 0h15"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" stroke-width="4" stroke-dasharray="2 4" d="M113 57h15m-15 8h15m-15 8h15"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M117 86v-6a3 3 0 0 1 6 0v6zm52 0v-6a3 3 0 0 1 6 0v6zM0 84h216v6H0z"/>
+    <!-- The quay and a white island ferry -->
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 89h216v31H0z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M97 91h48v1H97zm69-1h14v2h-14zm-61 5h24v1h-24zm1 12h11v1h-11zm12 5h15v1h-15zm67-13h25v1h-25z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M32 98h54v1H32zm28 14h41v1H60zm120-18h32v1h-32zm-26 18h27v1h-27zm-56-8h84v1H98z"/>
+    <path fill="var(--scene-near, #585440)" d="M112 102h67l-7 6h-50zm14-8h39v8h-39z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M120 102v-7h17v-5h8v5h20l6 7z"/>
+    <path stroke="var(--scene-shadow, #403c30)" stroke-width="3" stroke-dasharray="3 2" d="M124 98h40"/>
+    <path fill="var(--scene-rust, #995c40)" d="M145 95v-5h5v5zm-31 9h62l-2 1h-58z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M166 120l32-8 18-1v9zm37-8v-8h-1v-2h6v2h-1v8z"/>
+  </symbol>
+  <symbol id="SG" viewBox="0 0 216 120">
+    <!-- Marina Bay, Singapore -->
+    <circle fill="var(--scene-sun, #d2984e)" cx="122" cy="32" r="22"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 50h36q9-5 16-3 15-15 25-7 12-1 20 5h16l12 5zm141-3h34q10-8 20-5 10-10 21-8v13z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M69 35h47l-17 1H81zm50-12h27l-10 1z"/>
+    <path stroke="var(--scene-stone, #81775d)" stroke-linecap="round" fill="none" d="M68 16q5-1 7 3 2-5 7-5m-1 13q5-1 6 2 2-3 6-4m81-12q4-1 6 2 2-3 6-4"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 73h17V61h14v9h7V58h12v-7h9v14h5V46h14v16h8v-9h10v5h23v10h14V47h11v21h13V48h18v16h12V53h7v-9h12v15h10v27H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 78h23V66h9v8h12V59h10v9h16V54h10v11h9V48h8v14h11v-7h13v12h10v-5h14v12h39V57h10v9h6V53h16v40H0z"/>
+    <!-- Three curved towers and the rooftop park -->
+    <path fill="var(--scene-near, #585440)" d="M106 85q14-18 7-51h15q10 29 4 51zm33 0q9-18 4-52h14q10 26 9 52zm32 0q3-23 1-53h15q11 27 12 53z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M106 85q14-18 7-51h5q9 25-2 51zm33 0q9-18 4-52h5q7 27 1 52zm32 0q3-23 1-53h5q5 30 4 53z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M116 85q11-26 2-51h8q9 29 2 51zm33 0q6-25-1-52h6q10 26 7 52zm32 0q1-22-4-53h6q9 24 10 53z"/>
+    <path stroke="var(--scene-far, #c1b69c)" stroke-width=".8" stroke-dasharray="1.3 2.2" d="M122 36v44m31-44 3 44m26-44 7 44"/>
+    <path fill="var(--scene-near, #585440)" d="M98 27q23 2 104-4l-4 6-14 4-63 3q-17 0-23-9"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M99 27q50-1 103-4l-3 3q-72 6-96 4z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M130 26q1-5 5-4 6-6 11-2 4-3 7 0 7-5 10-2 4-3 7 1 6-2 9 1l4 4z"/>
+    <path fill="var(--scene-near, #585440)" d="M0 85V74h20l9-5 8 4 14-2 12 6 25-1 16 3 9-5 14 3 13-2 11 2 18-5 13 5 16-2 18 1v17H0z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 85h216v35H0z"/>
+    <!-- Lotus-shaped museum and Supertree Grove -->
+    <path fill="var(--scene-foam, #f7f3e9)" d="M91 85q-18-7-24-23 10 1 22 8l-5-13q13 3 15 12 8-13 19-12l-7 13q7-6 15-5-5 14-19 20z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M87 85q-10-12-20-23 7 15 20 23m3-16 9 16-5-15-10-13zm11 16q4-14 17-28l-9 14zm4 0 21-20-8 13z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M25 90h77v1H25zm72 5h36v1H97zm-26 10h34v1H71zm51-19h54v1h-54zm-7 22h33v1h-33z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M114 89h36v1h-36zm5 4h24v1h-24zm-11 7h23v1h-23zm-10 12h33v1H98z"/>
+    <g transform="translate(201 96) scale(0.99)">
+      <path fill="var(--scene-near, #585440)" d="M-7 0q10-28-5-50h24Q-3-28 7 0z"/>
+      <path fill="var(--scene-stone, #81775d)" d="M-18-57q20 8 36 0l-5 9q-13 5-26 0z"/>
+      <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-width="1.5" d="M-8 0q9-33-12-60M-4 0q9-33-6-59M8 0Q-1-33 20-60M4 0q-9-33 6-59M0 0v-59"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.6" d="M-19-58q19 7 38 0m-32 10q13 5 26 0"/>
+      <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-width="1.4" d="M-12-46 8-9m4-37L-8-9M-6-30 6-2m0-28L-6-2"/>
+    </g>
+    <g transform="translate(167 102) scale(0.71)">
+      <path fill="var(--scene-near, #585440)" d="M-7 0q10-28-5-50h24Q-3-28 7 0z"/>
+      <path fill="var(--scene-stone, #81775d)" d="M-18-57q20 8 36 0l-5 9q-13 5-26 0z"/>
+      <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-width="1.5" d="M-8 0q9-33-12-60M-4 0q9-33-6-59M8 0Q-1-33 20-60M4 0q-9-33 6-59M0 0v-59"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.6" d="M-19-58q19 7 38 0m-32 10q13 5 26 0"/>
+      <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-width="1.4" d="M-12-46 8-9m4-37L-8-9M-6-30 6-2m0-28L-6-2"/>
+    </g>
+    <g transform="translate(142 111) scale(0.51)">
+      <path fill="var(--scene-near, #585440)" d="M-7 0q10-28-5-50h24Q-3-28 7 0z"/>
+      <path fill="var(--scene-stone, #81775d)" d="M-18-57q20 8 36 0l-5 9q-13 5-26 0z"/>
+      <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-width="1.5" d="M-8 0q9-33-12-60M-4 0q9-33-6-59M8 0Q-1-33 20-60M4 0q-9-33 6-59M0 0v-59"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.6" d="M-19-58q19 7 38 0m-32 10q13 5 26 0"/>
+      <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-width="1.4" d="M-12-46 8-9m4-37L-8-9M-6-30 6-2m0-28L-6-2"/>
+    </g>
+    <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.7" d="M141 96q14-8 26-9 22-2 34-11"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M83 120q31-8 46-9 14-9 24-5 10-7 20-4 8-8 19-8 15-8 24-5v31z"/>
+  </symbol>
+  <symbol id="TH" viewBox="0 0 216 120">
+    <!-- Dawn on the Chao Phraya -->
+    <circle fill="var(--scene-sun, #d2984e)" cx="129" cy="38" r="21"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 57h53q8-7 18-4 14-12 25-2l8-1 6 4h21l14 3zm160-17h13q8-9 17-6 11-13 22-6h4v12z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M85 44h46l-9 1H84zm47-14h49l-24 1h-16z"/>
+    <path stroke="var(--scene-stone, #81775d)" stroke-linecap="round" fill="none" d="M83 27q5-1 7 3 1-4 6-6m-1 12q4-1 5 2 2-3 5-4m79-17q4-1 6 2 1-3 5-4"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 78q20-9 28-7l9-7 6 2 13-7 11 5 6-5 8 3 10-11 12 13 6-3 9 6 14-5h34l20-5 30-9v44H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 83q22-3 36-10l15-2 6-6 1-7 2 7 7 5 4-1 6-7 1-9 2 8 7 8h8l5 5 8-4 8-6h73l6 4 13-7 8-1v30H0z"/>
+    <!-- Ornamental prangs of Wat Arun -->
+    <g transform="translate(154 86) scale(1.14)">
+      <path fill="var(--scene-stone, #81775d)" d="M-18 0v-5h3v-5h3v-7h2v-5h2v-6h1l2-15 3-11 2-10 2 10 3 11 2 15h1v6h2v5h2v7h3v5h3v5z"/>
+      <path fill="var(--scene-foam, #f7f3e9)" d="M-17 0v-4h3v-5h3v-7h2v-5h2v-6h1l2-15 3-11 1-10V0z"/>
+      <path fill="var(--scene-far, #c1b69c)" d="M-2-2v-22l2-26 3 28v20z"/>
+      <path fill="var(--scene-rust, #995c40)" d="M-9-1v-4l2-4 2 4v4M5-1v-4l2-4 2 4v4M-2-11v-4l2-5 2 5v4"/>
+      <path fill="none" stroke="var(--scene-near, #585440)" d="M-17-5h34m-31-5h28m-26-7h24m-22-5h20m-18-5h16M-6-32H6m-11-5H5m-9-5h8m-7-5h6m-5-5h4"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="2" stroke-dasharray="1.6 1.7" d="M-12-8h25m-23-6h21M-7-25H7M-5-30H6"/>
+      <path fill="var(--scene-near, #585440)" d="m-1-55-1-7 1 1 1-10 1 10 1-1-1 7zM-13-9l1-7 1 7M11-9l1-7 1 7"/>
+    </g>
+    <g transform="translate(124 86) scale(0.63)">
+      <path fill="var(--scene-stone, #81775d)" d="M-18 0v-5h3v-5h3v-7h2v-5h2v-6h1l2-15 3-11 2-10 2 10 3 11 2 15h1v6h2v5h2v7h3v5h3v5z"/>
+      <path fill="var(--scene-foam, #f7f3e9)" d="M-17 0v-4h3v-5h3v-7h2v-5h2v-6h1l2-15 3-11 1-10V0z"/>
+      <path fill="var(--scene-far, #c1b69c)" d="M-2-2v-22l2-26 3 28v20z"/>
+      <path fill="var(--scene-rust, #995c40)" d="M-9-1v-4l2-4 2 4v4M5-1v-4l2-4 2 4v4M-2-11v-4l2-5 2 5v4"/>
+      <path fill="none" stroke="var(--scene-near, #585440)" d="M-17-5h34m-31-5h28m-26-7h24m-22-5h20m-18-5h16M-6-32H6m-11-5H5m-9-5h8m-7-5h6m-5-5h4"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="2" stroke-dasharray="1.6 1.7" d="M-12-8h25m-23-6h21M-7-25H7M-5-30H6"/>
+      <path fill="var(--scene-near, #585440)" d="m-1-55-1-7 1 1 1-10 1 10 1-1-1 7zM-13-9l1-7 1 7M11-9l1-7 1 7"/>
+    </g>
+    <g transform="translate(183 86) scale(0.66)">
+      <path fill="var(--scene-stone, #81775d)" d="M-18 0v-5h3v-5h3v-7h2v-5h2v-6h1l2-15 3-11 2-10 2 10 3 11 2 15h1v6h2v5h2v7h3v5h3v5z"/>
+      <path fill="var(--scene-foam, #f7f3e9)" d="M-17 0v-4h3v-5h3v-7h2v-5h2v-6h1l2-15 3-11 1-10V0z"/>
+      <path fill="var(--scene-far, #c1b69c)" d="M-2-2v-22l2-26 3 28v20z"/>
+      <path fill="var(--scene-rust, #995c40)" d="M-9-1v-4l2-4 2 4v4M5-1v-4l2-4 2 4v4M-2-11v-4l2-5 2 5v4"/>
+      <path fill="none" stroke="var(--scene-near, #585440)" d="M-17-5h34m-31-5h28m-26-7h24m-22-5h20m-18-5h16M-6-32H6m-11-5H5m-9-5h8m-7-5h6m-5-5h4"/>
+      <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="2" stroke-dasharray="1.6 1.7" d="M-12-8h25m-23-6h21M-7-25H7M-5-30H6"/>
+      <path fill="var(--scene-near, #585440)" d="m-1-55-1-7 1 1 1-10 1 10 1-1-1 7zM-13-9l1-7 1 7M11-9l1-7 1 7"/>
+    </g>
+    <path fill="var(--scene-rust, #995c40)" d="M65 85V72h38v13m87-1V65h26v19z"/>
+    <path fill="var(--scene-near, #585440)" d="M87 46q-1 7-14 13l2-3q-1 6-8 9l2-3q2 5-10 11h54q-10-5-9-11l2 3q-7-3-8-9l2 3q-12-7-13-13m122-11q-3 14-17 19l2-4q0 8-9 10l3-4q-1 8-10 11h38V46z"/>
+    <path fill="var(--scene-rust, #995c40)" d="m87 51 14 14H73zm121-8-16 19h24V50z"/>
+    <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.5" d="m69 71 18-20 18 20m-29-1 11-13 11 13m89-6 21-23 8 9m-21 13 13-15 8 10"/>
+    <path stroke="var(--scene-mist, #e1d9c7)" stroke-width="9" stroke-dasharray="2 4" d="M67 78h36m88-6h25"/>
+    <path fill="var(--scene-near, #585440)" d="M0 86h39q4-8 13-5 7-8 12-3l10 5q5-5 12 1h15q3-11 11-5 5-10 12-2 5 0 7 7h41q4-7 10-4 8-10 15-2 12-6 19-3v16H0z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 87h216v33H0z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M22 89h87v1H22zm87 6h67v1h-67zm64-4h34v1h-34zm-30 16h29v1h-29zm-71-4h27v1H72z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M107 89h48v1h-48zm12 3h27v1h-27zm-5 5h23v1h-23zm3 6h27v1h-27zm6 10h13v1h-13zm-8 4h28v1h-28z"/>
+    <!-- Long-tail riverboat and palm fronds -->
+    <path fill="var(--scene-shadow, #403c30)" d="M58 99q37 8 82 2l3-4h4l-6 7-13 2H77zm19-2 6-4h36l5 4zm3 0h1v6h-1zm17 0h1v6h-1zm23 0h1v6h-1z"/>
+    <path fill="var(--scene-rust, #995c40)" d="M57 99q31 6 78 3l-11 2H74zm30-6h30l5 3H81z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M72 108h68l-14 1H81zm7 3h19v1H79zm77 0h22v1h-22z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M149 120q12-8 30-8 6-6 13-4 7-8 12-7l12-4v23zm67-51q-18 1-23 13 6-7 14-7-14 5-13 20 4-10 13-15-6 9-2 19 2-14 8-19l3 4zm0-11q-10-2-17 7l7-2-4 6 14-4z"/>
+  </symbol>
+  <symbol id="TR" viewBox="0 0 216 120">
+    <!-- Cappadocia at first light -->
+    <circle cx="129" cy="40" r="19" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 62h45q5-5 16-4 10-10 23-3 6-1 10 3h39l-15 4zm170-26h20q5-4 11-3 9-7 15-4v7z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M84 42h47l-9 1h-9zm43-10h38l-8 1h-22z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" d="M90 17q4-1 6 2 2-3 6-4m-1 10q4-1 6 2 2-4 6-4m72-12q4-1 6 2 1-4 6-5"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 73h35l31-10 11 1 9-3 16 4 12-4 14 3 24-9 12 7 18-4 12 3 22-4v38H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 91q40-21 69-17l13-5 17 7 12-3 11 3 8-6 10-2 6-4 8 6 21 1 20 7 21-3v26H0z"/>
+    <!-- Balloons with woven wicker baskets -->
+    <g transform="translate(93 39) scale(0.42)">
+      <path fill="var(--scene-gold, #e3b773)" d="M-5 31C-6 24-22 15-22 0a22 22 0 0 1 44 0C22 15 6 24 5 31z"/>
+      <path fill="var(--scene-rust, #995c40)" d="M-5 30C-6 22-19 12-19-1q0-15 14-20C-15-13-16 5-10 14l7 16zm4 0C-3 13-10 6-5-12L0-22 3-16C12 1 2 11 1 30zm4 0C6 17 14 11 13-3q0-11-8-18Q19-15 19-1C19 12 7 23 5 30z"/>
+      <path fill="var(--scene-near, #585440)" d="M-21-6q21-6 42 0l1 5q-22-5-44 0zm2 18q19-5 38 0l-2 3q-17-4-34 0zM-5 29H5v3H-5zm1 8h8l-1 5h-6z"/>
+      <path fill="none" stroke="var(--scene-near, #585440)" stroke-width="1.2" d="m-4 31 2 7m6-7-2 7"/>
+    </g>
+    <g transform="translate(200 33) scale(.39)">
+      <path fill="var(--scene-foam, #f7f3e9)" d="M-5 31C-6 24-22 15-22 0a22 22 0 0 1 44 0C22 15 6 24 5 31z"/>
+      <path fill="var(--scene-stone, #81775d)" d="M-5 30C-6 22-19 12-19-1q0-15 14-20C-15-13-16 5-10 14l7 16zm4 0C-3 13-10 6-5-12L0-22 3-16C12 1 2 11 1 30zm4 0C6 17 14 11 13-3q0-11-8-18Q19-15 19-1C19 12 7 23 5 30z"/>
+      <path fill="var(--scene-rust, #995c40)" d="M-21-6q21-6 42 0l1 5q-22-5-44 0zm2 18q19-5 38 0l-2 3q-17-4-34 0zM-5 29H5v3H-5zm1 8h8l-1 5h-6z"/>
+      <path fill="none" stroke="var(--scene-near, #585440)" stroke-width="1.2" d="m-4 31 2 7m6-7-2 7"/>
+    </g>
+    <g transform="translate(166 27) scale(.89)">
+      <path fill="var(--scene-rust, #995c40)" d="M-5 31C-6 24-22 15-22 0a22 22 0 0 1 44 0C22 15 6 24 5 31z"/>
+      <path fill="var(--scene-gold, #e3b773)" d="M-5 30C-6 22-19 12-19-1q0-15 14-20C-15-13-16 5-10 14l7 16zm4 0C-3 13-10 6-5-12L0-22 3-16C12 1 2 11 1 30zm4 0C6 17 14 11 13-3q0-11-8-18Q19-15 19-1C19 12 7 23 5 30z"/>
+      <path fill="var(--scene-near, #585440)" d="M-21-6q21-6 42 0l1 5q-22-5-44 0zm2 18q19-5 38 0l-2 3q-17-4-34 0zM-5 29H5v3H-5zm1 8h8l-1 5h-6z"/>
+      <path fill="none" stroke="var(--scene-near, #585440)" stroke-width="1.2" d="m-4 31 2 7m6-7-2 7"/>
+    </g>
+    <!-- Volcanic rock shelters and terraced valley -->
+    <path fill="var(--scene-stone, #81775d)" d="M0 96q30-4 55-13l12-3 8 1 8-4 5-12 6 11 3 1 4-4 4-13 5 15 7-3 3-8 4 5 5 15 9-5 12 1 8-5 14 3 9-6 5 3 13-4 17 10v39H0z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M70 91q14-7 18-26l4 16zm15 6q12-7 20-37l3 18 7 8 2-12 3-10 3 15 6 6zm30 4q13-5 24-28l7 12 5-3 1-13 3 5 1 13 5 6z"/>
+    <path fill="var(--scene-near, #585440)" d="M85 69l3-6 4 6m9-4 4-8 5 8m6 4 4-8 4 8m11 8 4-7 4 7m6-3 3-7 4 7"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 99q53 1 94-10t79 3q-19-2-44 5t-28 23H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 108q47 6 91-9 40-14 75-7-55-3-65 19l-4 9H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M73 120q31-15 56-16 25-2 35-21l4-9 5 10 4 3 6-16 7 12 7-4 8-18 6 19 5-5v45z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M136 107q29-12 32-33l1 14 3 9zm23-2q18-13 24-34l1 14 6 11zm21 1q18-16 25-45l1 22 9 9z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M163 79l5-9 5 9zm14-3 6-12 5 12zm21-9 7-15 7 15z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M166 93v-3a1.4 1.4 0 0 1 2.8 0v3zm14-2v-4a1.8 1.8 0 0 1 3.6 0v4zm22-11v-4a1.7 1.7 0 0 1 3.4 0v4zm-4 8v-3h2v3zm6 0v-3h2v3zM104 120q20-6 35-4 23-16 44-13l16-6 17-4v27z"/>
+    <path fill="var(--scene-rust, #995c40)" d="M112 116q21-9 43-8l-16 2z"/>
+  </symbol>
+  <symbol id="TW" viewBox="0 0 216 120">
+    <!-- Dusk from the hills above Taipei -->
+    <circle cx="131" cy="36" r="22" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M3 54h46l8-5 12 2q10-9 19-4l10 4h12l22 3zm153-17h23q6-5 14-4 8-8 23-4v8z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M94 38h40l-14 1h-11zm33-12h41l-26 1z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-linecap="round" d="M83 22q4-1 7 2 1-4 6-5m-1 11q4-1 5 2 1-3 5-4m79-14q4-1 6 2 2-4 7-5"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 74l24-16 11 1 24-9 13 6 17 1 15-9 14 4 9-3 19 6 23-12 9 3 16-5 10 1 12-4v46H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 74l30-9 14 1 5-4 17 3 12-5 17 3 18-5 21 2 13 5 16 1 19-7 8-7 9 1 17-8v35H0z"/>
+    <!-- Stepped silhouette of Taipei 101 -->
+    <path fill="var(--scene-near, #585440)" d="M147 98l7-26h17l7 26zM157 19v-4h3v-4h2V4h1v7h2v4h3v4zM151 19h23l-3 8h-17zM151 27h23l-3 8h-17zM151 35h23l-3 8h-17zM151 43h23l-3 8h-17zM151 51h23l-3 8h-17zM151 59h23l-3 8h-17zM151 67h23l-3 8h-17zM151 75h23l-3 8h-17z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M151 19h11v8h-8zM151 27h11v8h-8zM151 35h11v8h-8zM151 43h11v8h-8zM151 51h11v8h-8zM151 59h11v8h-8zM151 67h11v8h-8zM151 75h11v8h-8zM147 98l7-15h8v15z"/>
+    <path fill="none" stroke="var(--scene-far, #c1b69c)" stroke-width="1.1" d="M151 19h23M151 27h23M151 35h23M151 43h23M151 51h23M151 59h23M151 67h23M151 75h23M162 19v71"/>
+    <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="1.2" stroke-dasharray="3 2.5" d="M154 23h17m-17 16h17m-17 8h17m-17 16h17m-17 16h17"/>
+    <circle cx="162" cy="83" r="3" fill="var(--scene-gold, #e3b773)"/>
+    <circle cx="162" cy="83" r="1.5" fill="var(--scene-stone, #81775d)"/>
+    <!-- Streets and towers -->
+    <path fill="var(--scene-stone, #81775d)" d="M0 91V75h20h10v6h9v-9h9v7h10v-8h8v7h8V64h12v8h7v-6h9v-7h6v-5h4v5h5v13h7v-4h9v-9h10v8h5v22h29V62h5v-5h5v5h6v12h6V61h10v9h7v35H0z"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M75 65h5v22h-5zm27-6h5v25h-5zm30 0h5v22h-5zm45 4h6v18h-6z"/>
+    <path fill="var(--scene-near, #585440)" d="M0 91h25v-7h10v4h8v-9h16v6h9v-8h12v5h9V72h11v7h15V67h10v18h9v-6h8v9h10v-3h9v5h9V73h11v8h8V68h8v6h19v38H0z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="2" stroke-dasharray="2 3.6" d="M67 81h16m10-5h7m16-3h9m-9 5h9m10 5h8m28-5h10m9-6h7M45 88h73m55-3h29"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 90q38 4 75-1l19 1 12-3 36 2-18 4 7 3 39-5 46 2v27H0z"/>
+    <path fill="var(--scene-gold, #e3b773)" d="M80 101q17-9 51-11-26 3-42 12zm67 6q17-12 69-12v1q-43 0-64 12z"/>
+    <!-- A temple roof among dark foothills -->
+    <path fill="var(--scene-near, #585440)" d="M0 120V97q50-14 97 2l19 1 11 3 19 4 18-7 41-19 11-1v40z"/>
+    <path fill="var(--scene-rust, #995c40)" d="M92 110V93h47v17z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="7" stroke-dasharray="2.3 7" d="M95 99h43"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M73 79q7 9 22 5 6-2 13-11l-2 5h19l-2-5q7 9 13 11 15 4 21-5-3 8-10 12l-9 4H93l-11-4q-6-4-9-12z"/>
+    <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-width="2" d="M74 77q7 13 41 9 34 4 41-9m-49 1h17"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M0 120v-15q30-7 55-4 17-13 34 0 16-5 32 3 19-6 37 1 15-6 35-17 6-7 12-7 5-6 11-7v46z"/>
+  </symbol>
+  <symbol id="US" viewBox="0 0 216 120">
+    <!-- The Golden Gate from the Marin Headlands -->
+    <circle cx="127" cy="36" r="21" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M0 54h28q8-7 13-3 12-12 22-2 8-3 15 4l34 2H0zm135-15h27q8-7 17-2 3-5 10-4 8-10 22-4l5-1v14h-51z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M92 43h42l-9 2h-28zm39-20h31l-12 1h-14z"/>
+    <path d="M62 33q4 0 6 3 1-4 6-5m6-8q3 0 5 3 1-4 5-4m102-5q3 0 4 2 1-3 5-3" stroke="var(--scene-stone, #81775d)" fill="none" stroke-linecap="round" stroke-width="1.1"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 77 37 61l11 4 20-6 14 2 11-3 25 10 18-4 18 3 13-6 12 3 14-7 23-1v39H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="m0 66 29 2 10-5 9 1 21 5 12 2 10-4 12 4 13 1 14 5 11 1 12-3 23 1 10-5 30-1v22H0z"/>
+    <path fill="var(--scene-stone, #81775d)" d="M0 73q19-8 35-3l16-3 30 10 14 1 18 5-17 4H0zm134 10h6v-4h3v1h5v-5h4v4h6v-4h4v-4h3v-1h5v5h5v-9h9v4h3V60h4v5h2l3-16 3 16h2v-7h3v-3h4v9h3V50h5v37h-82z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 85h216v35H0z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="1.6" d="M118 88h17m-24 4h31m-22 4h12m-19 5h14m-4 6h13m-28 6h21m-7 4h16"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" d="M16 96h30m14-5h17m-2 13h21m-10-6h21m6-6h14m-24 25h24m11-15h28m4-13h34m-60 23h7m-82 1h35"/>
+    <!-- Two catenaries and the hangers -->
+    <g fill="none" stroke="var(--scene-rust, #995c40)">
+      <path stroke-width=".8" d="M0 81Q42 76 85 40Q125.5 96 166 13Q186 43 216 52"/>
+      <path stroke-width="1.5" d="M0 83Q46 80 92 40Q136 100 180 12Q198 37 216 47"/>
+      <path stroke-width=".68" d="M5.1 82.6V85.5M10.2 81.9V84.9M15.3 81.0V84.4M20.4 79.8V83.8M25.6 78.5V83.3M30.7 76.9V82.7M35.8 75.1V82.2M40.9 73.0V81.7M46.0 70.8V81.1M51.1 68.2V80.6M56.2 65.5V80.0M61.3 62.6V79.5M66.4 59.4V79.0M71.6 56.0V78.4M76.7 52.3V77.9M81.8 48.4V77.3M86.9 44.3V76.8M97.9 47.3V75.6M103.7 53.4V75.0M109.6 58.1V74.4M115.5 61.5V73.8M121.3 63.6V73.1M127.2 64.3V72.5M133.1 63.8V71.9M138.9 61.9V71.3M144.8 58.7V70.7M150.7 54.2V70.0M156.5 48.4V69.4M162.4 41.3V68.8M168.3 32.8V68.2M174.1 23.1V67.5M186.0 19.9V66.3M192.0 27.0V65.6M198.0 33.3V65.0M204.0 38.7V64.4M210.0 43.3V63.7"/>
+    </g>
+    <!-- Steel lattice deck, braced towers and stone piers -->
+    <path fill="var(--scene-rust, #995c40)" d="M0 85.5 216 62.5v2.5L0 87z"/>
+    <path d="M0 87l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75l4 2.9 4-3.75" fill="none" stroke="var(--scene-rust, #995c40)" stroke-width=".85"/>
+    <path d="M0 90.5 216 67" stroke="var(--scene-near, #585440)" stroke-width="1.55"/>
+    <path fill="var(--scene-rust, #995c40)" fill-rule="evenodd" d="M83 39h3v1h5v-1h3v48H83zm3 4v5h5v-5zm0 7v6h5v-6zm0 8v7h5v-7zm0 9v9h5v-9zm0 14v6h5v-6zM163 12h5v1h10v-2h5v86h-6V74h-9v23h-6zm5 5v7h10v-7zm0 11v9h10v-9zm0 13v10h10V41zm0 14v12h10V55z"/>
+    <path fill="var(--scene-near, #585440)" d="M82 86h13v3H82zm78 10h25v5h-25zm21-84h2v84h-2zm-15 1h2v83h-2z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="1" d="M164 12v53m15-53v53m-96-25v36"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M141 78v23h-15zm2 5 8 17h-8z"/>
+    <path fill="var(--scene-near, #585440)" d="m124 102 28-1-5 4h-20zm15 5h8l-6 1h-10z"/>
+    <path fill="var(--scene-stone, #81775d)" d="m144 120 28-12 13-2 7-6 9-2 15-11v33z"/>
+    <path fill="var(--scene-near, #585440)" d="m166 120 13-6 6 1 8-6 9-1 7-4 7-11v27z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="m183 120 7-5 9-1-1-5 2 1 2-7 2 7 3-1v4l3-1 3-8 3 4v12z"/>
+  </symbol>
+  <symbol id="VN" viewBox="0 0 216 120">
+    <!-- Morning mist among the limestone islands -->
+    <circle fill="var(--scene-sun, #d2984e)" cx="132" cy="36" r="22"/>
+    <path fill="var(--scene-mist, #e1d9c7)" d="M20 59h42l8-4 9 1 7-3 9 3h15l12 3zm126-17h29q7-6 14-4 10-8 21 0l6-1v5z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M72 42h58l-7 1-36 .5zm61-15h42l-14 1z"/>
+    <path fill="none" stroke="var(--scene-stone, #81775d)" stroke-width="1.1" stroke-linecap="round" d="M87 25q3-1 6 2 1-4 6-5m-1 13q3-1 5 2 1-3 4-4m62-16q3 0 4 2 1-3 5-4"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M0 73h44l8-7 4-17 6-4 6 2 5 14 4 5 2-5 5-2 7 8 5-2 4-17 4-3 4 1 3 5 3 15 4-4 2-8 7-4 6 1 6 9 9 4 20-1 17-12 9 5 1-8 5-5 9 1 7 7v34H0z"/>
+    <path fill="var(--scene-hill, #a0997d)" d="M0 81h44l11-3 9-10 7-3 4-12 5-4 4 1 4 6 2 14 5 4 5-2 3-9 4-4 6 3 5 14h59l8-7 3-12 7-4 6 4 1 6 4-5 3-13 7-7v48H0z"/>
+    <path fill="var(--scene-near, #585440)" d="M180 82l14-6 3-7 6-4 4-10 6-4 3 1v34h-36z"/>
+    <path fill="var(--scene-water, #c5ccc1)" d="M0 81h216v39H0z"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M59 86h32l-5 3H65zm16-22h1v22h-1z"/>
+    <path fill="var(--scene-rust, #995c40)" d="M74 65q-1 10 0 18H62q4-12 12-18m3 5q7 4 10 13H77z"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M26 89h33v1H26zm65-5h23v1H91zm-25 8h18v1H66zm12 5h26v1H78zm112-10h26v1h-26z"/>
+    <!-- Table, porcelain and broth -->
+    <path fill="var(--scene-stone, #81775d)" d="M22 120q70-26 194-28v28z"/>
+    <path fill="var(--scene-near, #585440)" d="M58 120q95-18 158-18v18z"/>
+    <ellipse fill="var(--scene-shadow, #403c30)" cx="162" cy="113" rx="50" ry="4"/>
+    <path fill="var(--scene-far, #c1b69c)" d="M113 75h85q-4 23-24 33l-1 5q-18 4-35 0l-1-5q-20-10-24-33"/>
+    <path fill="var(--scene-foam, #f7f3e9)" d="M113 75h75q-8 31-46 35l-5-2q-20-10-24-33"/>
+    <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-width="1.5" d="M116 85c17 9 61 10 79 0m-76 5q35 14 73 0m-54 19q17 4 35 0"/>
+    <path fill="none" stroke="var(--scene-rust, #995c40)" stroke-width="2" stroke-dasharray="1.4 3.3" d="M118 88q37 14 75 0"/>
+    <ellipse cx="155.5" cy="75" rx="43" ry="12.5" fill="var(--scene-foam, #f7f3e9)" stroke="var(--scene-stone, #81775d)"/>
+    <ellipse cx="155.5" cy="75.5" rx="39.5" ry="9.5" fill="var(--scene-rust, #995c40)"/>
+    <ellipse cx="155.5" cy="77" rx="37" ry="7.8" fill="var(--scene-sun, #d2984e)"/>
+    <path fill="var(--scene-rust, #995c40)" stroke="var(--scene-mist, #e1d9c7)" d="M136 75q4-7 15-3l5 7q-10 5-20-4m22 3 12-9 9 2-9 10z"/>
+    <!-- Basil, scallions and a lime wedge -->
+    <path fill="var(--scene-near, #585440)" d="M136 74q-13 0-15-11 9-1 13 6-4-10 1-15 7 5 3 15 4-7 11-7-2 11-13 12m20 9q-3-8 1-11 4 2 2 7 4-4 8-2-3 6-11 6"/>
+    <path fill="var(--scene-gold, #e3b773)" stroke="var(--scene-near, #585440)" stroke-width="1.6" d="m169 70 16-12q7 16-16 12z"/>
+    <path stroke="var(--scene-foam, #f7f3e9)" fill="none" d="m177 64 5 6m-5-6-1 7m1-7 9 1"/>
+    <path stroke="var(--scene-near, #585440)" stroke-width="2" stroke-linecap="round" d="m126 76 2-1m2 4 2-1m10-6 1 1m5 8 2-1m25 1 2-1m6-4 2 1"/>
+    <!-- Steaming noodles lifted between lacquered chopsticks -->
+    <path stroke="var(--scene-foam, #f7f3e9)" stroke-width="2" fill="none" stroke-linecap="round" d="M131 53c-10-8 6-13-1-23m9 30c-12-11 10-16 0-31m10 27c-7-6 5-9 1-16"/>
+    <path fill="var(--scene-rust, #995c40)" d="M150 44 210 8l2 3-61 34zM150 48l66-26v3l-65 25z"/>
+    <path stroke="var(--scene-gold, #e3b773)" stroke-width="1.3" d="m204 12 1.5 3m-4-1.5 1.5 3m6 8 1 3m-4-2 1 3"/>
+    <path fill="none" stroke="var(--scene-gold, #e3b773)" stroke-width="2.3" stroke-linecap="round" d="M145 77c21-6 2-21 11-34m4-2c-9 12 11 22-5 37m9-39c-9 15 18 25-1 37"/>
+    <path fill="none" stroke="var(--scene-foam, #f7f3e9)" stroke-width="1.5" stroke-linecap="round" d="M140 77c30 2 7-23 18-35m4-2c-9 14 18 29-3 36"/>
+    <path fill="var(--scene-shadow, #403c30)" d="M180 120q17-11 36-10v10z"/>
+  </symbol>
+</svg>

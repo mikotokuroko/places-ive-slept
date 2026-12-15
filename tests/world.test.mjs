@@ -47,6 +47,16 @@ test('249 destinations, unequal depth, source IDs and localized place names',()=
   }
 })
 
+test('only destination headings with artwork refer to a local SVG symbol',async()=>{
+  const art=await readFile(new URL('../public/assets/destinations.svg',import.meta.url),'utf8')
+  const codes=[...art.matchAll(/<symbol id="([A-Z]{2})"/g)].map(match=>match[1])
+  assert.equal(new Set(codes).size,codes.length)
+  for (const code of ['FR','CN','AT','TH','VN','DE','TR','SE','KR']) assert.ok(codes.includes(code),code)
+  const places=[...atlas.index.values()].filter(place=>place.illustration)
+  assert.ok(places.every(place=>place.parentId===root))
+  assert.deepEqual(places.map(p=>p.illustration).sort(),codes.map(code=>'../public/assets/destinations.svg#'+code).sort())
+})
+
 test('Mercator has straight meridians and excludes retired destinations from every view',()=>{
   const grid=atlas.definition.layers.grid.match(/M[^M]+/g)
   const world=atlas.root
