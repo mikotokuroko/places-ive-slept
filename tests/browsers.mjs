@@ -218,9 +218,29 @@ async function workflow(browser,{name,viewport,mobile}) {
   await reload()
   await stats([1,1,3])
   assert.deepEqual(await snapshot(),{'cn:44:4401':3})
+  const canvas=page.locator('canvas')
+  const {width,height}=await canvas.boundingBox()
+  const tapAt=async(x,y)=>{
+    const position={x:width*x,y:height*y}
+    if(mobile) await canvas.tap({position})
+    else await canvas.click({position})
+    await idle()
+  }
+  for(const [region,x,y] of [['cn:61',.08,.50],['cn:44',.82,.75]]) {
+    await open(list(region))
+    await click(page.locator('.legend'))
+    assert.ok(await back.isVisible())
+    await tapAt(x,y)
+    await page.locator('.overview').waitFor()
+    await page.waitForFunction(id=>document.activeElement?.getAttribute('data-list-id')===id,region)
+    await stats([1,1,3])
+    assert.deepEqual(await snapshot(),{'cn:44:4401':3})
+  }
+  await tapAt(.02,.03)
+  await stats([1,1,3])
   assert.deepEqual(errors,[])
   assert.deepEqual(external,[])
-  console.log(name,'PASS · blank, zoom, three stays, reload, decrement, fill, restore focus, list, export, fallback, search')
+  console.log(name,'PASS · blank, zoom, outside tap to return, three stays, reload, decrement, fill, restore focus, list, export, fallback, search')
   await context.close()
 }
 

@@ -72,6 +72,19 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
     onOpen(place)
   }
 
+  function leaveArea() {
+    setHover(undefined)
+    onBack()
+  }
+
+  function activateCanvas(event: MouseEvent<HTMLCanvasElement>) {
+    // While morphing, a temporary miss is not a request to leave the area.
+    if (event.currentTarget.dataset.moving !== 'false' || !controller.current) return
+    const place = controller.current.hit(localPoint(event))
+    if (place) enter(place)
+    else if (area.parentId) leaveArea()
+  }
+
   function move(e: KeyboardEvent<HTMLButtonElement>, id: string) {
     const directions: Record<string,Point> = { ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1] }
     const index = labels.findIndex(l => l.place.id===id)
@@ -95,12 +108,12 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
   const parent = area.parentId ? atlas.get(area.parentId) : undefined
   return <section className="map-panel" aria-label={t('map')}>
     <div className="map-viewport" onMouseLeave={()=>setHover(undefined)}>
-      <canvas ref={canvas} aria-hidden="true" className={hover?'is-hot':''}
-        onClick={e=>enter(controller.current?.hit(localPoint(e)))}
+      <canvas ref={canvas} aria-hidden="true" className={hover ? 'is-hot' : parent ? 'can-return' : ''}
+        onClick={activateCanvas}
         onMouseMove={e=>setHover(controller.current?.hit(localPoint(e)))}
       />
       {parent && <button type="button" id="return-to-parent" className="back"
-        onClick={()=>{setHover(undefined);onBack()}}>
+        onClick={leaveArea}>
         <Icon name="left" size={18}/>
         <span>{t('back')}{words.language === 'en' && ' '}<bdi lang={locale}>{name(parent)}</bdi></span>
       </button>}
