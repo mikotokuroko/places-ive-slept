@@ -71,11 +71,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
   const leafLevel = levels.at(-1)
   const searchText = worldwide ? t('globalSearch') : leafLevel && leafLevel !== level
     ? t('searchAll',words.level(level),words.level(leafLevel)) : t('search',words.level(level))
-  const areaLabel = area.parentId === atlas.root.id && words.language!=='en' && atlas.definition.layout==='global'
-    ? t('globalSummary') : words.level(area.parentId ? atlas.levelForChildren(area.parentId) : level,true)
   const unit = words.level(level,true)
-  const headingLabel = areaLabel.charAt(0).toUpperCase()+areaLabel.slice(1)
-  const childLabel = unit.charAt(0).toUpperCase()+unit.slice(1)
   const target = selected ?? area
   const direct=store.direct(target.id)
   const incoming=journal?.linkedFrom(target.id) ?? []
@@ -122,9 +118,8 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
       {grade && !removed && <strong className="stay-rating" aria-hidden="true">{grade}<small>/{ratingMax}</small></strong>}
       <div className="stay-row">
         <div className="stay-name">
-          {area.singlePlace ? <strong>{t('stays')}</strong> : selected
-            ? <><span className="micro-label">{t('stayedIn')}</span><bdi lang={locale}>{name(target)}</bdi></>
-            : <><strong>{t('areaOnly',headingLabel)}</strong><span>{t('unknown',childLabel)}</span></>}
+          {area.singlePlace ? <strong>{t('stays')}</strong> : selected &&
+            <><span className="micro-label">{t('stayedIn')}</span><bdi lang={locale}>{name(target)}</bdi></>}
         </div>
         <StayControls place={target} store={store} onChange={onChange}/>
       </div>
