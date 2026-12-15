@@ -64,7 +64,7 @@ export function RegionExplorer({ area, selected, store, filters, setFilters, onO
   const target = selected ?? area
   const matches = atlas.search(area.id, filters.query)
     .filter(item => !filters.visited || store.totalsFor(item.id).stays)
-  const storageNote = t(store.status)
+  const storageNote = store.status==='saved' ? null : t(store.status)
   return <section className={'explorer '+(root?'overview':'detail')} aria-label={t('explorer')}>
     <div className="heading-row">
       <div className="landscape">
@@ -155,8 +155,8 @@ export function RegionExplorer({ area, selected, store, filters, setFilters, onO
       </li>}
     </ul>
 
-    <button type="button" className={'storage '+(store.status==='saved'?'':'notice')} onClick={onInfo}>
-      <Icon name="lock" size={15}/><span>{storageNote}</span>
-    </button>
+    {storageNote && <button type="button" className="storage notice" onClick={onInfo}>
+      <Icon name="lock" size={15}/><span role="status">{storageNote}</span>
+    </button>}
   </section>
 }

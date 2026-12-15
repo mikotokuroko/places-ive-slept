@@ -21,6 +21,7 @@ export function InfoDialog({ atlas, onClose }: { atlas: Atlas; onClose: () => vo
     <h3>{t('yourStays')}</h3>
     <p>{t('howStay')}</p>
     <p>{t('howOnly')}</p>
+    <h3>{t('saved')}</h3>
     <p>{t('howSave')}</p>
     <h3>{t('sources')}</h3>
     <p>{notes}</p>
