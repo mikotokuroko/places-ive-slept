@@ -601,30 +601,27 @@ dialog header button{display:grid;place-items:center;width:2.7rem;height:2.7rem;
   .sheet-toggle{
     display:flex;position:absolute;inset:0;border-radius:1.3rem 1.3rem .45rem .45rem;
     width:100%;height:100%;min-height:44px;justify-content:center;align-items:flex-start;
-    padding:.52rem 0 0;touch-action:none;cursor:grab;outline-offset:-3px
+    padding:.52rem 0 0;outline-offset:-3px
   }
   .sheet-toggle:after{content:"";height:4.5px;width:2.45rem;border-radius:9px;background:var(--muted);opacity:.64}
   .sheet-toggle:focus-visible{outline-offset:-3px}
-  button.sheet-toggle:not(:disabled):active{scale:1;cursor:grabbing}
+  button.sheet-toggle:not(:disabled):active{scale:1}
   .sheet-toggle:active:after,.sheet-toggle:focus-visible:after{opacity:1}
-  .app[data-collapsed=true] main:not([data-sliding]){grid-template-rows:minmax(0,1fr) auto}
-  .app[data-collapsed=true] main:not([data-sliding]) .explorer{display:block;padding-bottom:env(safe-area-inset-bottom)}
-  .app[data-collapsed=true] main:not([data-sliding]) .explorer>:not(.heading-row),
-  .app[data-collapsed=true] main:not([data-sliding]) .heading-row :is(.totals,.landscape){display:none}
-  .app[data-collapsed=true] main:not([data-sliding]) .explorer>.heading-row{
+  .app[data-collapsed=true] main{grid-template-rows:minmax(0,1fr) auto}
+  .app[data-collapsed=true] main .explorer{display:block;padding-bottom:env(safe-area-inset-bottom)}
+  /* Override the detail grids used for entry actions and ratings. */
+  .app[data-collapsed=true] main .explorer:is(.overview,.detail)>:not(.heading-row),
+  .app[data-collapsed=true] main .heading-row :is(.totals,.landscape){display:none}
+  .app[data-collapsed=true] main .explorer:is(.overview,.detail)>.heading-row{
     display:flex;align-items:center;gap:.6rem;height:3.95rem;padding:1.15rem var(--panel-pad) .45rem
   }
-  .app[data-collapsed=true] main:not([data-sliding]) .collapsed-summary{
+  .app[data-collapsed=true] main .collapsed-summary{
     display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex:1;min-width:0
   }
   .collapsed-summary button{position:relative;z-index:1;min-width:3rem;min-height:2.75rem;flex:none;
     color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:.2em}
   .collapsed-summary bdi{font:550 1.35rem/1.4 var(--display),var(--han-title),var(--han);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
   .collapsed-summary span{font-size:.92rem;white-space:nowrap;color:var(--secondary)}
-  main[data-sliding] .explorer{will-change:transform}
-  main[data-sliding] .map-panel{overflow:visible;pointer-events:none}
-  main[data-sliding] .map-viewport canvas{height:100dvh}
-  main[data-sliding] :is(.map-foot,.map-zoom,.zoom-toggle){visibility:hidden}
 }
 @media(max-width:960px) and (max-height:580px) and (pointer:coarse){
   .app .map-panel .legend{display:none}

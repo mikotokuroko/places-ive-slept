@@ -1,4 +1,3 @@
-import { useSheetHandle } from './useSheetHandle.ts'
 import type { Place } from '../domain/atlas.ts'
 import { MAX_COUNT } from '../domain/stays.ts'
 import type { Journal } from '../domain/journal.ts'
@@ -59,7 +58,6 @@ export function StayControls({ place, store, onChange }: {
 }
 
 export function RegionExplorer({ area, selected, removed, onUndo, store, filters, setFilters, onOpen, onChange, onInfo, journal, onEdit, onShowLinks, collapsed, onCollapse }: ExplorerProps) {
-  const handle=useSheetHandle(collapsed,onCollapse,area.id)
   const { atlas } = store
   const words = useLabels()
   const { t,name } = words
@@ -116,7 +114,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
         <div><dt>{words.level(leafLevel!)}</dt><dd data-stat="cities">{stats.cities}</dd></div>
         <div><dt>{t('stays')}</dt><dd data-stat="stays">{stats.stays}</dd></div>
       </dl>}
-      <button ref={handle} type="button" className="sheet-toggle" aria-expanded={!collapsed}
+      <button type="button" className="sheet-toggle" aria-expanded={!collapsed} onClick={()=>onCollapse(!collapsed)}
         aria-label={t(collapsed?'expandPanel':'collapsePanel')}/>
     </div>
 
