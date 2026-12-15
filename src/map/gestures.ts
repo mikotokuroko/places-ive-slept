@@ -50,7 +50,7 @@ export function connectGestures(element: HTMLElement, map: MapController, clearH
     } else delete element.dataset.dragging
   }
   function click(e: MouseEvent) {
-    if (dragged && e.detail && !((e.target as Element).closest('.map-zoom,.back'))) {
+    if (dragged && e.detail && !((e.target as Element).closest('.map-zoom,.back,.zoom-toggle'))) {
       e.preventDefault()
       e.stopPropagation()
       dragged = false

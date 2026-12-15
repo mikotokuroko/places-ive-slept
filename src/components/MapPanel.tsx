@@ -10,6 +10,7 @@ import { scaleFor } from '../map/scale.ts'
 import { Icon } from './Icon.tsx'
 
 interface Props {
+  collapsed: boolean
   painter: MapPainter
   area: Place
   selected?: Place
@@ -20,6 +21,7 @@ interface Props {
   onAreaStay: () => void
   onBack: () => void
   onInfo: () => void
+  fitRequest: number
 }
 
 function localPoint(e: MouseEvent<HTMLCanvasElement>): Point {
@@ -37,15 +39,18 @@ function Legend({ painter }: { painter:MapPainter }) {
   </div>
 }
 
-export function MapPanel({ painter, area, selected, revision, focusMap, onRestored, onOpen, onAreaStay, onBack, onInfo }: Props) {
+export function MapPanel({ collapsed, painter, area, selected, revision, focusMap, onRestored, onOpen, onAreaStay, onBack, onInfo, fitRequest }: Props) {
   const { atlas, words } = painter
   const { t,name } = words
   const locale = words.placeLocale(atlas)
   const canvas = useRef<HTMLCanvasElement>(null)
   const controller = useRef<MapController | undefined>(undefined)
-  const cameras = useRef(new Map<string,MapZoom>())
+  const cameras = useRef(new WeakMap<object,Map<string,MapZoom>>())
+  const fit = useRef(fitRequest)
   const buttons = useRef(new Map<string,HTMLButtonElement>())
   const [placement,setPlacement] = useState<Placement>({labels:[],scale:0})
+  const zoomButton=useRef<HTMLButtonElement>(null)
+  const [tool,setTool]=useState<'zoom'|null>(null)
   const [hover,setHover] = useState<Place>()
   const [keyboardId,setKeyboardId] = useState<string>()
   const { labels,zoom=1 } = placement
@@ -55,15 +60,26 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
   const popup = labels.find(l => l.place.id === hover?.id)
 
   useLayoutEffect(() => {
-    const map = new MapController(canvas.current!,painter,setPlacement,cameras.current)
+    const saved=cameras.current.get(painter.store) ?? new Map<string,MapZoom>()
+    cameras.current.set(painter.store,saved)
+    const map = new MapController(canvas.current!,painter,setPlacement,saved)
     controller.current = map
     const detach = pannable ? connectGestures(canvas.current!.parentElement!,map,()=>setHover(undefined)) : undefined
     return () => { detach?.(); map.destroy() }
   },[painter])
 
   useLayoutEffect(() => {
+    if (fitRequest!==fit.current) {
+      fit.current=fitRequest
+      controller.current?.fitOnNextDraw(area.id)
+    }
     controller.current?.update({ area, selected: selected?.id, hover:hover?.id })
-  },[area,selected,hover,revision,painter])
+  },[area,selected,hover,revision,painter,fitRequest,tool])
+
+  // Redraw in the same frame as the sheet change, before a browser can
+  // stretch the previous canvas backing store to the new viewport.
+  useLayoutEffect(()=>controller.current?.syncSize(),[collapsed])
+  useLayoutEffect(()=>setTool(null),[area,painter.store])
 
   useLayoutEffect(() => {
     if (focusMap && labels.some(l => l.place.id === focusMap)) {
@@ -72,6 +88,11 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
       if (button) onRestored()
     }
   },[focusMap,labels,onRestored])
+
+  function closeZoom() {
+    setTool(null)
+    if (zoomButton.current?.offsetWidth) zoomButton.current.focus({preventScroll:true})
+  }
 
   function enter(place?: Place) {
     if (!place) return
@@ -136,24 +157,33 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
   }
 
   const parent = area.parentId ? atlas.get(area.parentId) : undefined
-  return <section className="map-panel" aria-label={t('map')}>
+  return <section className="map-panel" aria-label={t('map')} data-tool={tool}
+    onKeyDown={e=>{if(tool && e.key==='Escape'){e.stopPropagation();closeZoom()}}}
+    onPointerDownCapture={e=>{
+      if (tool && !(e.target as Element).closest('.map-zoom,.zoom-toggle,.legend')) setTool(null)
+    }}>
     <div className="map-viewport" data-zoom={zoom.toFixed(3)} onMouseLeave={()=>setHover(undefined)}>
       <canvas ref={canvas} aria-hidden="true" className={hover ? 'is-hot' : parent ? 'can-return' : ''}
         onClick={activateCanvas}
         onMouseMove={e=>{if (!e.buttons) setHover(controller.current?.hit(localPoint(e)))}}
       />
+      {pannable && <button type="button" ref={zoomButton} className="zoom-toggle" aria-label={t('mapZoom')}
+        aria-expanded={tool==='zoom'} onClick={()=>setTool(tool==='zoom'?null:'zoom')}>
+        <Icon name={tool==='zoom'?'close':'magnify'} size={20}/>
+      </button>}
       {pannable && <div className="map-zoom" role="group" aria-label={t('mapZoom')}>
         <button type="button" aria-label={t('zoomIn')} title={t('zoomIn')} disabled={zoom>=(parent ? 16 : 96)}
           onClick={()=>scaleBy(1.55)}><Icon name="plus" size={20}/></button>
         <button type="button" aria-label={t('zoomOut')} title={t('zoomOut')} disabled={zoom<=1}
           onClick={()=>scaleBy(1/1.55)}><Icon name="minus" size={20}/></button>
         <button type="button" aria-label={t('fitMap')} title={t('fitMap')}
-          onClick={()=>controller.current?.resetZoom()}><Icon name="fit" size={17}/></button>
+          onClick={()=>{controller.current?.resetZoom();closeZoom()}}><Icon name="fit" size={17}/></button>
       </div>}
       {parent && <button type="button" id="return-to-parent" className="back"
+        title={t('back')+(words.language==='en'?' ':'')+name(parent)}
         onClick={leaveArea}>
         <Icon name="left" size={18}/>
-        <span>{t('back')}{words.language === 'en' && ' '}<bdi lang={locale}>{name(parent)}</bdi></span>
+        <span className="sr-only">{t('back')}{words.language === 'en' && ' '}<bdi lang={locale}>{name(parent)}</bdi></span>
       </button>}
       <div className="map-targets" role="group" aria-label={t('mapPlaces')} aria-describedby="map-keys">
         <span id="map-keys" className="sr-only">{t('mapKeys')}</span>
@@ -179,8 +209,8 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
     </div>
     <div className="map-foot">
       <Legend painter={painter}/>
-      <button type="button" className="map-info" aria-label={t('sourcesPrivacy')} onClick={onInfo}>
-        <Icon name="info" size={17}/><span>{t('mapInfo')}</span>
+      <button type="button" className="map-info" title={t('mapInfo')} aria-label={t('sourcesPrivacy')} onClick={onInfo}>
+        <Icon name="info" size={18}/>
       </button>
     </div>
   </section>

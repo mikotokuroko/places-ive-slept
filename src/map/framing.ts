@@ -18,6 +18,11 @@ export interface Label extends Rect {
   selected: boolean
 }
 
+/** The footer and all printed map layers use one compact repeat convention. */
+export function printName(name:string, count:number) {
+  return count>1 ? name+' ×'+count : name
+}
+
 export function screen(frame: Frame, point: Point): Point {
   return [point[0] * frame.k + frame.x, point[1] * frame.k + frame.y]
 }
@@ -146,7 +151,7 @@ function interiorLabels(atlas: Atlas, store: StayStore, area: Place, frame: Fram
     const count = store.totalsFor(place.id).stays
     const selected = place.id === selectedId
     const radius = (place.radius ?? 100) * frame.k
-    const text = name(place) + (printCounts && count ? ' ×' + count : '')
+    const text = printCounts ? printName(name(place),count) : name(place)
     const font = Math.round(Math.max(minFont, Math.min(maxFont, 10 + radius * 0.27)))
     const width = nameWidth(text,font) + 4
     const height = font + 5
@@ -203,7 +208,7 @@ function directLabels(atlas: Atlas, store: StayStore, area: Place, frame: Frame,
     const radius = (place.radius ?? 0) * frame.k
     const title = name(place)
     const caption = overview ? (atlas.definition.labelPolicy.abbreviations?.[title] ?? title) : title
-    const text = caption + (printCounts && count ? ' ×' + count : '')
+    const text = printCounts ? printName(caption,count) : caption
     let font = overview ? Math.round(Math.max(compact?10:11, Math.min(compact?13:16, 10+radius*.14))) : compact?13:16
     const available = Math.max(0, Math.min(viewport.width - 18, Math.max(68,viewport.width*.68)))
     while (font > 11 && nameWidth(text,font)+14 > available) font--
@@ -346,8 +351,8 @@ export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame
   for (const item of order) {
     const { place, count, dot, anchor:[x,y], selected } = item
     const size = dot ? Math.min(font,15) : font
-    const withCount = printCounts && count>0
-    const text = name(place)+(withCount ? ' ×'+count : '')
+    const text = printCounts ? printName(name(place),count) : name(place)
+    const withCount = text!==name(place)
     const w = Math.ceil(name(place).length*size+(withCount ? (String(count).length*0.64+1.05)*size : 0))+(dot ? 12 : 4)
     const h = size+(dot ? 10 : 5)
     const preset = compact ? (count && compactMarkedOffsets?.[place.id] || compactOffsets?.[place.id]) : undefined
@@ -369,6 +374,11 @@ export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame
       const padded = { ...rect,x:rect.x-margin,width:w+margin*2 }
       if (rect.x<4 || rect.y<4 || rect.x+w>width-4 || rect.y+h>height-4) continue
       if (points.some(ex=>overlap(padded,ex,1.5))) continue
+      // A small region can lose its own label in a tight frame. Do not let
+      // another caption swallow its geographic center as a hit target.
+      if (compact && !printCounts && !dot && Math.hypot(dx,dy)<=h/2 &&
+        items.some(other=>other!==item && other.anchor[0]>=rect.x && other.anchor[0]<=rect.x+w &&
+          other.anchor[1]>=rect.y && other.anchor[1]<=rect.y+h)) continue
       if (busy.some(ex=>overlap(padded,ex,compact ? 2.5 : 3))) continue
       const external = Math.hypot(dx,dy)>(!printCounts && count ? h/2+6 : h/2)
       const candidate = { ...item,...rect,text,font:size,external,visible:true }

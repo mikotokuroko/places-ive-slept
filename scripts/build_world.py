@@ -32,7 +32,7 @@ from world_projection import forward, inverse, MAX_LATITUDE, NORTH, SOUTH
 # Travel destinations use ISO 3166-1 alpha-2 codes plus XK for Kosovo.
 # Keep the expected inventory explicit so upstream changes cannot drop a place.
 DESTINATIONS = frozenset("""
-AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
+AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
 CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
 GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP
 KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS
@@ -111,6 +111,9 @@ def read_natural_earth(folder):
     with layer('map_units') as units:
         for record in units.iterRecords():
             code = tag(record)
+            # Exclude Antarctica entirely, including noninteractive background land.
+            if code == 'AQ':
+                continue
             key = code if code in DESTINATIONS else 'context'
             data = shape(units.shape(record.oid).__geo_interface__)
             groups[key].append(polygons(data))
@@ -192,8 +195,6 @@ def simplify(groups):
     Tiny islands thus keep their coastline even beside a much bigger neighbour.
     """
     keys = sorted(groups)
-    # Clip at Web Mercator's finite edge, keeping the main Antarctic coast.
-    groups['AQ'] = polygons(groups['AQ'].intersection(box(-180, -MAX_LATITUDE, 180, MAX_LATITUDE)))
     projected = [geo.transform(groups[k], project, interleaved=False) for k in keys]
     # Round all neighbours to the same 1 m grid, including the two coastal seams.
     shapes = geo.set_precision(geo.set_precision(projected, 0.001), 0)
@@ -316,7 +317,7 @@ def build(folder, ctamap, output):
     keys = sorted(simplified)
     packed = geo.set_precision([simplified[key] for key in keys], 0.01)
     assert all(geo.is_valid(packed)) and geo.coverage_is_valid(packed)
-    assert len(DESTINATIONS) == 250
+    assert len(DESTINATIONS) == 249
     areas = dict(zip(keys, packed))
     assert set(areas) == DESTINATIONS | {'context'}
     width = round(forward.transform(180, 0)[0], 2)

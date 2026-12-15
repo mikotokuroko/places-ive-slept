@@ -231,7 +231,8 @@ async function workflow(browser,{name,viewport,mobile}) {
   }
   for(const [region,x,y] of [['cn:61',.08,.50],['cn:44',.82,.75]]) {
     await open(list(region))
-    await click(page.locator('.legend'))
+    if (mobile) assert.equal(await page.locator('.legend').isVisible(),false)
+    else await click(page.locator('.legend'))
     assert.ok(await back.isVisible())
     await tapAt(x,y)
     await page.locator('.overview').waitFor()

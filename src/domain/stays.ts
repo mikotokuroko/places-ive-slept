@@ -55,6 +55,7 @@ export class StayStore {
   readonly key: string
   private storage?: StoragePort
   private counts = new Map<PlaceId, number>()
+  private links = new Map<PlaceId, number>()
   private retained = new Map<PlaceId, number>()
   private totals = new Map<PlaceId, Totals>()
   private listeners = new Set<() => void>()
@@ -161,6 +162,15 @@ export class StayStore {
 
   direct(id: PlaceId): number { return this.counts.get(id) ?? 0 }
 
+  /** Links give another top-level area coverage without creating a second
+   * occurrence. They never enter direct counts or the saved count ledger. */
+  setCoverage(links: ReadonlyMap<PlaceId,number>) {
+    this.links = new Map(links)
+    this.totals.clear()
+  }
+
+  linked(id: PlaceId) { return this.links.get(id) ?? 0 }
+
   totalsFor(id: PlaceId): Totals {
     const known = this.totals.get(id)
     if (known) return known
@@ -169,11 +179,12 @@ export class StayStore {
     const result = { stays: direct, direct, children: 0, places: 0, cities: 0 }
     for (const child of children) {
       const sub = this.totalsFor(child.id)
-      result.stays += sub.stays
+      result.stays += sub.stays - this.linked(child.id)
       result.children += Number(sub.stays > 0)
       result.cities += sub.cities
       result.places += sub.places
     }
+    result.stays += this.linked(id)
     if (direct > 0 && !result.children) result.places++
     if (this.atlas.countsAsCity(id) && direct > 0) result.cities++
     this.totals.set(id, result)
@@ -225,6 +236,12 @@ export class StayStore {
     this.counts.set(id, count)
     this.commit()
     return true
+  }
+
+  /** Save an explicit blank edition so a later reload cannot import older data. */
+  reset() {
+    this.counts.clear()
+    this.commit()
   }
 
   private commit() {

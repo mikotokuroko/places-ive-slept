@@ -42,7 +42,7 @@ export class MapController {
     this.ctx = canvas.getContext('2d', { alpha: false })!
     this.painter = painter
     this.placeLabels = onLabels
-    this.observer = new ResizeObserver(this.resize)
+    this.observer = new ResizeObserver(this.syncSize)
     this.observer.observe(canvas)
     this.motion.addEventListener('change',this.resize)
     this.resize()
@@ -52,13 +52,21 @@ export class MapController {
       .then(()=>document.fonts.ready).then(this.refresh).catch(this.refresh)
   }
 
+  syncSize = () => {
+    if (this.canvas.clientWidth!==this.fullViewport.width || this.canvas.clientHeight!==this.fullViewport.height) {
+      this.resize()
+    }
+  }
+
   private resize = () => {
     const width = this.canvas.clientWidth, height = this.canvas.clientHeight
     if (!width || !height || this.destroyed) return
     const ratio = Math.min(2,window.devicePixelRatio || 1)
     const bottom = parseFloat(getComputedStyle(this.canvas).getPropertyValue('--foot-room')) || 0
     this.fullViewport = { width, height }
-    this.viewport = { width, height:height-bottom }
+    // During a pull, only the backing canvas extends below the sheet.
+    const visible=Math.min(height,this.canvas.parentElement?.clientHeight || height)
+    this.viewport = { width, height:visible-bottom }
     this.canvas.width = Math.round(width * ratio)
     this.canvas.height = Math.round(height * ratio)
     this.ctx.setTransform(ratio,0,0,ratio,0,0)
@@ -72,6 +80,9 @@ export class MapController {
   private framing(area: Place) {
     const frame = this.fit(area)
     const initial = this.painter.atlas.definition.openingBounds
+    if (!area.parentId && this.painter.journal?.connections().length && !this.cameras.has(area.id)) {
+      this.fitOnNextDraw(area.id)
+    }
     if (!area.parentId && initial && !this.cameras.has(area.id)) {
       const [l,t,r,b] = initial
       const {width,height} = this.viewport
@@ -86,7 +97,8 @@ export class MapController {
     if (!camera) return frame
     if (!area.parentId && area.viewBounds) {
       const bounds = displayBounds(this.painter.atlas,area,this.painter.store)
-      return camera.within(frame,this.viewport,bounds,this.fullViewport)
+      const visible = this.canvas.parentElement?.clientHeight || this.fullViewport.height
+      return camera.within(frame,this.viewport,bounds,{width:this.fullViewport.width,height:visible})
     }
     return camera.apply(frame,this.viewport)
   }
@@ -97,7 +109,7 @@ export class MapController {
       const {atlas,store} = this.painter
       const fit = cameraFor(atlas,area,this.viewport,store)
       const tools = this.canvas.parentElement?.querySelector<HTMLElement>('.map-zoom')
-      if (!tools || width >= 570) return fit
+      if (!tools?.offsetWidth || width >= 570 || this.canvas.parentElement?.querySelector<HTMLElement>('.zoom-toggle')?.offsetWidth) return fit
       // Keep the full projection clear of the floating toolbar at Fit. A short
       // screen may only need a small translation, with no change to scale.
       const [left,,right,bottom] = displayBounds(atlas,area,store)
@@ -117,7 +129,7 @@ export class MapController {
       const panel = this.canvas.parentElement
       const tools = panel?.querySelector<HTMLElement>('.map-zoom')
       const back = panel?.querySelector<HTMLElement>('.back')
-      const right = (tools?.offsetWidth ?? 0) + 3
+      const right = panel?.querySelector<HTMLElement>('.zoom-toggle')?.offsetWidth ? 0 : (tools?.offsetWidth ?? 0) + 3
       const top = (back?.offsetHeight ?? 0) + 5
       const inset = cameraFor(this.painter.atlas,area,{width:width-right,height:height-bottom-top})
       inset.y += top
@@ -135,13 +147,15 @@ export class MapController {
     if (area.parentId && back) exclusions.push({
       x:0, y:0, width:back.offsetLeft+back.offsetWidth+7, height:back.offsetTop+back.offsetHeight+7,
     })
-    const tools = this.canvas.parentElement?.querySelector<HTMLElement>('.map-zoom')
-    if (tools) exclusions.push({
-      x:tools.offsetLeft-3, y:tools.offsetTop-3, width:tools.offsetWidth+6, height:tools.offsetHeight+6,
-    })
+    for (const tools of this.canvas.parentElement?.querySelectorAll<HTMLElement>('.map-zoom,.zoom-toggle') ?? []) {
+      if (tools.offsetWidth) exclusions.push({
+        x:tools.offsetLeft-3, y:tools.offsetTop-3, width:tools.offsetWidth+6, height:tools.offsetHeight+6,
+      })
+    }
     const foot = this.canvas.parentElement?.parentElement?.querySelector<HTMLElement>('.map-foot')
     if (foot && this.painter.atlas.definition.layout === 'global') {
       for (const item of foot.querySelectorAll<HTMLElement>('.legend,.map-info')) {
+        if (!item.offsetWidth) continue
         exclusions.push({x:foot.offsetLeft+item.offsetLeft-4,y:foot.offsetTop+item.offsetTop-4,
           width:item.offsetWidth+8,height:item.offsetHeight+8})
       }
@@ -221,6 +235,10 @@ export class MapController {
     if (point[0] < 8 || point[1] < 8 || point[0] > width-8 || point[1] > height-8) {
       this.adjustZoom(1,undefined,[width/2-point[0],height/2-point[1]])
     }
+  }
+
+  fitOnNextDraw(id:string) {
+    this.cameras.set(id,new MapZoom(id===this.painter.atlas.root.id?96:16))
   }
 
   resetZoom() {

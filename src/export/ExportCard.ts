@@ -1,13 +1,16 @@
 import type { Atlas, Place } from '../domain/atlas.ts'
 import type { StayStore } from '../domain/stays.ts'
+import { creditedPNG, repository } from './attribution.ts'
 import { Labels } from '../language.ts'
-import { arrangeLabels, cameraFor, displayBounds } from '../map/framing.ts'
+import { arrangeLabels, cameraFor, displayBounds, printName } from '../map/framing.ts'
 import { drawCompass, inkBaseline, textAt } from '../map/MapPainter.ts'
 import type { MapPainter } from '../map/MapPainter.ts'
 import { displayFont, hanFace, italicFont, localizedBody, palettes, scaleFor, stayStyle, titleFace } from '../map/scale.ts'
-import type { Theme } from '../map/scale.ts'
+import type { MapTheme as Theme } from '../map/scale.ts'
+import { isNight } from '../map/scale.ts'
 
 export const productName = 'Places I’ve slept'
+export const titleFor = (journal:boolean) => journal ? 'Affairs I’ve slept' : productName
 
 /** All figures, names and colors come from the same tree and scale as the editor. */
 export function exportSummary(atlas: Atlas, store: StayStore, area = atlas.root,
@@ -15,7 +18,7 @@ export function exportSummary(atlas: Atlas, store: StayStore, area = atlas.root,
   const { stays, cities, places, children } = store.totalsFor(area.id)
   const scope = new Set([area.id,...atlas.descendants(area.id).map(p=>p.id)])
   return {
-    title: productName, stays, cities, places, children, legend: scaleFor(theme),
+    title: titleFor(words.journal), stays, cities, places, children, legend: scaleFor(theme),
     regions: atlas.children(area.id).map(place => {
       const count = store.totalsFor(place.id).stays
       return { id: place.id, name: words.name(place), count, fill: stayStyle(count,theme).fill }
@@ -24,7 +27,7 @@ export function exportSummary(atlas: Atlas, store: StayStore, area = atlas.root,
       .sort((a,b)=>Number(atlas.countsAsCity(b.place.id))-Number(atlas.countsAsCity(a.place.id)))
       .map(({place,count}) => ({
         id: place.id, name: words.name(place), count,
-        text: words.name(place) + ' ×' + count + (atlas.countsAsCity(place.id) ? '' : ' ('+words.t('unspecified')+')'),
+        text: printName(words.name(place),count),
       })),
   }
 }
@@ -70,7 +73,7 @@ export class ExportCard {
     const { atlas,theme,words } = this.painter
     const { ink,pine,muted } = palettes[theme]
     const global = atlas.definition.layout === 'global'
-    const prefix = 'Places I’ve '
+    const prefix = summary.title.slice(0,-'slept'.length)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
     ctx.font = '550 47px ' + displayFont
@@ -102,7 +105,7 @@ export class ExportCard {
   }
 
   private drawLegend(ctx: CanvasRenderingContext2D, y: number) {
-    const { theme,words,atlas } = this.painter
+    const { theme,words } = this.painter
     const { ink,muted } = palettes[theme]
     const body = localizedBody(words.language)
     textAt(ctx,words.t('staysShort'),46,y,'600 19px ' + body,ink,'left')
@@ -112,15 +115,13 @@ export class ExportCard {
       ctx.roundRect(x,y-10,25,19,4)
       ctx.fillStyle = step.fill
       ctx.fill()
-      ctx.strokeStyle = theme==='dark' ? '#ddcdb179' : step.from ? '#00000022' : '#bbb1a4'
+      ctx.strokeStyle = isNight(theme) ? '#ddcdb179' : step.from ? '#00000022' : '#bbb1a4'
       ctx.lineWidth=1
       ctx.stroke()
       textAt(ctx,step.label,x + 34,y,'500 18px ' + body,ink,'left')
       x += 77
     }
-    const credits = atlas.definition.creditLine.split('\n')
-    credits.forEach((line,i) => textAt(ctx,line,1154,y+(i-(credits.length-1)/2)*19,
-      fittedFont(ctx,line,body,14,640,400),muted,'right'))
+    textAt(ctx,repository,1154,y,'500 16px '+body,muted,'right')
   }
 
   private drawEntries(ctx: CanvasRenderingContext2D, summary: ReturnType<typeof exportSummary>, y: number) {
@@ -130,7 +131,7 @@ export class ExportCard {
     const font = '500 22px ' + localizedBody(words.language)
     ctx.font = font
     const labels: string[] = []
-    const separator = '   ·   '
+    const separator = '\u2003\u2002' // 1½ em of space between place names.
     for (const {text} of all) {
       const remaining = all.length-labels.length-1
       const line = [...labels,text]
@@ -185,7 +186,10 @@ export class ExportCard {
     return new Promise((resolve,reject) => page.toBlob(blob => {
       page.width = page.height = 1
       if (!blob || !blob.size) reject(new Error('PNG encoding failed'))
-      else resolve(blob)
+      else {
+        const sources=atlas.definition.sources.map(source=>source.label+' · '+source.url)
+        resolve(creditedPNG(blob,[atlas.definition.creditLine,...sources].join('\n')))
+      }
     },'image/png'))
   }
 }

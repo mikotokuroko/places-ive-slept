@@ -1,5 +1,8 @@
+import { useSheetHandle } from './useSheetHandle.ts'
 import type { Place } from '../domain/atlas.ts'
 import { MAX_COUNT } from '../domain/stays.ts'
+import type { Journal } from '../domain/journal.ts'
+import { rating } from '../domain/journal.ts'
 import type { StayStore } from '../domain/stays.ts'
 import { stayStyle } from '../map/scale.ts'
 import { useLabels } from './Preferences.tsx'
@@ -17,14 +20,20 @@ interface ExplorerProps {
   onOpen: (place: Place) => void
   onChange: (place: Place, step: 1 | -1) => void
   onInfo: () => void
+  journal?: Journal
+  onEdit: (place:Place,index:number)=>void
+  onShowLinks: ()=>void
+  collapsed: boolean
+  onCollapse: (collapsed:boolean)=>void
 }
 
 function Shape({ place, count }: { place: Place; count: number }) {
+  const {journal}=useLabels()
   if (!place.bounds || !place.geometry) return <span className={'city-dot' + (count ? ' recorded' : '')}/>
   const [x,y,x2,y2] = place.bounds
   return <svg aria-hidden="true" className="shape" viewBox={[x,y,x2-x,y2-y].join(' ')}>
     <path d={place.geometry} vectorEffect="non-scaling-stroke" fillRule="evenodd"
-      fill={count ? stayStyle(count).fill : '#d9d7c6'} stroke={count ? '#724c34' : '#928b70'}
+      fill={count ? stayStyle(count,journal?'rose':'light').fill : '#d9d7c6'} stroke={journal ? 'var(--muted)' : count ? '#724c34' : '#928b70'}
       strokeWidth="0.8" strokeLinejoin="round"/>
   </svg>
 }
@@ -47,7 +56,8 @@ export function StayControls({ place, store, onChange }: {
   </div>
 }
 
-export function RegionExplorer({ area, selected, removed, onUndo, store, filters, setFilters, onOpen, onChange, onInfo }: ExplorerProps) {
+export function RegionExplorer({ area, selected, removed, onUndo, store, filters, setFilters, onOpen, onChange, onInfo, journal, onEdit, onShowLinks, collapsed, onCollapse }: ExplorerProps) {
+  const handle=useSheetHandle(collapsed,onCollapse,area.id)
   const { atlas } = store
   const words = useLabels()
   const { t,name } = words
@@ -67,6 +77,12 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
   const headingLabel = areaLabel.charAt(0).toUpperCase()+areaLabel.slice(1)
   const childLabel = unit.charAt(0).toUpperCase()+unit.slice(1)
   const target = selected ?? area
+  const direct=store.direct(target.id)
+  const details=journal?.entry(target.id,direct)
+  const grade=rating(details?.scores)
+  const actionLabel = t(journal?.hasDetails(target.id)?'editDetails':'addDetails')
+  const incoming=journal?.linkedFrom(target.id) ?? []
+  const showConnections=!!journal && (incoming.length>0 || journal.hasLinks(target.id))
   const selection = selected?.inline ? selected.id : selected?.parentId
   const matches = atlas.search(area.id, filters.query)
     .flatMap(item=>!filters.query && item.inline && item.id===selection
@@ -77,8 +93,15 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
     ? stats.children+' '+words.level(level,stats.children===1)+' · ' : ''
   return <section className={'explorer '+(root?'overview':'detail')} aria-label={t('explorer')}>
     <div className="heading-row">
+      <div className="collapsed-summary">
+        <bdi lang={locale}>{journal && selected ? name(area)+' / '+name(target) : name(target)}</bdi>
+        {removed
+          ? <button type="button" id="compact-undo" onClick={onUndo} aria-label={t('undo',name(removed))}>{t('shortUndo')}</button>
+          : (!journal || root) && <span>{words.stay(store.totalsFor(target.id).stays)}</span>}
+      </div>
       <div className="landscape">
         <h2 lang={locale} className={name(area).length>20?'long':name(area).length>8?'medium':''}>{name(area)}</h2>
+        {journal && selected && <bdi className="entry-place" lang={locale}>{name(target)}</bdi>}
         {!area.singlePlace && <p>{worldwide ? t('globalSelect') : root ? t('select',unit) : scopeCount+words.stay(stats.stays)}</p>}
       </div>
       {root && <dl className="totals">
@@ -86,6 +109,8 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
         <div><dt>{words.level(leafLevel!)}</dt><dd data-stat="cities">{stats.cities}</dd></div>
         <div><dt>{t('stays')}</dt><dd data-stat="stays">{stats.stays}</dd></div>
       </dl>}
+      <button ref={handle} type="button" className="sheet-toggle" aria-expanded={!collapsed}
+        aria-label={t(collapsed?'expandPanel':'collapsePanel')}/>
     </div>
 
     {!root && <div className="edit-box">
@@ -97,10 +122,25 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
         </div>
         <StayControls place={target} store={store} onChange={onChange}/>
       </div>
+      {journal && !removed && (direct>0 || showConnections) && <div className="entry-actions">
+        {direct>0 && <button type="button" className="entry-open" onClick={()=>onEdit(target,direct)}
+          title={actionLabel} aria-label={grade ? actionLabel+' · '+grade+'/5' : actionLabel}>
+          <Icon name="edit" size={18}/>
+          {grade && <strong>{grade}/5</strong>}
+        </button>}
+        {showConnections && <button type="button" className="show-links" onClick={onShowLinks}
+          aria-label={t('viewLinks')} title={t('viewLinks')}>
+          <Icon name="link" size={18}/>
+        </button>}
+        {incoming.length>0 && <div className="link-origins">{incoming.map(({place,index})=>
+          <button key={place.id+'-'+index} type="button" onClick={()=>onEdit(place,index)}>
+            {t('incoming',name(place))}{store.direct(place.id)>1?' · '+index:''}
+          </button>)}</div>}
+      </div>}
+      {!journal && !selected && !removed && !noChildren && store.isAssignable(area.id) && <p className="edit-note">{t('assign',unit)}</p>}
       {removed && <button type="button" id="undo-stay" className="undo-stay" onClick={onUndo}>
         {t('undo',name(removed))}
       </button>}
-      {!selected && !removed && !noChildren && store.isAssignable(area.id) && <p className="edit-note">{t('assign',unit)}</p>}
     </div>}
 
     {area.singlePlace ? null : noChildren ? <p className="no-cities">{t('noCities')}</p> : <>

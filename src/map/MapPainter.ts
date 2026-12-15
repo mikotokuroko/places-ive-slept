@@ -3,7 +3,10 @@ import type { StayStore } from '../domain/stays.ts'
 import type { Frame, Label, Size } from './framing.ts'
 import { displayBounds, leaderTo, screen, visibleBounds } from './framing.ts'
 import { bodyFont, hanFace, palettes, stayStyle } from './scale.ts'
-import type { Theme } from './scale.ts'
+import type { MapTheme as Theme } from './scale.ts'
+import { isNight } from './scale.ts'
+import type { Journal } from '../domain/journal.ts'
+import { drawConnections } from './connections.ts'
 import { Labels } from '../language.ts'
 
 type Context = CanvasRenderingContext2D
@@ -43,7 +46,7 @@ function cityDot(ctx: Context, x: number, y: number, count: number, selected: bo
     return
   }
   const style = stayStyle(count,theme)
-  const rim = theme === 'light' && count < 4 ? colors.pine : colors.paper
+  const rim = !isNight(theme) && count < 4 ? colors.pine : colors.paper
   dot(ctx,x,y,selected ? 7 : 6.3,style.fill,rim,1.25)
   ctx.save()
   ctx.lineWidth = 1.65
@@ -123,6 +126,7 @@ export class MapPainter {
   readonly store: StayStore
   readonly words: Labels
   readonly theme: Theme
+  readonly journal?: Journal
   private paths = new Map<string,Path2D>()
   private land?: Path2D
   private grid?: Path2D
@@ -131,7 +135,8 @@ export class MapPainter {
   private relief?: HTMLImageElement
   readonly ready: Promise<void>
 
-  constructor(atlas: Atlas, store: StayStore, words = new Labels(), theme: Theme = 'light') {
+  constructor(atlas: Atlas, store: StayStore, words = new Labels(), theme: Theme = 'light', journal?:Journal) {
+    this.journal=journal
     this.atlas = atlas
     this.store = store
     this.words = words
@@ -221,7 +226,7 @@ export class MapPainter {
       const path = this.paths.get(place.id)!
       const total = this.store.totalsFor(place.id).stays
       const contextual = place === area && !subdivided && this.atlas.children(area.id).length > 0
-      ctx.fillStyle = active(place) ? stayStyle(contextual ? this.store.direct(place.id) : total,this.theme).fill : colors.inactive
+      ctx.fillStyle = active(place) ? stayStyle(contextual ? (this.store.direct(place.id)+this.store.linked(place.id)) : total,this.theme).fill : colors.inactive
       ctx.fill(path,'evenodd')
     }
     if (this.outline || (global && !area.composite)) {
@@ -240,8 +245,8 @@ export class MapPainter {
         const count = this.store.totalsFor(place.id).stays
         if (!count || !active(place)) continue
         const context = place === area && !subdivided && this.atlas.children(area.id).length
-        if (context && !this.store.direct(place.id)) continue
-        ctx.fillStyle = stayStyle(context ? this.store.direct(place.id) : count,this.theme).fill
+        if (context && !(this.store.direct(place.id)+this.store.linked(place.id))) continue
+        ctx.fillStyle = stayStyle(context ? (this.store.direct(place.id)+this.store.linked(place.id)) : count,this.theme).fill
         ctx.fill(this.paths.get(place.id)!,'evenodd')
       }
     }
@@ -252,10 +257,10 @@ export class MapPainter {
       ctx.stroke(this.paths.get(place.id)!)
     }
     // A light rim keeps the deepest clay distinct from the dark neutral at night.
-    if (this.theme==='dark') {
+    if (isNight(this.theme)) {
       for (const place of visible) {
         if (!active(place) || this.store.totalsFor(place.id).stays<4) continue
-        ctx.strokeStyle = '#e5bd84'
+        ctx.strokeStyle = this.journal ? '#ed95b4' : '#e5bd84'
         ctx.lineWidth = unit * 1.45
         ctx.stroke(this.paths.get(place.id)!)
       }
@@ -271,7 +276,7 @@ export class MapPainter {
       const compact = view.width < 570 || view.height < 390
       const emphasis = id === selected || id === focus
       if (emphasis) {
-        ctx.strokeStyle = this.theme==='light' ? '#ffffffda' : '#291f16'
+        ctx.strokeStyle = !isNight(this.theme) ? '#ffffffda' : colors.paper
         ctx.lineWidth = unit * (compact ? 2.5 : 3.4)
         ctx.stroke(path)
       }
@@ -280,6 +285,9 @@ export class MapPainter {
       ctx.stroke(path)
     }
     ctx.restore()
+    if (overview && this.journal) {
+      drawConnections(ctx,this.journal.connections(),frame,displayBounds(this.atlas,area,this.store),isNight(this.theme))
+    }
   }
 
   labels(ctx: Context, labels: Label[], view: Size, alpha=1) {
@@ -335,7 +343,7 @@ export class MapPainter {
         // The name sits on the parent area's fill, independent of its own dot.
         const parent = local ? this.atlas.get(label.place.parentId!) : undefined
         const onLand = !parent ? count : parent.inline
-          ? this.store.totalsFor(parent.id).stays : this.store.direct(parent.id)
+          ? this.store.totalsFor(parent.id).stays : this.store.direct(parent.id)+this.store.linked(parent.id)
         const ground = stayStyle(onLand,this.theme)
         ctx.font=weight+' '+font+'px "Atlas Sans", "'+hanFace(this.words.language)+'", sans-serif'
         ctx.textAlign='center'

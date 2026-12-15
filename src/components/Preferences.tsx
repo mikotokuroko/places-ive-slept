@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Labels, languages } from '../language.ts'
 import type { Language } from '../language.ts'
-import { palettes } from '../map/scale.ts'
+import { palettes, mapTheme } from '../map/scale.ts'
 import type { Theme } from '../map/scale.ts'
 import { Icon } from './Icon.tsx'
 import { GithubLink } from './SupportLinks.tsx'
@@ -21,11 +21,11 @@ export function savedPreferences(): Preferences {
   return initial
 }
 
-export function usePreferences() {
+export function usePreferences(journal=false) {
   const [settings,setSettings] = useState(savedPreferences)
   const [dark,setDark] = useState(()=>window.matchMedia('(prefers-color-scheme: dark)').matches)
   const theme: Theme = settings.appearance === 'system' ? dark ? 'dark' : 'light' : settings.appearance
-  const words = useMemo(()=>new Labels(settings.language),[settings.language])
+  const words = useMemo(()=>new Labels(settings.language,journal),[settings.language,journal])
 
   useEffect(()=>{
     const system = window.matchMedia('(prefers-color-scheme: dark)')
@@ -37,8 +37,10 @@ export function usePreferences() {
   useLayoutEffect(()=>{
     document.documentElement.lang = settings.language
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',palettes[theme].paper)
-  },[settings.language,theme])
+    if (journal) document.documentElement.dataset.palette='rose'
+    else delete document.documentElement.dataset.palette
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',palettes[mapTheme(theme,journal)].paper)
+  },[settings.language,theme,journal])
 
   function change(next: Partial<Preferences>) {
     const value = {...settings,...next}
@@ -51,7 +53,7 @@ export function usePreferences() {
 export const LanguageContext = createContext(new Labels())
 export function useLabels() { return useContext(LanguageContext) }
 
-export function DisplayControls({ settings,theme,change,words }: ReturnType<typeof usePreferences>) {
+export function DisplayControls({ settings,theme,change,words,onReset }: ReturnType<typeof usePreferences> & {onReset?:()=>void}) {
   const { t } = words
   return <div className="display-controls">
     <GithubLink label={t('github')}/>
@@ -71,5 +73,7 @@ export function DisplayControls({ settings,theme,change,words }: ReturnType<type
         {(['system','light','dark'] as const).map(value=><option key={value} value={value}>{t(value)}</option>)}
       </select>
     </label>
+    <button className="picker reset-map" type="button" onClick={onReset} disabled={!onReset}
+      title={t('resetMap')} aria-label={t('resetMap')} aria-haspopup="dialog"><Icon name="reset" size={20}/></button>
   </div>
 }

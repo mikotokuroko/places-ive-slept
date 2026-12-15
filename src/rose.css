@@ -1,0 +1,138 @@
+/* Both palettes use the same spacing, geometry and control layout. */
+:root[data-palette=rose] {
+  --paper:#fff8f3;
+  --ink:#330d22;
+  --secondary:#805366;
+  --muted:#95677a;
+  --line:#eed7da;
+  --strong-line:#dab6c1;
+  --field:#fbeeea;
+  --accent:#a12a59;
+  --strong:#671937;
+  --hover:#f9ddea;
+  --focus:#911144;
+  --water:#e8d5d9;
+  --pin:#d83d79;
+  --raise:0 2px 4px #5a1e3009,0 5px 20px #6413350b;
+}
+:root[data-palette=rose][data-theme=dark] {
+  --paper:#301021;
+  --ink:#fff3e6;
+  --secondary:#e5c0cb;
+  --muted:#c893a7;
+  --line:#563044;
+  --strong-line:#895168;
+  --field:#411c30;
+  --accent:#ff92b2;
+  --strong:#ffccce;
+  --action-ink:#2d0a1e;
+  --hover:#58223c;
+  --focus:#ffa6bd;
+  --water:#24101f;
+  --pin:#fa7da6;
+  --raise:0 5px 20px #18001238;
+}
+.brand-pin{display:grid;place-items:center;background:transparent;position:relative;border-radius:50%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.brand-pin:after{content:"";position:absolute;inset:50% auto auto 50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.brand-pin img{pointer-events:none}
+:root[data-palette=rose] .brand-pin:before{
+  content:"";position:absolute;inset:0;background:radial-gradient(ellipse 17.25% 14.375% at 50% 39%,#fff8f3 93%,var(--pin) 107%);
+  mask:url('/assets/mark.svg') no-repeat center/contain;
+}
+:root[data-palette=rose] .brand-pin img{visibility:hidden}
+:root[data-palette=rose] .shape path[fill="#d9d7c6"]{fill:var(--line);stroke:var(--muted)}
+:root[data-palette=rose] .city-dot.recorded{box-shadow:0 0 0 3px var(--hover)}
+:root[data-palette=rose] .map-tip{color:var(--paper)}
+:root[data-palette=rose] .export-scope-note{font-size:.875rem;line-height:1.4;color:var(--secondary);margin-top:.85rem}
+@media(min-width:831px) and (min-height:581px){
+  :root[data-palette=rose] .landscape{background:none;position:relative;isolation:isolate}
+  :root[data-palette=rose] .landscape:before{
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(#b65072,#b65072),var(--hills) no-repeat right bottom/100% auto;
+    background-color:var(--paper);background-blend-mode:color,normal;
+    mask:var(--hills) no-repeat right bottom/100% auto;mix-blend-mode:multiply
+  }
+  :root[data-palette=rose][data-theme=dark] .landscape:before{mix-blend-mode:lighten}
+}
+@media(max-width:510px){
+  .masthead{padding-inline:.8rem}
+  .header-actions .export-button>span{display:none}
+  .header-actions .export-button{width:2.58rem;min-height:2.58rem;padding:0}
+  .header-actions .export-button svg{display:block;width:1.2rem;height:1.2rem}
+  .display-controls .picker{min-width:clamp(2.12rem,9.4vw,2.6rem);padding-inline:.25rem}
+  .header-actions{gap:.25rem}
+  .masthead h1{font-size:clamp(1.06rem,5.2vw,1.6rem);gap:.33rem}
+  .masthead img{width:1.45rem;height:1.72rem}
+}
+@media(max-width:370px){
+  .masthead{padding-inline:.6rem}
+  .masthead h1{font-size:clamp(1rem,4.98vw,1.2rem);gap:.22rem}
+  .masthead img{width:1.26rem;height:1.5rem}
+  .display-controls .picker{min-width:clamp(1.92rem,9.8vw,2.2rem)}
+  .display-controls .picker svg{width:18px}
+  .header-actions .export-button{width:2.22rem;min-height:2.36rem}
+  .header-actions{gap:.15rem}
+}
+.journal-notice{display:flex;align-items:center;justify-content:center;gap:.5rem;background:var(--hover);color:var(--ink);padding:.5rem 1rem;font-size:.88rem}
+.journal-notice button{text-decoration:underline;margin-inline-start:.4rem}
+.entry-actions{display:flex;align-items:center;gap:0 .8rem;flex-wrap:wrap}
+.entry-actions button,.photo-actions button{display:inline-flex;align-items:center;gap:.4rem;min-height:2.4rem;color:var(--accent);font:600 .91rem/1.25 "Atlas Sans",var(--han)}
+.entry-actions button:hover,.photo-actions button:hover{text-decoration:underline}
+.link-origins{display:flex;align-items:center;gap:.9rem;overflow:auto;max-width:100%}
+.link-origins button{white-space:nowrap}
+/* Country and selected place share one heading. Only the numeric control
+   repeats the selected value. The icon buttons have localized labels. */
+:root[data-palette=rose] .app main .detail .landscape{flex-direction:row;align-items:center;justify-content:flex-start;gap:.7rem}
+:root[data-palette=rose] .app main .detail .landscape h2{flex-shrink:0;max-width:65%;line-height:1.2}
+:root[data-palette=rose] .app main .detail .landscape:not(:has(.entry-place)) h2{max-width:100%}
+:root[data-palette=rose] .app main .detail .landscape p{display:none}
+.entry-place{display:flex;align-items:center;gap:.65rem;min-width:0;color:var(--secondary);font-weight:550;font-size:1.07rem;overflow-wrap:anywhere;line-height:1.25}
+.entry-place:before{content:"";flex:none;width:1px;height:1.05em;background:var(--strong-line);transform:rotate(15deg)}
+:root[data-palette=rose] .app main .detail:has(.entry-place) .stay-name{display:none}
+.app main .detail .edit-box:has(.entry-actions){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 .5rem
+}
+.app main .detail .edit-box:has(.entry-actions) .stay-row{display:contents}
+.app main .detail .edit-box:has(.entry-actions) .stay-name{display:none}
+.app main .detail .edit-box:has(.entry-actions) .stay-controls{grid-column:2;grid-row:1}
+:root[data-palette=rose] .app main .detail .stay-controls{margin-left:auto}
+.entry-actions{grid-column:1;grid-row:1;min-width:0;gap:.12rem .32rem}
+.entry-actions button{min-height:2.75rem;min-width:2.75rem;justify-content:center;gap:.5rem;font-size:.96rem;border-radius:.5rem}
+  .entry-actions .entry-open:has(strong){padding-right:.45rem}
+.entry-actions button svg{width:1.2rem;height:1.2rem}
+.entry-actions .link-origins{gap:.65rem}
+.entry-actions .link-origins button{font-size:.84rem;min-height:2.15rem}
+@media(min-width:831px) and (min-height:581px){
+  :root[data-palette=rose] .app main .detail .landscape{flex-wrap:wrap;align-content:center;row-gap:.1rem}
+  :root[data-palette=rose] .detail .landscape:has(.entry-place) h2{font-size:2.32rem;padding-top:.12em}
+  :root[data-palette=rose] .detail .landscape:has(.entry-place) h2.medium{font-size:1.82rem}
+  :root[data-palette=rose] .detail .landscape:has(.entry-place) h2.long{font-size:1.34rem}
+  .entry-place{font-size:1.14rem;color:var(--ink);text-shadow:0 0 5px var(--paper),0 0 11px var(--paper)}
+}
+@media(max-width:710px) and (min-height:581px),(max-width:599px){
+  .app main .detail .edit-box:has(.entry-actions){padding-block:.16rem .65rem}
+}
+@media(max-height:580px) and (min-width:600px){
+  :root[data-palette=rose] .app main .detail{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto}
+  :root[data-palette=rose] .app main .detail>.heading-row{padding:.5rem .7rem 0;min-height:0}
+  .entry-actions button{min-height:2.33rem;min-width:2.33rem}
+}
+@media(hover:hover) and (pointer:fine){
+  .entry-actions button:hover{background:var(--hover)}
+}
+dialog.map-dialog{width:24rem;max-width:calc(100% - 2rem);margin:auto;padding:1.6rem;overscroll-behavior:contain}
+dialog.map-dialog::backdrop{background:rgb(32 19 27 / 49%);backdrop-filter:blur(4px)}
+.map-dialog h2{margin-bottom:.8rem;font-size:1.85rem}
+.map-dialog p{color:var(--secondary);line-height:1.45;font-size:.95rem}
+.map-dialog footer{display:flex;justify-content:flex-end;align-items:center;gap:.6rem;margin-top:1.25rem}
+.map-dialog footer button{border-radius:.62rem;min-height:2.75rem;padding:.5rem 1.2rem;background:var(--field);font-weight:600}
+.map-dialog footer button.primary{background:var(--accent);color:var(--action-ink)}
+.map-dialog footer button.destructive{background:#aa2944;color:#fff}
+.unlock-dialog input{display:block;width:100%;height:3rem;font-size:1.1rem;padding:0 .8rem;letter-spacing:.13em;background:var(--field);border:1px solid var(--strong-line);border-radius:.6rem}
+.unlock-dialog [role=alert]{font-size:.9rem;margin-top:.6rem}
+.map-dialog button:focus-visible,.map-dialog input:focus-visible{outline-offset:1px}
+.map-dialog .minor{color:var(--secondary);font-size:.87rem;line-height:1.4}
+@media(prefers-reduced-motion:no-preference){
+  .map-dialog[open]{animation:appear .16s ease-out both}
+  @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}

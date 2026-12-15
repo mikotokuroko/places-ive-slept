@@ -16,9 +16,9 @@ const notes = [
   '本圖依旅行紀錄需要劃分國家和地區。不同來源的名稱和邊界可能有所差異。僅列出部分城市，香港、澳門各自作為一個地點記錄。中國地圖依省級地區展開。',
 ]
 const projection = [
-  'Web Mercator, centered on Greenwich. The world view spans 84° N to 60° S and enlarges polar areas. Antarctica has its own view. Some views focus on the main islands or mainland. The US uses an Albers map with Alaska and Hawaii shown in separate insets.',
-  '采用网络墨卡托投影，中央经线为 0°。世界地图显示北纬 84° 至南纬 60°，高纬度地区面积会放大。南极洲可单独查看。部分地图以主要岛屿或大陆为中心。美国地图采用阿尔伯斯投影，阿拉斯加和夏威夷以插图显示。',
-  '採用網路麥卡托投影，中央經線為 0°。世界地圖顯示北緯 84° 至南緯 60°，高緯度地區面積會放大。南極洲可單獨查看。部分地圖以主要島嶼或大陸為中心。美國地圖採用阿爾伯斯投影，阿拉斯加和夏威夷以插圖顯示。',
+  'Web Mercator, centered on Greenwich. The world view spans 84° N to 60° S and enlarges polar areas. Some views focus on the main islands or mainland. The US uses an Albers map with Alaska and Hawaii shown in separate insets.',
+  '采用网络墨卡托投影，中央经线为 0°。世界地图显示北纬 84° 至南纬 60°，高纬度地区面积会放大。部分地图以主要岛屿或大陆为中心。美国地图采用阿尔伯斯投影，阿拉斯加和夏威夷以插图显示。',
+  '採用網路麥卡托投影，中央經線為 0°。世界地圖顯示北緯 84° 至南緯 60°，高緯度地區面積會放大。部分地圖以主要島嶼或大陸為中心。美國地圖採用阿爾伯斯投影，阿拉斯加和夏威夷以插圖顯示。',
 ]
 
 function attribution(index: number): Attribution[] {
@@ -153,6 +153,7 @@ export async function loadWorld(base: string): Promise<AtlasDefinition> {
     localized:{'zh-CN':info(1),'zh-TW':info(2)},
     creditLine:'Natural Earth 5.1.1 & 5.1.2  ·  Cheng et al., CTAmap v2  ·  GeoNames.org\nAdapted under CC BY 4.0  ·  creativecommons.org/licenses/by/4.0/',
     filename:'places-ive-slept-world.png',
+    retainedIds:{'world:AQ':['AQ','ATA','Antarctica','南极洲','南極洲']},
     mergedIds:{
       'world:HK:12747064':'world:HK', 'world:HK:1819609':'world:HK', 'world:HK:12747063':'world:HK',
       'world:MO:1821274':'world:MO', 'world:MO:1821263':'world:MO', 'world:MO:13527314':'world:MO', 'world:MO:1821292':'world:MO',
@@ -166,7 +167,7 @@ export async function loadWorld(base: string): Promise<AtlasDefinition> {
         'South Georgia and the South Sandwich Islands':'S. Georgia',
         '南乔治亚和南桑威奇群岛':'南乔治亚', '南喬治亞與南桑威奇':'南喬治亞'},
       offsets:{'world:CN:11':[-18,-26],'world:CN:12':[38,1],'world:CN:31':[38,0]},
-      compactOffsets:{'world:CN:11':[28,-9],'world:CN:12':[48,16],'world:CN:31':[40,0]},
+      compactOffsets:{'world:CN:44':[9,6],'world:CN:11':[28,-9],'world:CN:12':[48,16],'world:CN:31':[40,0]},
       searchNormalize: query => query.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')
         .replaceAll('臺','台').replaceAll('ł','l').replace(/[\s'’.,()-]/g,'').replace(/市$/,''),
     },

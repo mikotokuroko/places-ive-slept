@@ -8,8 +8,18 @@ export const STAY_SCALE = [
 ] as const
 const nightScale = [{...STAY_SCALE[0],fill:'#484746',ink:'#f1eee8'},...STAY_SCALE.slice(1)]
 export type Theme = 'light' | 'dark'
-export const scaleFor = (theme: Theme) => theme === 'light' ? STAY_SCALE : nightScale
-export function stayStyle(stays: number, theme: Theme = 'light') {
+export type MapTheme = Theme | 'rose' | 'plum'
+export const isNight = (theme: MapTheme) => theme==='dark' || theme==='plum'
+export const mapTheme = (theme:Theme, journal:boolean):MapTheme =>
+  journal ? (theme==='light' ? 'rose' : 'plum') : theme
+const roseScale=STAY_SCALE.map((band,i)=>({
+  ...band,fill:['#fff8f2','#ffc9b9','#f37da2','#ac3969','#661937'][i],
+  ink:i<3?'#2d0a1e':'#fff9f5',
+}))
+const plumScale=[{...roseScale[0],fill:'#543747',ink:'#fff2ec'},...roseScale.slice(1)]
+const scales={light:STAY_SCALE,dark:nightScale,rose:roseScale,plum:plumScale}
+export const scaleFor = (theme: MapTheme) => scales[theme]
+export function stayStyle(stays: number, theme: MapTheme = 'light') {
   const scale = scaleFor(theme)
   for (let i = scale.length - 1; i > 0; i--) {
     if (stays >= scale[i].from) return scale[i]
@@ -18,6 +28,18 @@ export function stayStyle(stays: number, theme: Theme = 'light') {
 }
 
 export const palettes = {
+  rose: {
+    ink:'#330d22',sea:'#e8d5d9',paper:'#fff8f3',pine:'#a12a59',muted:'#76535e',
+    accent:'#c63570',land:'#eddbd2',inactive:'#eddbd2',coast:'#c6a8ab',
+    grid:'#77515f1c',river:'#987d925c',boundary:'#ab838d',outer:'#855565',
+    line:'#cfacb3',guide:'#804357ad',frame:'#69244545',focus:'#891246',
+  },
+  plum: {
+    ink:'#fff3e6',sea:'#24101f',paper:'#301021',pine:'#fc94b0',muted:'#d1adb9',
+    accent:'#ff92af',land:'#39212f',inactive:'#39212f',coast:'#604050',
+    grid:'#f3aaca1e',river:'#e7bdd354',boundary:'#af8292',outer:'#d8a4b8',
+    line:'#775062',guide:'#edbcd0b6',frame:'#edbcd066',focus:'#ffd3dd',
+  },
   light: {
     ink:'#211e16', sea:'#d1dbd8', paper:'#fbf9f4', pine:'#825c42', muted:'#625e4e',
     accent:'#b25c33', land:'#e3ded1', inactive:'#e1dbcf', coast:'#bdb9a7',

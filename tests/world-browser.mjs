@@ -25,6 +25,11 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
     const point = (x,y)=>mobile ? page.touchscreen.tap(x,y) : page.mouse.click(x,y)
     const counts = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('places-ive-slept:v2:world'))?.counts ?? {})
     const zoom = async()=>Number(await locate('.map-viewport').getAttribute('data-zoom'))
+    const useZoom = async index=>{
+      const button=locate('.map-zoom button').nth(index)
+      if (!await button.isVisible()) await tap(locate('.zoom-toggle'))
+      await tap(button)
+    }
     const ready = async()=>{
       await locate('canvas[data-moving="false"]').waitFor()
       await page.evaluate(()=>document.fonts.ready)
@@ -54,6 +59,8 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
       const bytes = await readFile(file)
       assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
       assert.equal(bytes.readUInt32BE(16),2400)
+      assert.ok(bytes.includes('https://github.com/mikotokuroko/places-ive-slept'))
+      assert.ok(bytes.includes('iTXtCopyright'))
       assert.equal(bytes.readUInt32BE(20),await image.evaluate(img=>img.naturalHeight))
       if (copy) {
         await tap(locate('.export-copy'))
@@ -84,7 +91,7 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
     await load()
     assert.equal(await page.title(),'Places I’ve slept')
     assert.deepEqual(await counts(),{})
-    assert.equal(await locate('[data-list-id]').count(),250)
+    assert.equal(await locate('[data-list-id]').count(),249)
     assert.ok(await zoom()>2)
     const github = locate('.masthead .github-link')
     assert.deepEqual(await github.evaluate(a=>[a.href,a.target,a.rel]),[
@@ -98,11 +105,25 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
     assert.deepEqual(await coffee.evaluate(a=>[a.href,a.target,a.rel]),[
       'https://buymeacoffee.com/yesprincesa','_blank','noopener noreferrer'])
     assert.ok(await coffee.isVisible())
+    assert.equal(await locate('.info-dialog .how-steps li').count(),3)
+    assert.equal(await locate('.source-notes').isVisible(),false)
+    await tap(locate('.info-dialog summary'))
+    assert.ok(await locate('.source-notes').isVisible())
+    await tap(locate('.info-dialog summary'))
     await tap(locate('.info-dialog header button'))
     assert.equal(await locate('.coffee-link').count(),0)
+    if (mobile) {
+      await tap(locate('.zoom-toggle'))
+      await locate('.map-zoom button').first().focus()
+      await page.keyboard.press('Escape')
+      assert.ok(await locate('.zoom-toggle').evaluate(el=>el===document.activeElement))
+    }
     await shot('start')
     await page.evaluate(()=>{window.originalMap=document.querySelector('canvas')})
     await open(map('CN'))
+    assert.ok((await locate('.back').boundingBox()).width<=45)
+    assert.ok((await locate('.map-info').boundingBox()).width<=45)
+    assert.equal(await locate('.back').getAttribute('title'),'Back to World')
     assert.equal(await locate('[data-list-id]').count(),31)
     await open(map('CN:44'))
     assert.deepEqual(await counts(),{})
@@ -168,8 +189,8 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
     assert.equal((await counts())['world:US:TX'],1)
     await shot('states')
     await card('us',/United States.*2 states.*1 city.*2 stays/)
-    await tap(locate('.map-zoom button').first())
-    await tap(locate('.map-zoom button').first())
+    await useZoom(0)
+    await useZoom(0)
     assert.ok(await locate('[data-map-id]').count()>51)
     await back()
     await search('UK')
@@ -199,8 +220,8 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
       }
     },{x,y})
     assert.equal(await zoom(),2)
-    await tap(locate('.map-zoom button').last())
-    await tap(locate('.map-zoom button').first())
+    await useZoom(-1)
+    await useZoom(0)
     await page.mouse.move(x,y)
     await page.mouse.down()
     await page.mouse.move(x+60,y+36,{steps:8})
@@ -210,7 +231,7 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
       await page.waitForFunction(()=>Number(document.querySelector('.map-viewport').dataset.zoom)>1.7)
     }
     assert.deepEqual(await counts(),old)
-    await tap(locate('.map-zoom button').last())
+    await useZoom(-1)
     assert.equal(await zoom(),1)
     await point(x,y)
     assert.equal((await counts())['world:FR'],1)
@@ -228,9 +249,42 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
     assert.equal((await counts())['world:FR'],undefined)
     assert.equal((await counts())['world:FR:2988507'],1)
     await shot('france')
+    if(mobile) {
+      const handle=locate('.sheet-toggle')
+      assert.equal(await locate('.legend').isVisible(),false)
+      const expanded=await locate('canvas').boundingBox()
+      const grip=await handle.boundingBox()
+      await page.mouse.move(grip.x+grip.width/2,grip.y+10)
+      await page.mouse.down()
+      await page.mouse.move(grip.x+grip.width/2,grip.y+198,{steps:8})
+      assert.ok(Math.abs((await handle.boundingBox()).y-grip.y-188)<2)
+      await page.mouse.up()
+      await locate('.app[data-collapsed=true]').waitFor()
+      assert.equal(await locate('.place-tools').isVisible(),false)
+      assert.ok((await locate('canvas').boundingBox()).height>expanded.height+60)
+      await tap(handle)
+      await locate('.app[data-collapsed=false]').waitFor()
+      assert.ok(await locate('.place-tools').isVisible())
+      assert.equal((await counts())['world:FR:2988507'],1)
+    }
     await point(5,box.y+box.height*.76)
     assert.equal(await locate('.landscape h2').innerText(),'World')
+    // Inspect only the printed labels. UI captions have their own smaller format.
+    await page.evaluate(()=>{
+      const proto=CanvasRenderingContext2D.prototype
+      const draw=proto.fillText
+      window.printed=[]
+      proto.fillText=function(text,...args) {
+        if(this.canvas.width===2400)window.printed.push(String(text))
+        return draw.call(this,text,...args)
+      }
+      window.restoreDraw=()=>{proto.fillText=draw}
+    })
     await card('complete',/World.*6 regions.*6 cities.*10 stays/)
+    const printed=await page.evaluate(()=>{window.restoreDraw();return window.printed})
+    assert.ok(!printed.some(text=>/×1\b|unspecified|↔/.test(text)))
+    const footer=printed.find(text=>text.includes('London') && text.includes('Paris'))
+    assert.ok(footer && !/[·•]/.test(footer) && /\s{2,}/.test(footer),footer)
     await locate('#language').selectOption('zh-TW')
     await locate('#appearance').selectOption('dark')
     await ready()

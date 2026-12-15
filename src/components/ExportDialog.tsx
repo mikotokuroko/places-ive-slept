@@ -32,7 +32,7 @@ function shareableFile(blob: Blob, fileName: string) {
 }
 
 export function ExportDialog({ render, onClose, fileName, description, choice }: ExportDialogProps) {
-  const {t} = useLabels()
+  const {t,journal} = useLabels()
   const fallback = t('fallback')
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -144,6 +144,7 @@ export function ExportDialog({ render, onClose, fileName, description, choice }:
             strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
         </button>
       </header>
+      {journal && <p className="export-scope-note">{t('privateExport')}</p>}
       <div className="export-preview">
         {preview ? (
           <img className="export-image" src={preview.url} alt={description} />

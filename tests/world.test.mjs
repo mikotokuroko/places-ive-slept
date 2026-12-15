@@ -25,15 +25,15 @@ class Storage {
   setItem(key,value){this.map.set(key,value)}
 }
 
-test('250 destinations, unequal depth, source IDs and localized place names',()=>{
-  assert.equal(atlas.children(root).length,250)
+test('249 destinations, unequal depth, source IDs and localized place names',()=>{
+  assert.equal(atlas.children(root).length,249)
   assert.equal(atlas.children(cn).length,31)
   assert.equal(atlas.descendants(cn).length,400)
   assert.equal(atlas.children(us).length,51)
   assert.equal(atlas.descendants(us).length,66)
   assert.equal(atlas.children('world:TW').length,12)
   assert.equal(atlas.children(hk).length+atlas.children(mo).length,0)
-  assert.equal(atlas.children(root).filter(p=>!atlas.children(p.id).length && !p.singlePlace).length,5)
+  assert.equal(atlas.children(root).filter(p=>!atlas.children(p.id).length && !p.singlePlace).length,4)
   assert.equal([...atlas.index.values()].filter(p=>atlas.isLeaf(p.id)).length,1310)
   for (const node of atlas.index.values()) {
     assert.ok(node.point.every(Number.isFinite))
@@ -47,7 +47,7 @@ test('250 destinations, unequal depth, source IDs and localized place names',()=
   }
 })
 
-test('Mercator has straight meridians and keeps saved polar destinations in frame',()=>{
+test('Mercator has straight meridians and excludes retired destinations from every view',()=>{
   const grid=atlas.definition.layers.grid.match(/M[^M]+/g)
   const world=atlas.root
   const store=new StayStore(atlas,new Storage())
@@ -61,9 +61,17 @@ test('Mercator has straight meridians and keeps saved polar destinations in fram
     if(index<25) assert.equal(a[0],b[0])
     else assert.equal(a[1],b[1])
   }
-  store.change('world:AQ',1)
-  assert.deepEqual(displayBounds(atlas,world,store),world.bounds)
-  assert.ok(screen(cameraFor(atlas,world,{width:1112,height:880},store),atlas.get('world:AQ').point)[1]<880)
+  const storage=new Storage()
+  const key='places-ive-slept:v2:world'
+  storage.setItem(key,JSON.stringify({version:2,atlas:'world',counts:{'world:AQ':4,[gz]:1}}))
+  const restored=new StayStore(atlas,storage)
+  assert.equal(atlas.index.has('world:AQ'),false)
+  assert.equal(restored.status,'saved')
+  assert.equal(restored.totalsFor(root).stays,1)
+  assert.deepEqual(displayBounds(atlas,world,restored),world.viewBounds)
+  assert.deepEqual(exportSummary(atlas,restored).entries.map(row=>row.text),['广州'])
+  restored.change(gz,1)
+  assert.equal(JSON.parse(storage.getItem(key)).counts['world:AQ'],4)
 })
 
 test('search gives exact short aliases priority over partial names',()=>{
@@ -210,7 +218,20 @@ test('anchor-relative zoom preserves a focal point and bounded panning can retur
   assert.deepEqual(zoom.apply(frame,view),frame)
 })
 
-test('print layout preserves text counts and never reserves dots for marked places',()=>{
+test('country totals include a city and a separate country entry without duplicating either in print',()=>{
+  const au='world:AU', melbourne='world:AU:2158177'
+  const store=new StayStore(atlas,new Storage())
+  store.change(melbourne,1)
+  store.change(au,1)
+  for (const journal of [false,true]) {
+    const card=exportSummary(atlas,store,atlas.root,new Labels('en',journal))
+    assert.deepEqual([card.children,card.cities,card.stays],[1,1,2])
+    assert.equal(card.regions.find(r=>r.id===au).count,2)
+    assert.deepEqual(card.entries.map(e=>e.text),['Melbourne','Australia'])
+  }
+})
+
+test('printed single visits show bare names and repeats keep their count, without pins',()=>{
   const store=new StayStore(atlas,new Storage())
   for(const id of [gz,lon,mo,ca]) store.toggle(id)
   const view={width:1112,height:880}
@@ -219,7 +240,14 @@ test('print layout preserves text counts and never reserves dots for marked plac
     const frame=cameraFor(atlas,area,view)
     const labels=arrangeLabels(atlas,store,area,frame,view,undefined,[],p=>p.name,true)
     assert.ok(labels.every(l=>!l.dot && l.printed))
-    assert.ok(labels.some(l=>l.visible && l.text.includes('×1')),id)
+    assert.ok(labels.some(l=>l.visible && l.count===1),id)
+    assert.ok(labels.every(l=>!l.text.includes('×1')),id)
+    assert.ok(exportSummary(atlas,store,area).entries.every(row=>row.text===row.name),id)
+    store.change(id===uk?lon:id===us?ca:id===mo?mo:gz,1)
+    const more=arrangeLabels(atlas,store,area,frame,view,undefined,[],p=>p.name,true)
+    assert.ok(more.some(l=>l.visible && l.text.endsWith(' ×2')),id)
+    assert.ok(exportSummary(atlas,store,area).entries.some(row=>row.text===row.name+' ×2'),id)
+    store.change(id===uk?lon:id===us?ca:id===mo?mo:gz,-1)
     for(const label of labels.filter(l=>l.visible)) {
       assert.ok(label.x>=0 && label.y>=0 && label.x+label.width<=view.width && label.y+label.height<=view.height)
     }
