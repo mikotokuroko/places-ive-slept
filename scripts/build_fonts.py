@@ -9,7 +9,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 nodes = json.loads(Path('public/data/china.json').read_text())['nodes']
 interface = ''.join(path.read_text() for path in [Path('src/language.ts'), Path('src/atlases/china.ts')])
 ui = set(re.findall('[\u3400-\u9fff，。、“”「」（）]',interface))
-letters = set('中国省市县州区台湾澳门香港南海东海黄海渤海太平洋东南西北')
+letters = set('中国省市县州区南海东海黄海渤海太平洋东南西北')
 for node in nodes:
     letters.update(node['name'])
     for alias in node.get('aliases',[]):

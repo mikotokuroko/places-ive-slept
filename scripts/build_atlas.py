@@ -52,23 +52,17 @@ REGIONS = {
 62 GS 甘肃 gansu
 63 QH 青海 qinghai
 64 NX 宁夏 ningxia
-65 XJ 新疆 xinjiang
-71 TW 台湾 taiwan
-81 HK 香港 xianggang
-82 MO 澳门 aomen""".splitlines()]
+65 XJ 新疆 xinjiang""".splitlines()]
 }
 # Interior targets for irregular shapes. Each candidate is checked after projection.
 ANCHORS = {'NM':(112,42.95), 'GS':(100.4,38.95), 'HE':(115.45,38.35),
            'XJ':(85.8,41.7), 'XZ':(88.5,31.6), 'HL':(127.6,47.6),
            'JL':(126.35,43.6), 'LN':(123,41.6), 'SC':(102.8,30.5),
            'GD':(113.05,23.9), 'SN':(108.8,35.3), 'HN':(111.55,27.6),
-           'JS':(119.2,33.2), 'YN':(101.3,24.9), 'TW':(120.95,23.7),
-           'BJ':(116.35,40.2), 'TJ':(117.42,39.35), 'MO':(113.548,22.191),
-           'HK':(114.18,22.42), 'CQ':(107.7,29.95), 'HI':(109.8,19.15)}
-PRIORITY = ['XJ','XZ','QH','SC','NM','YN','HL','GD','BJ','SH','SD','GX','HB','HA','HN','GZ','JL','FJ','TW','ZJ','GS','LN','SN','JX','SX','AH','JS','HI','HE','NX','CQ','TJ','HK','MO']
-LEGACY = {'HK':['香港特别行政区','香港特別行政區','hongkong'],
-          'MO':['澳门特别行政区','澳門特別行政區','macau','macao'],
-          'TW':['臺灣','台灣','台湾省']}
+           'JS':(119.2,33.2), 'YN':(101.3,24.9),
+           'BJ':(116.35,40.2), 'TJ':(117.42,39.35),
+           'CQ':(107.7,29.95), 'HI':(109.8,19.15)}
+PRIORITY = ['XJ','XZ','QH','SC','NM','YN','HL','GD','BJ','SH','SD','GX','HB','HA','HN','GZ','JL','FJ','ZJ','GS','LN','SN','JX','SX','AH','JS','HI','HE','NX','CQ','TJ']
 
 def project(x, y, *_):
     x, y = forward.transform(x, y)
@@ -94,12 +88,10 @@ def compile_nodes():
     provinces, labels = defaultdict(list), defaultdict(list)
     data = shapefile.Reader(str(IN/'ne_10m_admin_1_states_provinces.shp'))
     for r in data.iterRecords(fields=['adm0_a3','iso_3166_2','name_zh','name_zht']):
-        if r.adm0_a3 not in ('CHN','TWN','HKG','MAC'): continue
-        if r.adm0_a3 == 'CHN':
-            code = r.iso_3166_2[3:]
-            if code == 'X01~': code = 'HI'
-            else: labels[code].extend([r.name_zh,r.name_zht])
-        else: code = {'HKG':'HK','MAC':'MO','TWN':'TW'}[r.adm0_a3]
+        if r.adm0_a3 != 'CHN': continue
+        code = r.iso_3166_2[3:]
+        if code == 'X01~': code = 'HI'
+        else: labels[code].extend([r.name_zh,r.name_zht])
         provinces[code].append(shape(data.shape(r.oid).__geo_interface__))
     # Simplify the shared boundaries as a single valid coverage to avoid visible seams.
     projected = [transform(project, geo.coverage_union_all(provinces[k])) for k in REGIONS]
@@ -108,7 +100,7 @@ def compile_nodes():
     # Preserve small coastal islands and peninsulas at the closest camera scales.
     coasts = geo.coverage_simplify(projected, tolerance=1.15, simplify_boundary=False)
     for index, key in enumerate(REGIONS):
-        if key in ('HK', 'MO'): shapes[index] = coasts[index]
+        if key in ('GD', 'FJ', 'SH', 'HI', 'ZJ'): shapes[index] = coasts[index]
     assert geo.coverage_is_valid(shapes)
     extent = [round(i,2) for i in geo.total_bounds(shapes)]
     nodes = [dict(id='cn:root', name='中国', point=[0,0], bounds=extent)]
@@ -124,7 +116,7 @@ def compile_nodes():
             point = polylabel(main,tolerance=0.05)
         assert raw.contains(point) and geom.contains(point), k
         key = 'cn:'+number
-        aliases = list(dict.fromkeys(labels[k]+LEGACY.get(k,[])+[pinyin]))
+        aliases = list(dict.fromkeys(labels[k]+[pinyin]))
         center = [round(c,3) for c in point.coords[0]]
         kids = []
         for row in locations:

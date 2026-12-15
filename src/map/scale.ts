@@ -6,7 +6,7 @@ export const STAY_SCALE = [
   { from: 4, label: '4–7', fill: '#825c42', ink: '#ffffff' },
   { from: 8, label: '8+',  fill: '#492e21', ink: '#ffffff' },
 ] as const
-const nightScale = [{...STAY_SCALE[0],fill:'#575342',ink:'#fdf9f0'},...STAY_SCALE.slice(1)]
+const nightScale = [{...STAY_SCALE[0],fill:'#484746',ink:'#f1eee8'},...STAY_SCALE.slice(1)]
 export type Theme = 'light' | 'dark'
 export const scaleFor = (theme: Theme) => theme === 'light' ? STAY_SCALE : nightScale
 export function stayStyle(stays: number, theme: Theme = 'light') {
@@ -25,10 +25,10 @@ export const palettes = {
     line:'#bfb8aa', guide:'#63573ca3', frame:'#211e1644', focus:'#5f402c',
   },
   dark: {
-    ink:'#f7f0e5', sea:'#252b2b', paper:'#211e17', pine:'#e3c290', muted:'#c8beae',
-    accent:'#edb673', land:'#38372f', inactive:'#38362d', coast:'#4a4d42',
-    grid:'#c8bb9e1e', river:'#afc4c952', boundary:'#979176', outer:'#bbb1a4',
-    line:'#4e4c40', guide:'#d2c0a6b6', frame:'#e1d8cc55', focus:'#f7dbb0',
+    ink:'#f1eee8', sea:'#1b2a35', paper:'#18191b', pine:'#e3bd95', muted:'#bcbab6',
+    accent:'#eea27b', land:'#2e3032', inactive:'#2e3032', coast:'#44515b',
+    grid:'#a6b1bf1e', river:'#8ebccf65', boundary:'#969591', outer:'#b1b4b5',
+    line:'#454b50', guide:'#c1c3c5b6', frame:'#b8bbbe55', focus:'#f9d9b2',
   },
 }
 

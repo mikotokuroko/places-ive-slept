@@ -8,17 +8,14 @@ The city outlines are adapted to fit the atlas's coastlines and boundary choices
 """
 from collections import defaultdict
 import json
-from pathlib import Path
 import sqlite3
 
 import numpy as np
-import shapefile
 import shapely as geo
-from shapely.geometry import Point, MultiLineString, shape
+from shapely.geometry import Point, MultiLineString
 from build_atlas import IN, OUT, project
 
 SOURCE = IN / 'T2026_prefecture.gpkg'
-EXTRA = Path(__file__).with_name('additional-places.json')
 
 
 def read_path(svg):
@@ -50,22 +47,6 @@ def cta_polygons():
             # GP header, little endian, 4 x float64 envelope, EPSG:4326.
             assert blob[:8] == bytes.fromhex('47500003e6100000')
             yield code, geo.transform(geo.from_wkb(blob[40:]), project, interleaved=False)
-
-
-def island_polygons(children):
-    """Match seats spatially as GeoNames and Natural Earth use different codes."""
-    source = shapefile.Reader(str(IN / 'ne_10m_admin_1_states_provinces.shp'))
-    result = {}
-    for r in source.iterRecords(fields=['adm0_a3']):
-        if r.adm0_a3 != 'TWN':
-            continue
-        raw = shape(source.shape(r.oid).__geo_interface__)
-        area = geo.transform(raw, project, interleaved=False)
-        matches = [c['id'] for c in children if area.contains(Point(c['point']))]
-        assert len(matches) == 1 and matches[0] not in result
-        result[matches[0]] = area
-    assert len(result) == len(children)
-    return [result[c['id']] for c in children]
 
 
 def shoreline_joins(areas, frame):
@@ -145,9 +126,6 @@ def serialize(geometry):
 
 def build():
     entries = {node['id']:node for node in json.loads((OUT / 'china.json').read_text())['nodes']}
-    # Also allow building before the new records have been merged into china.json.
-    for node in json.loads(EXTRA.read_text()):
-        entries.setdefault(node['id'], node)
     regions = [n for n in entries.values() if 'geometry' in n]
     groups = defaultdict(list)
     for n in entries.values():
@@ -161,9 +139,6 @@ def build():
         children = groups[key]
         if len(children) == 1:
             raw = result = [frame]
-        elif key == 'cn:71':
-            raw = island_polygons(children)
-            result = join_to_region(raw, frame, 0.35)
         else:
             codes = [c['id'].split(':')[-1].ljust(6, '0') for c in children]
             assert set(codes) == {code for code in source if code[:2] == key[3:]}
@@ -184,7 +159,7 @@ def build():
         delta = frame.symmetric_difference(geo.coverage_union_all(restored)).area
         assert delta < 0.01, (key, delta)
         print(f"{region['name']}: {len(children)} polygons, closure error {delta:.6g} km²")
-    assert len(output) == 392 and len(groups['cn:44']) == 21
+    assert len(output) == 369 and len(groups['cn:44']) == 21
     data = json.dumps(output, ensure_ascii=False, separators=(',', ':')) + '\n'
     (OUT / 'cities.json').write_text(data)
     print(f'Wrote {len(output)} outlines in {len(data):,} bytes')

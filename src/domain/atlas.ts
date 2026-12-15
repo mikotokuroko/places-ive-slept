@@ -55,6 +55,8 @@ export interface AtlasDefinition {
   creditLine: string
   filename: string
   legacyKeys?: string[]
+  /** IDs outside this edition. Preserve saved counts without creating map places. */
+  retainedIds?: Record<PlaceId, string[]>
   labelPolicy: {
     placeFont: string
     cityFont: string
@@ -94,6 +96,12 @@ export class Atlas {
       if (place.parentId === this.root.id) {
         for (const name of [place.name, ...Object.values(place.names ?? {})]) this.previousIds.set(name, place.id)
       }
+    }
+    for (const [id, aliases] of Object.entries(definition.retainedIds ?? {})) {
+      if (!id.startsWith(definition.id + ':') || this.index.has(id)) {
+        throw new Error('Invalid retained ID ' + id)
+      }
+      for (const key of [id, ...aliases]) this.previousIds.set(key.toLowerCase(), id)
     }
     // A connected single-parent tree cannot contain an unreachable cycle.
     if (this.descendants(this.root.id).length !== this.index.size - 1) {
@@ -165,7 +173,7 @@ export class AtlasRegistry {
   }
 }
 
-/** A single camera stays on the deepest open area. Leaf selection never records a stay. */
+/** Navigation is read-only. The interaction layer chooses whether to change a stay. */
 export class AtlasNavigation {
   readonly atlas: Atlas
   area: Place

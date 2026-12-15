@@ -67,9 +67,9 @@ export class ExportCard {
     const leaf = atlas.definition.levels.at(-1)!
     const first = atlas.levelForChildren(this.area.id)
     const measures = [
-      ...(first === leaf ? [] : [[summary.children,words.level(first)]]),
-      [summary.cities,words.level(leaf)],
-      [summary.stays,words.t('stays').toLowerCase()],
+      ...(first === leaf ? [] : [[summary.children,words.level(first,summary.children===1)]]),
+      [summary.cities,words.level(leaf,summary.cities===1)],
+      [summary.stays,words.t(summary.stays===1?'stay':'stays').toLowerCase()],
     ]
     measures.forEach(([value,caption],i) => {
       const x = 1075 - (measures.length-1-i)*137

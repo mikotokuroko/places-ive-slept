@@ -203,6 +203,8 @@ export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame
     let fallback: Label | undefined
     for (const [dx,dy] of tries) {
       if (crowded) break
+      // Never drag a caption across unrelated regions to squeeze it on a phone.
+      if (compact && !dot && Math.hypot(dx,dy)>(important ? 68 : preset ? 64 : 44)) continue
       if (compact && !dot && !hint && !important && (dx || dy)) break
       const rect = { x:x+dx-w/2, y:y+dy-h/2, width:w, height:h }
       const padded = { ...rect,x:rect.x-margin,width:w+margin*2 }

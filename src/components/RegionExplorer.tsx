@@ -9,6 +9,8 @@ export interface Filters { query: string; visited: boolean }
 interface ExplorerProps {
   area: Place
   selected?: Place
+  removed?: Place
+  onUndo: () => void
   store: StayStore
   filters: Filters
   setFilters: (filters: Filters) => void
@@ -45,7 +47,7 @@ export function StayControls({ place, store, onChange }: {
   </div>
 }
 
-export function RegionExplorer({ area, selected, store, filters, setFilters, onOpen, onChange, onInfo }: ExplorerProps) {
+export function RegionExplorer({ area, selected, removed, onUndo, store, filters, setFilters, onOpen, onChange, onInfo }: ExplorerProps) {
   const { atlas } = store
   const words = useLabels()
   const { t,name } = words
@@ -87,13 +89,10 @@ export function RegionExplorer({ area, selected, store, filters, setFilters, onO
         </div>
         <StayControls place={target} store={store} onChange={onChange}/>
       </div>
-      {selected
-        ? <button type="button" className="unnamed-link" onClick={()=>onOpen(area)}>
-            {t('areaOnly',headingLabel)} · {t('unspecifiedCount',stats.direct)}
-          </button>
-        : <p className="edit-note">{store.isAssignable(area.id)
-          ? t('assign',unit)
-          : t('choose',unit)}</p>}
+      {removed && <button type="button" id="undo-stay" className="undo-stay" onClick={onUndo}>
+        {t('undo',name(removed))}
+      </button>}
+      {!selected && !removed && store.isAssignable(area.id) && <p className="edit-note">{t('assign',unit)}</p>}
     </div>}
 
     <div className="place-tools">
@@ -134,7 +133,7 @@ export function RegionExplorer({ area, selected, store, filters, setFilters, onO
           <button type="button" className="place-open" data-list-id={item.id}
             aria-label={[name(item),parent && name(parent),words.stay(count)].filter(Boolean).join(' · ')}
             aria-current={item===selected?'true':undefined}
-            onClick={()=>onOpen(item)}>
+            onClick={()=>onOpen(item===selected ? area : item)}>
             <Shape place={item} count={count}/>
             <bdi lang={locale}>{name(item)}</bdi>
             {count>0 && <span className="row-count"> ×{count}</span>}

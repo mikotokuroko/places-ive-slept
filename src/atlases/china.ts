@@ -53,16 +53,28 @@ async function read<T>(url: string): Promise<T> {
   return response.json()
 }
 
+// Existing v1 and v2 stays for places outside this edition remain on-device.
+const retainedIds: Record<string, string[]> = {
+  'cn:71': ['71', 'TW', 'CN-TW', '台湾', '臺灣', '台灣'],
+  'cn:81': ['81', 'HK', 'CN-HK', '香港'],
+  'cn:82': ['82', 'MO', 'CN-MO', '澳门', '澳門'],
+  'cn:81:8101': [],
+  'cn:82:8201': [],
+}
+for (const code of 'CHA CYI CYQ HSQ HSZ HUA ILA KEE KHH KIN MIA NAN PEN PIF TAO TNN TPE TPQ TTT TXG YUN'.split(' ')) {
+  retainedIds['cn:71:71' + code] = []
+}
+
 type CityGeometry = Pick<Place,'geometry'|'bounds'|'labelPoint'|'radius'>
 
 /** Geography, typography, hierarchy and projection defaults are specific to this atlas. */
 export async function loadChina(base: string): Promise<AtlasDefinition> {
   const [{ nodes, ...layers }, shapes] = await Promise.all([
-    read<{ nodes: Place[] } & MapLayers>(base + 'data/china.json'),
-    read<Record<string,CityGeometry>>(base + 'data/cities.json'),
+    read<{ nodes: Place[] } & MapLayers>(base + 'data/china.json?v=2'),
+    read<Record<string,CityGeometry>>(base + 'data/cities.json?v=2'),
   ])
   const firstLabels = ['4401','4403','4406','4419','4404','4407','4402','4414','4408','4405','4413','4417','4418','4409']
-    .map(id => 'cn:44:' + id).concat('cn:71:71TPE')
+    .map(id => 'cn:44:' + id)
   for (const node of nodes) {
     if (shapes[node.id]) Object.assign(node, shapes[node.id])
     const priority = firstLabels.indexOf(node.id)
@@ -81,6 +93,7 @@ export async function loadChina(base: string): Promise<AtlasDefinition> {
       { singular: 'city', plural: 'cities', names:{'zh-CN':'城市','zh-TW':'城市'} },
     ],
     filename: 'places-ive-slept-cn.png',
+    retainedIds,
     legacyKeys: ['places-ive-slept:cn:v1','places-ive-slept:v1','places-ive-been:china:v1','places-ive-been:v1'],
     labelPolicy: {
       placeFont: '"Atlas Han", "PingFang SC", "Microsoft YaHei", sans-serif',
@@ -88,11 +101,9 @@ export async function loadChina(base: string): Promise<AtlasDefinition> {
       minimumFrame: 14,
       offsets: {
         'cn:11': [-18,-26], 'cn:12': [38,1], 'cn:31': [38,0],
-        'cn:81': [35,24], 'cn:82': [-8,48], 'cn:71': [30,0],
       },
       compactOffsets: {
-        'cn:11':[15,-28], 'cn:12':[58,0], 'cn:31':[40,0], 'cn:71':[29,4],
-        'cn:81':[40,31], 'cn:82':[-7,41], 'cn:35':[31,-6],
+        'cn:11':[28,-9], 'cn:12':[48,16], 'cn:31':[40,0], 'cn:35':[31,-6],
       },
       compactMarkedOffsets: { 'cn:44':[52,14], 'cn:35':[40,-7], 'cn:11':[21,-29], 'cn:31':[38,3] },
       searchNormalize: query => query.trim().toLowerCase().replace(/\s/g,'')

@@ -31,6 +31,7 @@ export class StayStore {
   readonly key: string
   private storage?: StoragePort
   private counts = new Map<PlaceId, number>()
+  private retained = new Map<PlaceId, number>()
   private totals = new Map<PlaceId, Totals>()
   private listeners = new Set<() => void>()
   private revision = 0
@@ -72,7 +73,7 @@ export class StayStore {
 
   private read(text: string | null) {
     this.status = 'saved'
-    if (text === null) { this.counts.clear(); this.totals.clear(); return }
+    if (text === null) { this.counts.clear(); this.retained.clear(); this.totals.clear(); return }
     let input: unknown
     try { input = JSON.parse(text) } catch { this.status = 'corrupt'; return }
     const record = asRecord(input)
@@ -90,9 +91,11 @@ export class StayStore {
       ? Object.fromEntries(raw.filter(v => typeof v === 'string').map(v => [v, true])) : asRecord(raw)
     if (!data) { this.status = 'corrupt'; return }
     const next = new Map<string, number>()
+    const retained = new Map<PlaceId, number>()
     for (const [key, value] of Object.entries(data)) {
       const id = legacy ? this.atlas.fromLegacy(key) : key
-      if (!id || !this.atlas.index.has(id) || id === this.atlas.root.id) {
+      const inactive = id && Object.hasOwn(this.atlas.definition.retainedIds ?? {}, id)
+      if (!id || (!inactive && !this.atlas.index.has(id)) || id === this.atlas.root.id) {
         this.status = 'corrupt'
         continue
       }
@@ -101,9 +104,10 @@ export class StayStore {
         this.status = 'corrupt'
         continue
       }
-      if (n) next.set(id, n)
+      if (n) (inactive ? retained : next).set(id, n)
     }
     this.counts = next
+    this.retained = retained
     this.totals.clear()
     if (legacy && this.status === 'saved') this.save()
   }
@@ -119,7 +123,7 @@ export class StayStore {
     if (this.status === 'newer' || !this.storage) return
     try {
       this.storage.setItem(this.key, JSON.stringify({
-        version: 2, atlas: this.atlas.definition.id, counts: Object.fromEntries(this.counts),
+        version: 2, atlas: this.atlas.definition.id, counts: Object.fromEntries([...this.retained, ...this.counts]),
       }))
       this.status = 'saved'
     } catch { this.status = 'unavailable' }
@@ -166,10 +170,37 @@ export class StayStore {
     }
     if (next) this.counts.set(id, next)
     else this.counts.delete(id)
+    this.commit()
+    return true
+  }
+
+  /** A map tap affects only a leaf, never an area opened for browsing. */
+  toggle(id: PlaceId): number {
+    const place = this.atlas.get(id)
+    if (!place.parentId || !this.atlas.isLeaf(id)) throw new Error('Expected a leaf place')
+    const removed = this.direct(id)
+    if (removed) {
+      this.counts.delete(id)
+      this.commit()
+    } else {
+      this.change(id, 1)
+    }
+    return removed
+  }
+
+  /** Restore the exact count without reassigning any other stay. */
+  restoreRemoved(id: PlaceId, count: number, revision: number): boolean {
+    if (revision !== this.revision || this.direct(id) || !this.atlas.get(id).parentId ||
+        !this.atlas.isLeaf(id) || !Number.isSafeInteger(count) || count < 1 || count > MAX_COUNT) return false
+    this.counts.set(id, count)
+    this.commit()
+    return true
+  }
+
+  private commit() {
     this.totals.clear()
     this.save()
     this.notify()
-    return true
   }
 
   entries(): { place: Place; count: number }[] {

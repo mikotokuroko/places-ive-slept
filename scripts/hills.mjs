@@ -54,9 +54,9 @@ const out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 136"><defs
 writeFileSync('public/assets/hills.svg',out+'\n')
 
 const night = {
-  '#fbf9f4':'#211e17', '#cc9145':'#edd6ab', '#e1d8cc':'#383329',
-  '#c3baa3':'#4d4737','#a39d80':'#655e46','#797454':'#504b39',
-  '#e3decc':'#564d3b','#bab099':'#74684e','#575342':'#3a3627',
-  '#383726':'#2a271d','#5a5645':'#bbb1a4','#fffdf7':'#796847','#f8f5ec':'#96896a',
+  '#fbf9f4':'#18191b', '#cc9145':'#f6dfbd', '#e1d8cc':'#2a313a',
+  '#c3baa3':'#3b4755','#a39d80':'#536474','#797454':'#3a4857',
+  '#e3decc':'#42515c','#bab099':'#62717d','#575342':'#26313e',
+  '#383726':'#1b242d','#5a5645':'#b9bfc2','#fffdf7':'#707b86','#f8f5ec':'#7a8592',
 }
 writeFileSync('public/assets/hills-night.svg',out.replace(/#[0-9a-f]{6}/g,hex=>night[hex] ?? hex)+'\n')

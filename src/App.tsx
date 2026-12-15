@@ -29,8 +29,9 @@ export function App({ atlas }: { atlas: Atlas }) {
   const [filters,setFilters] = useState<Filters>(empty)
   const [announcement,setAnnouncement] = useState('')
   const [restore,setRestore] = useState<Origin>()
+  const [removed,setRemoved] = useState<{ place: Place; count: number; revision: number }>()
   const history = useRef(new Map<string,Origin>())
-  const focus = useRef<'back'|'counter'|null>(null)
+  const focus = useRef<'back'|'counter'|'undo'|null>(null)
   const { area, selected } = view
   const [localCard,setLocalCard] = useState(false)
   const scope = localCard ? area : atlas.root
@@ -47,6 +48,18 @@ export function App({ atlas }: { atlas: Atlas }) {
 
   function open(place: Place, kind: Origin['kind']) {
     setRestore(undefined)
+    setRemoved(undefined)
+    if (kind === 'map' && place.parentId && atlas.isLeaf(place.id)) {
+      const count = store.toggle(place.id)
+      if (count) {
+        nav.open(place.parentId)
+        setView({area:nav.area})
+        setRemoved({place,count,revision:store.snapshot()})
+        setAnnouncement(t('removed',name(place),words.stay(count)))
+        focus.current = 'undo'
+        return
+      }
+    }
     const origin = { kind, id:place.id, filters, scroll:document.querySelector('.place-list')?.scrollTop || 0 }
     nav.open(place.id)
     if (area !== nav.area) {
@@ -59,7 +72,14 @@ export function App({ atlas }: { atlas: Atlas }) {
     setAnnouncement(name(place)+' · '+words.stay(store.totalsFor(place.id).stays))
   }
 
+  function undo() {
+    if (removed && store.restoreRemoved(removed.place.id,removed.count,removed.revision)) {
+      open(removed.place,'list')
+    }
+  }
+
   function back() {
+    setRemoved(undefined)
     if (!area.parentId) return
     const target = history.current.get(area.id) ?? { kind:'map' as const, id:area.id, filters:empty, scroll:0 }
     nav.back()
@@ -71,7 +91,8 @@ export function App({ atlas }: { atlas: Atlas }) {
 
   useLayoutEffect(()=>{
     if (focus.current) {
-      document.getElementById(focus.current==='counter'?'add-stay':'return-to-parent')?.focus({preventScroll:true})
+      const ids = {counter:'add-stay', back:'return-to-parent', undo:'undo-stay'}
+      document.getElementById(ids[focus.current])?.focus({preventScroll:true})
       focus.current = null
     }
     if (restore?.kind === 'list') {
@@ -87,7 +108,8 @@ export function App({ atlas }: { atlas: Atlas }) {
 
   function change(place: Place, step: 1|-1) {
     if (!store.change(place.id,step)) return
-    setAnnouncement(name(place)+' ×'+store.direct(place.id)+'. '+t('total',store.totalsFor(atlas.root.id).stays))
+    setRemoved(undefined)
+    setAnnouncement(name(place)+' · '+words.stay(store.direct(place.id))+'. '+t('total',store.totalsFor(atlas.root.id).stays))
   }
 
   return <LanguageContext.Provider value={words}><div className="app" onKeyDown={e=>{
@@ -113,13 +135,14 @@ export function App({ atlas }: { atlas: Atlas }) {
         onOpen={place=>open(place,'map')} onBack={back} onInfo={()=>setModal('info')}/>
       <RegionExplorer area={area} selected={selected} store={store}
         filters={filters} setFilters={setFilters} onOpen={place=>open(place,'list')}
+        removed={removed?.revision === revision ? removed.place : undefined} onUndo={undo}
         onChange={change} onInfo={()=>setModal('info')}/>
     </main>
     <span className="sr-only" role="status" aria-atomic="true">{announcement}</span>
     {modal==='export' && <ExportDialog render={render} onClose={()=>setModal(null)}
       choice={area===atlas.root?undefined:{root:name(atlas.root),area:name(area),local:localCard,select:setLocalCard}}
-      fileName={atlas.definition.filename} description={[name(scope),...(scope===atlas.root?[total.children+' '+words.level(atlas.levelForChildren(scope.id))]:[]),
-        total.cities+' '+words.level(atlas.definition.levels.at(-1)!), words.stay(total.stays)].join(' · ')}/>}
+      fileName={atlas.definition.filename} description={[name(scope),...(scope===atlas.root?[total.children+' '+words.level(atlas.levelForChildren(scope.id),total.children===1)]:[]),
+        total.cities+' '+words.level(atlas.definition.levels.at(-1)!,total.cities===1), words.stay(total.stays)].join(' · ')}/>}
     {modal==='info' && <InfoDialog atlas={atlas} onClose={()=>setModal(null)}/>}
   </div></LanguageContext.Provider>
 }

@@ -101,13 +101,15 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
       />
       {parent && <button type="button" id="return-to-parent" className="back"
         onClick={()=>{setHover(undefined);onBack()}}>
-        <Icon name="left" size={18}/> {t('back')} <bdi lang={locale}>{name(parent)}</bdi>
+        <Icon name="left" size={18}/>
+        <span>{t('back')}{words.language === 'en' && ' '}<bdi lang={locale}>{name(parent)}</bdi></span>
       </button>}
       <div className="map-targets" role="group" aria-label={t('mapPlaces')} aria-describedby="map-keys">
         <span id="map-keys" className="sr-only">{t('mapKeys')}</span>
         {labels.map(l => <button key={l.place.id} type="button" data-map-id={l.place.id}
           tabIndex={l.place.id === tabId ? 0 : -1}
           aria-label={name(l.place)+', '+words.stay(l.count)}
+          aria-pressed={atlas.isLeaf(l.place.id) ? l.count > 0 : undefined}
           aria-current={selected===l.place?'true':undefined}
           className={'map-target'+(l.visible?'':' no-caption')}
           ref={b=>{if(b) buttons.current.set(l.place.id,b); else buttons.current.delete(l.place.id)}}

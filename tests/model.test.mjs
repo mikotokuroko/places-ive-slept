@@ -6,11 +6,17 @@ import { StayStore, MAX_COUNT } from '../src/domain/stays.ts'
 import { exportSummary } from '../src/export/ExportCard.ts'
 import { stayStyle, STAY_SCALE } from '../src/map/scale.ts'
 import { cameraFor, interpolate, screen, arrangeLabels } from '../src/map/framing.ts'
+import { loadChina } from '../src/atlases/china.ts'
 import { sampleAtlas } from './fixture.mjs'
 
-const data = JSON.parse(await readFile(new URL('../public/data/china.json',import.meta.url),'utf8'))
-const definition = { ...sampleAtlas('cn'), nodes:data.nodes, legacyKeys:['places-ive-been:v1'],
-  levels:[{singular:'region',plural:'regions'},{singular:'city',plural:'cities'}] }
+async function localAtlas() {
+  const fetchOriginal = globalThis.fetch
+  try {
+    globalThis.fetch = async url => new Response(await readFile(new URL(url,import.meta.url)))
+    return await loadChina('../public/')
+  } finally { globalThis.fetch = fetchOriginal }
+}
+const definition = await localAtlas()
 const registry = new AtlasRegistry()
 const atlas = registry.register(definition)
 const root = 'cn:root', gd = 'cn:44', gz='cn:44:4401', sz='cn:44:4403', fj='cn:35'
@@ -22,10 +28,10 @@ class Memory {
 }
 
 test('Chinese names, stable IDs and all region/city coordinates', () => {
-  assert.equal(atlas.children(root).length,34)
+  assert.equal(atlas.children(root).length,31)
   assert.equal(atlas.children(gd).length,21)
-  assert.equal(atlas.get('cn:81').name,'香港')
-  assert.equal(atlas.get('cn:82').name,'澳门')
+  for (const id of ['cn:71','cn:81','cn:82']) assert.ok(!atlas.index.has(id))
+  for (const name of ['台湾','臺灣','香港','澳门','澳門']) assert.deepEqual(atlas.search(root,name),[])
   assert.equal(atlas.search(root,'广东省')[0].id,gd)
   assert.equal(atlas.search(gd,'广州')[0].id,gz)
   const sourceIds=new Set()
@@ -38,7 +44,7 @@ test('Chinese names, stable IDs and all region/city coordinates', () => {
     assert.ok(l-.01<=x && x<=r+.01 && t-.01<=y && y<=b+.01)
     sourceIds.add(place.sourceId)
   }
-  assert.equal(sourceIds.size,392)
+  assert.equal(sourceIds.size,369)
 })
 
 test('navigation is read-only, city stays aggregate once, decrement persists', () => {
@@ -127,6 +133,55 @@ test('legacy booleans and arrays migrate, bad data cannot create IDs or totals',
   future.change(gd,1)
   assert.equal(future.status,'newer')
   assert.equal(memory.getItem(key),'{"version":200}')
+})
+
+test('a city tap toggles once, with safe undo for repeat stays and no side effects on other records',()=>{
+  const memory = new Memory()
+  const store = new StayStore(atlas,memory)
+  assert.throws(()=>store.toggle(gd))
+  assert.equal(store.toggle(gz),0)
+  assert.equal(store.direct(gz),1)
+  store.change(gz,1)
+  store.change(gz,1)
+  store.change(gd,1)
+  const before = memory.writes
+  const removed = store.toggle(gz)
+  assert.equal(removed,3)
+  assert.equal(memory.writes,before+1)
+  assert.equal(new StayStore(atlas,memory).direct(gz),0)
+  assert.equal(store.direct(gd),1)
+  const revision = store.snapshot()
+  assert.ok(store.restoreRemoved(gz,removed,revision))
+  assert.equal(new StayStore(atlas,memory).totalsFor(gd).stays,4)
+  assert.equal(store.restoreRemoved(gz,removed,revision),false)
+  store.toggle(gz)
+  const stale = store.snapshot()
+  store.change(fj,1)
+  assert.equal(store.restoreRemoved(gz,removed,stale),false)
+})
+
+test('saved places outside this edition are kept out of the map and preserved through edits',()=>{
+  const inactive = Object.keys(atlas.definition.retainedIds)
+  assert.equal(inactive.length,26)
+  for (const legacy of [false,true]) {
+    const memory = new Memory()
+    const key = new StayStore(atlas,memory).key
+    const original = Object.fromEntries(inactive.map((k,i)=>[k,i+1]))
+    if (legacy) memory.setItem('places-ive-been:v1',JSON.stringify({visited:{'CN-MO':true,HK:true,臺灣:true}}))
+    else memory.setItem(key,JSON.stringify({version:2,atlas:'cn',counts:original}))
+    const store = new StayStore(atlas,memory)
+    assert.equal(store.status,'saved')
+    assert.equal(store.totalsFor(root).stays,0)
+    assert.deepEqual(store.entries(),[])
+    store.toggle(gz)
+    assert.equal(exportSummary(atlas,store).stays,1)
+    const expected = legacy ? {'cn:71':1,'cn:81':1,'cn:82':1} : original
+    assert.deepEqual(JSON.parse(memory.getItem(key)).counts,{...expected,[gz]:1})
+    assert.equal(new StayStore(atlas,memory).totalsFor(root).stays,1)
+    store.receive({key,newValue:null})
+    store.change(fj,1)
+    assert.deepEqual(JSON.parse(memory.getItem(key)).counts,{[fj]:1})
+  }
 })
 
 test('blocked, missing and over-quota storage preserve in-memory edits',()=>{
