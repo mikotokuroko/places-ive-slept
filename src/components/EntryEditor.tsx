@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Place } from '../domain/atlas.ts'
-import { countryOf, criteria, rating } from '../domain/journal.ts'
+import { countryOf, criteria, rating, ratingMax, ratingStep } from '../domain/journal.ts'
 import type { Details, Journal, Scores } from '../domain/journal.ts'
 import { routeColors } from '../map/connections.ts'
 import { Icon } from './Icon.tsx'
@@ -47,24 +47,27 @@ function Picture({journal,id,pending}:{journal:Journal;id:string;pending?:Blob})
   return src ? <img className="entry-picture" alt={t('photoLabel')} src={src}/> : null
 }
 
+const marks=Array.from({length:ratingMax/ratingStep},(_,i)=>(i+1)*ratingStep)
+
 function Ratings({scores,onChange}:{scores:Scores;onChange:Change}) {
   const {t}=useLabels()
   const score=rating(scores)
   return <section className="entry-rating" aria-labelledby="rating-title">
     <div className="rating-heading">
       <h3 id="rating-title">{t('ratings')}</h3>
-      <output className="average" aria-live="polite">{score ? <>{score}<small>/5</small></> : <small>{t('unrated')}</small>}</output>
+      <output className="average" aria-live="polite">{score ? <>{score}<small>/{ratingMax}</small></> : <small>{t('unrated')}</small>}</output>
     </div>
     {criteria.map(key=>{
       const title=t(key==='appearance'?'looks':key)
       const value=scores[key]
+      const position=((value ?? ratingStep)-ratingStep)/(ratingMax-ratingStep)
       const set=(n?:number)=>onChange({scores:{...scores,[key]:n}})
       return <div className="rating-line" key={key}>
         <label htmlFor={'range-'+key}>{title}</label>
-        <div className={'rating-bar'+(value?' set':'')} style={{'--position':((value ?? 1)-1)*25+'%'} as CSSProperties}>
-          <div className="rating-track" aria-hidden="true">{[1,2,3,4,5].map(n=><i key={n} className={value && n<=value?'on':''}/>)}</div>
-          <input type="range" id={'range-'+key} min="1" max="5" step="1" value={value ?? 3}
-            aria-valuetext={value ? value+' / 5' : t('unrated')}
+        <div className={'rating-bar'+(value?' set':'')} style={{'--position':position*100+'%'} as CSSProperties}>
+          <div className="rating-track" aria-hidden="true">{marks.map(n=><i key={n} className={value && n<=value?'on':''}/>)}</div>
+          <input type="range" id={'range-'+key} min={ratingStep} max={ratingMax} step={ratingStep} value={value ?? 3}
+            aria-valuetext={value ? value+' / '+ratingMax : t('unrated')}
             onChange={e=>set(e.currentTarget.valueAsNumber)}
             onPointerUp={e=>set(e.currentTarget.valueAsNumber)}
             onKeyDown={e=>{

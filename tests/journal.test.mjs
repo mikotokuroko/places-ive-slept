@@ -92,6 +92,21 @@ test('rating ignores unused sliders, clears correctly and rounds once',()=>{
   assert.equal(rating({skill:4}),'4.0')
   assert.equal(rating({skill:4,personality:5,appearance:4}),'4.3')
 })
+test('half-point scores survive reload and only valid marks affect the average',async()=>{
+  assert.equal(rating({skill:0.5}),'0.5')
+  assert.equal(rating({skill:4.5,personality:4,appearance:4.5}),'4.3')
+  assert.equal(rating({skill:4.25,personality:5.5,appearance:0}),undefined)
+  let state
+  const memory={write:async data=>{state=structuredClone(data)}}
+  const book=new Journal(atlas,memory)
+  book.stays.change(paris,1)
+  edit(book,1,{scores:{skill:4.5,personality:0.5,appearance:4.25}})
+  await book.flush()
+  const restored=new Journal(atlas,memory,state)
+  assert.deepEqual(restored.entry(paris,1).scores,{skill:4.5,personality:0.5})
+  assert.equal(rating(restored.entry(paris,1).scores),'2.5')
+})
+
 test('separate occurrences preserve details on assignment, reload and decrement',async()=>{
   let state
   const memory={write:async data=>{state=structuredClone(data)}}

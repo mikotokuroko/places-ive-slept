@@ -4,6 +4,8 @@ import { StayStore } from './stays.ts'
 export const criteria = ['skill','personality','appearance'] as const
 export type Criterion = typeof criteria[number]
 export type Scores = Partial<Record<Criterion,number>>
+export const ratingStep = 0.5
+export const ratingMax = 5
 export type LineStyle = 'solid' | 'dashed' | 'dotted'
 export type LineColor = 'raspberry' | 'plum' | 'coral'
 
@@ -40,9 +42,12 @@ export interface JournalStorage {
 
 export const blankJournal = (): JournalData => ({version:1,counts:{},entries:{}})
 
+function validScore(n: unknown): n is number {
+  return typeof n==='number' && n>=ratingStep && n<=ratingMax && Number.isInteger(n/ratingStep)
+}
+
 export function rating(scores: Scores = {}): string | undefined {
-  const values = criteria.map(key=>scores[key]).filter((n): n is number =>
-    typeof n==='number' && Number.isInteger(n) && n>=1 && n<=5)
+  const values = criteria.map(key=>scores[key]).filter(validScore)
   if (values.length) return (values.reduce((a,b)=>a+b,0)/values.length).toFixed(1)
 }
 
@@ -66,7 +71,7 @@ function clean(atlas: Atlas, id: string, value: Details): Details {
   }
   for (const key of criteria) {
     const n=value.scores?.[key]
-    if (typeof n==='number' && Number.isInteger(n) && n>=1 && n<=5) {
+    if (validScore(n)) {
       result.scores ??= {}
       result.scores[key]=n
     }

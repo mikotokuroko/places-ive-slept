@@ -2,7 +2,7 @@ import { useSheetHandle } from './useSheetHandle.ts'
 import type { Place } from '../domain/atlas.ts'
 import { MAX_COUNT } from '../domain/stays.ts'
 import type { Journal } from '../domain/journal.ts'
-import { rating } from '../domain/journal.ts'
+import { rating, ratingMax } from '../domain/journal.ts'
 import type { StayStore } from '../domain/stays.ts'
 import { stayStyle } from '../map/scale.ts'
 import { useLabels } from './Preferences.tsx'
@@ -119,7 +119,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
     </div>
 
     {!root && <div className="edit-box">
-      {grade && !removed && <strong className="stay-rating" aria-hidden="true">{grade}<small>/5</small></strong>}
+      {grade && !removed && <strong className="stay-rating" aria-hidden="true">{grade}<small>/{ratingMax}</small></strong>}
       <div className="stay-row">
         <div className="stay-name">
           {area.singlePlace ? <strong>{t('stays')}</strong> : selected
@@ -130,7 +130,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
       </div>
       {journal && !removed && (direct>0 || showConnections) && <div className="entry-actions">
         {direct>0 && <button type="button" className="entry-open" onClick={()=>onEdit(target,direct)}
-          title={actionLabel} aria-label={grade ? actionLabel+' · '+t('ratings')+' '+grade+'/5' : actionLabel}>
+          title={actionLabel} aria-label={grade ? actionLabel+' · '+t('ratings')+' '+grade+'/'+ratingMax : actionLabel}>
           <Icon name="edit" size={18}/>
         </button>}
         {showConnections && <button type="button" className="show-links" onClick={onShowLinks}
