@@ -86,10 +86,20 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
     assert.deepEqual(await counts(),{})
     assert.equal(await locate('[data-list-id]').count(),250)
     assert.ok(await zoom()>2)
-    assert.deepEqual(await locate('.support-links a').evaluateAll(links=>links.map(a=>[a.href,a.target,a.rel])),[
-      ['https://buymeacoffee.com/yesprincesa','_blank','noopener noreferrer'],
-      ['https://github.com/mikotokuroko/places-ive-slept','_blank','noopener noreferrer'],
-    ])
+    const github = locate('.masthead .github-link')
+    assert.deepEqual(await github.evaluate(a=>[a.href,a.target,a.rel]),[
+      'https://github.com/mikotokuroko/places-ive-slept','_blank','noopener noreferrer'])
+    assert.ok(await github.isVisible())
+    assert.equal(await locate('.picker:has(#language) > span').count(),0)
+    assert.equal(await locate('.coffee-link').count(),0)
+    const help = locate(mobile ? '.map-info' : '.header-info')
+    await tap(help)
+    const coffee = locate('.info-dialog .coffee-link')
+    assert.deepEqual(await coffee.evaluate(a=>[a.href,a.target,a.rel]),[
+      'https://buymeacoffee.com/yesprincesa','_blank','noopener noreferrer'])
+    assert.ok(await coffee.isVisible())
+    await tap(locate('.info-dialog header button'))
+    assert.equal(await locate('.coffee-link').count(),0)
     await shot('start')
     await page.evaluate(()=>{window.originalMap=document.querySelector('canvas')})
     await open(map('CN'))
@@ -207,7 +217,7 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
     const paris = await map('FR:2988507').boundingBox()
     const dot = await page.evaluate(({x,y,width,height})=>{
       const canvas=document.querySelector('canvas'), bounds=canvas.getBoundingClientRect()
-      for (const left of [x-6,x+width+6]) {
+      for (const left of [x-8,x+width+8]) {
         const mid=y+height/2
         const rgb=canvas.getContext('2d').getImageData(left-bounds.x,mid-bounds.y,1,1).data
         if (rgb[0]<100 && rgb[1]<100 && rgb[2]<100) return [left,mid]

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { Atlas } from '../domain/atlas.ts'
 import { Icon } from './Icon.tsx'
+import { CoffeeLink } from './SupportLinks.tsx'
 import { useLabels } from './Preferences.tsx'
 
 export function InfoDialog({ atlas, onClose }: { atlas: Atlas; onClose: () => void }) {
@@ -25,6 +26,7 @@ export function InfoDialog({ atlas, onClose }: { atlas: Atlas; onClose: () => vo
     <p>{t(global?'howWorldOnly':'howOnly')}</p>
     <h3>{t('saved')}</h3>
     <p>{t('howSave')}</p>
+    <CoffeeLink label={t('coffee')}/>
     <h3>{t('sources')}</h3>
     <p>{notes}</p>
     <p>{projection}</p>

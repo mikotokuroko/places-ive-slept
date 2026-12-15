@@ -4,7 +4,6 @@ export const languages = ['en', 'zh-CN', 'zh-TW'] as const
 export type Language = typeof languages[number]
 
 const messages = {
-  links: ['Project links','项目链接','專案連結'],
   coffee: ['Buy me a coffee','请我喝杯咖啡','請我喝杯咖啡'],
   github: ['View this project on GitHub','在 GitHub 上查看项目','在 GitHub 上查看專案'],
   noCities: ['No cities are listed here. Use the counter above to record a stay.',

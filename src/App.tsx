@@ -141,7 +141,7 @@ export function App({ atlas }: { atlas: Atlas }) {
         <span>Places I’ve <em>slept</em></span>
       </h1>
       <div className="header-actions">
-        <button type="button" className="header-info" onClick={()=>setModal('info')} aria-label={t('help')}>
+        <button type="button" className="header-info" onClick={()=>setModal('info')} title={t('help')}>
           <Icon name="info" size={18}/>{t('how')}
         </button>
         <DisplayControls {...prefs}/>

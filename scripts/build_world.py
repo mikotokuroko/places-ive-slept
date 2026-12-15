@@ -25,12 +25,9 @@ from pathlib import Path
 import numpy as np
 import shapefile
 import shapely as geo
-from pyproj import Transformer
 from shapely.geometry import Point, box, shape
 
-PROJECTION = '+proj=eqearth +lon_0=0 +datum=WGS84 +units=km +no_defs'
-forward = Transformer.from_crs('EPSG:4326', PROJECTION, always_xy=True)
-inverse = Transformer.from_crs(PROJECTION, 'EPSG:4326', always_xy=True)
+from world_projection import forward, inverse, MAX_LATITUDE, NORTH, SOUTH
 
 # Travel destinations use ISO 3166-1 alpha-2 codes plus XK for Kosovo.
 # Keep the expected inventory explicit so upstream changes cannot drop a place.
@@ -195,16 +192,18 @@ def simplify(groups):
     Tiny islands thus keep their coastline even beside a much bigger neighbour.
     """
     keys = sorted(groups)
+    # Clip at Web Mercator's finite edge, keeping the main Antarctic coast.
+    groups['AQ'] = polygons(groups['AQ'].intersection(box(-180, -MAX_LATITUDE, 180, MAX_LATITUDE)))
     projected = [geo.transform(groups[k], project, interleaved=False) for k in keys]
     # Round all neighbours to the same 1 m grid, including the two coastal seams.
     shapes = geo.set_precision(geo.set_precision(projected, 0.001), 0)
     assert all(geo.is_valid(shapes)) and geo.coverage_is_valid(shapes)
     original = dict(zip(keys, shapes))
-    extent = box(-18000, -8800, 18000, 8800)
+    extent = box(-20100, -20100, 20100, 20100)
     water = extent.difference(geo.coverage_union_all(shapes))
     assert water.is_valid
     # Keep finer coastlines near the estuary and along the strait for close views.
-    limits = {'US': 0.70, 'MO': 0, 'HK': 0.022, 'TW': 0.16, 'estuary': 0.08, 'strait': 0.38}
+    limits = {'US': 0.70, 'GL': 2.2, 'MO': 0, 'HK': 0.022, 'TW': 0.16, 'estuary': 0.08, 'strait': 0.38}
     targets = np.array([limits.get(k, min(8, area.area**0.5 / 194))
                         for k, area in zip(keys, shapes)])
     for tolerance in [0.022, 0.08, 0.16, 0.38, 0.7, 1.25, 2.2, 3.3, 4.6, 6.4, 8]:
@@ -283,8 +282,8 @@ def grid_path():
         return 'M' + ' '.join(f'{float(x):.1f},{float(y):.1f}' for x, y in
                               (project(lon, lat) for lon, lat in points))
 
-    meridians = [line((lon, lat) for lat in range(-90, 91, 2)) for lon in range(-180, 181, 15)]
-    parallels = [line([(-180, lat), (180, lat)]) for lat in range(-90, 91, 15)]
+    meridians = [line([(lon, -MAX_LATITUDE), (lon, MAX_LATITUDE)]) for lon in range(-180, 181, 15)]
+    parallels = [line([(-180, lat), (180, lat)]) for lat in range(-75, 76, 15)]
     return ''.join(meridians + parallels)
 
 
@@ -321,9 +320,10 @@ def build(folder, ctamap, output):
     areas = dict(zip(keys, packed))
     assert set(areas) == DESTINATIONS | {'context'}
     width = round(forward.transform(180, 0)[0], 2)
-    height = round(forward.transform(0, 90)[1], 2)
+    height = round(forward.transform(0, MAX_LATITUDE)[1], 2)
+    frame = [-width, round(project(0, NORTH)[1], 2), width, round(project(0, SOUTH)[1], 2)]
     root = dict(id='world:root', name='World', names={'zh-CN': '世界', 'zh-TW': '世界'},
-                point=[0, 0], bounds=[-width, -height, width, height])
+                point=[0, 0], bounds=[-width, -height, width, height], viewBounds=frame)
     places = [make_place(code, areas[code], original[code], names[code]) for code in sorted(DESTINATIONS)]
     atlas = dict(nodes=[root, *sorted(places, key=lambda node: node['name'])],
                  grid=grid_path(), land=path(areas['context']))

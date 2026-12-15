@@ -3,7 +3,6 @@ import { MAX_COUNT } from '../domain/stays.ts'
 import type { StayStore } from '../domain/stays.ts'
 import { stayStyle } from '../map/scale.ts'
 import { useLabels } from './Preferences.tsx'
-import { SupportLinks } from './SupportLinks.tsx'
 import { Icon } from './Icon.tsx'
 
 export interface Filters { query: string; visited: boolean }
@@ -165,7 +164,6 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
       </li>}
     </ul>
     </>}
-    <SupportLinks/>
 
     {storageNote && <button type="button" className="storage notice" onClick={onInfo}>
       <Icon name="lock" size={15}/><span role="status">{storageNote}</span>

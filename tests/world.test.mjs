@@ -6,7 +6,7 @@ import { Atlas, AtlasNavigation } from '../src/domain/atlas.ts'
 import { StayStore } from '../src/domain/stays.ts'
 import { exportSummary } from '../src/export/ExportCard.ts'
 import { Labels } from '../src/language.ts'
-import { cameraFor, arrangeLabels, screen } from '../src/map/framing.ts'
+import { cameraFor, arrangeLabels, displayBounds, screen } from '../src/map/framing.ts'
 import { MapZoom } from '../src/map/MapZoom.ts'
 import { stayStyle } from '../src/map/scale.ts'
 
@@ -45,6 +45,25 @@ test('250 destinations, unequal depth, source IDs and localized place names',()=
   for (const name of ['London','Manchester','Cambridge','Durham']) {
     assert.equal(atlas.search(uk,name)[0]?.name,name)
   }
+})
+
+test('Mercator has straight meridians and keeps saved polar destinations in frame',()=>{
+  const grid=atlas.definition.layers.grid.match(/M[^M]+/g)
+  const world=atlas.root
+  const store=new StayStore(atlas,new Storage())
+  const [left,top,right,bottom]=displayBounds(atlas,world,store)
+  const y=lat=>-6378.137*Math.asinh(Math.tan(lat*Math.PI/180))
+  assert.ok(Math.abs(top-y(84))<.01 && Math.abs(bottom-y(-60))<.01)
+  assert.ok(Math.abs((right-left)/(bottom-top) - 350/239)<.02)
+  assert.equal(grid.length,36)
+  for (const [index,path] of grid.entries()){
+    const [a,b]=path.slice(1).split(' ').map(p=>p.split(',').map(Number))
+    if(index<25) assert.equal(a[0],b[0])
+    else assert.equal(a[1],b[1])
+  }
+  store.change('world:AQ',1)
+  assert.deepEqual(displayBounds(atlas,world,store),world.bounds)
+  assert.ok(screen(cameraFor(atlas,world,{width:1112,height:880},store),atlas.get('world:AQ').point)[1]<880)
 })
 
 test('search gives exact short aliases priority over partial names',()=>{

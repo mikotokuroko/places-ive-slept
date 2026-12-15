@@ -16,9 +16,9 @@ const notes = [
   '本圖依旅行紀錄需要劃分國家和地區。不同來源的名稱和邊界可能有所差異。僅列出部分城市，香港、澳門各自作為一個地點記錄。中國地圖依省級地區展開。',
 ]
 const projection = [
-  'Equal Earth, 0° central meridian. Some views focus on the main islands or mainland. The US uses an Albers map with Alaska and Hawaii shown in separate insets.',
-  '采用等积地球投影，中央经线为 0°。部分地图以主要岛屿或大陆为中心。美国地图采用阿尔伯斯投影，阿拉斯加和夏威夷以插图显示。',
-  '採用等積地球投影，中央經線為 0°。部分地圖以主要島嶼或大陸為中心。美國地圖採用阿爾伯斯投影，阿拉斯加和夏威夷以插圖顯示。',
+  'Web Mercator, centered on Greenwich. The world view spans 84° N to 60° S and enlarges polar areas. Antarctica has its own view. Some views focus on the main islands or mainland. The US uses an Albers map with Alaska and Hawaii shown in separate insets.',
+  '采用网络墨卡托投影，中央经线为 0°。世界地图显示北纬 84° 至南纬 60°，高纬度地区面积会放大。南极洲可单独查看。部分地图以主要岛屿或大陆为中心。美国地图采用阿尔伯斯投影，阿拉斯加和夏威夷以插图显示。',
+  '採用網路麥卡托投影，中央經線為 0°。世界地圖顯示北緯 84° 至南緯 60°，高緯度地區面積會放大。南極洲可單獨查看。部分地圖以主要島嶼或大陸為中心。美國地圖採用阿爾伯斯投影，阿拉斯加和夏威夷以插圖顯示。',
 ]
 
 function attribution(index: number): Attribution[] {
@@ -146,7 +146,7 @@ export async function loadWorld(base: string): Promise<AtlasDefinition> {
   const info = (index:number)=>({notes:notes[index],projection:projection[index],sources:attribution(index)})
   return {
     id:'world', rootId:'world:root', nodes, layers, layout:'global',
-    openingBounds:[4480,-6950,14120,880],
+    openingBounds:[7000,-7600,17000,1060],
     locale:'en', placeLocales:{'zh-CN':'zh-CN','zh-TW':'zh-TW'},
     levels:[countries,regions,cities],
     ...info(0),

@@ -10,7 +10,7 @@ const input = {
   mark: await asset('assets/mark.svg','image/svg+xml'),
   relief: await asset('data/world-relief.webp','image/webp'),
   terrain: data.nodes[0].bounds, grid:data.grid,
-  bounds:data.nodes[0].bounds,
+  bounds:data.nodes[0].viewBounds,
   shapes:data.nodes.filter(n=>n.parentId==='world:root').map(n=>n.geometry),
 }
 const browser = await chromium.launch()
@@ -41,12 +41,15 @@ try {
     ctx.fillStyle=sky
     ctx.fillRect(0,0,1200,630)
 
-    // Render unmarked geography in the editor’s Equal Earth projection.
+    // Render unmarked geography in the editor’s rectangular Mercator projection.
     const [x0,y0,x1,y1]=input.bounds
     const k = Math.min(620/(x1-x0),445/(y1-y0))
     ctx.save()
     ctx.translate(854-k*(x0+x1)/2,322-k*(y0+y1)/2)
     ctx.scale(k,k)
+    ctx.beginPath()
+    ctx.rect(x0,y0,x1-x0,y1-y0)
+    ctx.clip()
     ctx.lineJoin='round'
     ctx.lineWidth=1/k
     ctx.strokeStyle='#91856b30'
@@ -89,6 +92,9 @@ try {
     ctx.save()
     ctx.translate(854-k*(x0+x1)/2,322-k*(y0+y1)/2)
     ctx.scale(k,k)
+    ctx.beginPath()
+    ctx.rect(x0,y0,x1-x0,y1-y0)
+    ctx.clip()
     ctx.lineJoin='round'
     const outline=new Path2D(input.shapes.join(''))
     ctx.fillStyle='#79785d'

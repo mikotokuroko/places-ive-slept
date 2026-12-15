@@ -1,7 +1,7 @@
 import type { Atlas, Place } from '../domain/atlas.ts'
 import type { StayStore } from '../domain/stays.ts'
 import { Labels } from '../language.ts'
-import { arrangeLabels, cameraFor } from '../map/framing.ts'
+import { arrangeLabels, cameraFor, displayBounds } from '../map/framing.ts'
 import { drawCompass, inkBaseline, textAt } from '../map/MapPainter.ts'
 import type { MapPainter } from '../map/MapPainter.ts'
 import { displayFont, hanFace, italicFont, localizedBody, palettes, scaleFor, stayStyle, titleFace } from '../map/scale.ts'
@@ -59,7 +59,7 @@ export class ExportCard {
 
   /** Keep the original regional print size, but fit wide projections to a landscape sheet. */
   private mapHeight() {
-    const bounds = this.area.viewBounds ?? this.area.bounds
+    const bounds = displayBounds(this.painter.atlas,this.area,this.painter.store)
     if (this.painter.atlas.definition.layout !== 'global' || !bounds) return 880
     const [left,top,right,bottom] = bounds
     const ratio = (bottom-top)/(right-left || 1)
@@ -160,7 +160,7 @@ export class ExportCard {
     ctx.fillStyle = colors.paper
     ctx.fillRect(0,0,width,height)
     this.drawHeading(ctx,summary)
-    const frame = cameraFor(atlas,this.area,view)
+    const frame = cameraFor(atlas,this.area,view,store)
     const titleOnMap = atlas.definition.layout !== 'global'
     const reserved = [{x:1000,y:0,width:112,height:140}]
     if (titleOnMap) reserved.push({x:0,y:0,width:185,height:104})

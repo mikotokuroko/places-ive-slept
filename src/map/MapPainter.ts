@@ -1,7 +1,7 @@
 import type { Atlas, Place, Point } from '../domain/atlas.ts'
 import type { StayStore } from '../domain/stays.ts'
 import type { Frame, Label, Size } from './framing.ts'
-import { leaderTo, screen, visibleBounds } from './framing.ts'
+import { displayBounds, leaderTo, screen, visibleBounds } from './framing.ts'
 import { bodyFont, hanFace, palettes, stayStyle } from './scale.ts'
 import type { Theme } from './scale.ts'
 import { Labels } from '../language.ts'
@@ -32,6 +32,29 @@ function dot(ctx: Context, x: number, y: number, r: number, fill: string, border
   ctx.lineWidth = stroke
   ctx.strokeStyle = border
   ctx.stroke()
+}
+
+/** A tick carries the saved state without a box around the city name. */
+function cityDot(ctx: Context, x: number, y: number, count: number, selected: boolean, theme: Theme) {
+  const colors = palettes[theme]
+  if (!count) {
+    if (selected) dot(ctx,x,y,4.8,colors.paper,colors.pine,2.2)
+    else dot(ctx,x,y,3.65,colors.ink,colors.paper,1.6)
+    return
+  }
+  const style = stayStyle(count,theme)
+  const rim = theme === 'light' && count < 4 ? colors.pine : colors.paper
+  dot(ctx,x,y,selected ? 7 : 6.3,style.fill,rim,1.25)
+  ctx.save()
+  ctx.lineWidth = 1.65
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = style.ink
+  ctx.beginPath()
+  ctx.moveTo(x-3.2,y)
+  ctx.lineTo(x-1,y+2.2)
+  ctx.lineTo(x+3.3,y-2.4)
+  ctx.stroke()
+  ctx.restore()
 }
 
 function pin(ctx: Context, x: number, y: number, k: number) {
@@ -159,6 +182,12 @@ export class MapPainter {
     ctx.scale(frame.k,frame.k)
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
+    if (overview && area.viewBounds) {
+      const [l,t,r,b] = displayBounds(this.atlas,area,this.store)
+      ctx.beginPath()
+      ctx.rect(l,t,r-l,b-t)
+      ctx.clip()
+    }
     if (area.composite) {
       ctx.lineWidth = unit * 0.85
       ctx.strokeStyle = colors.frame
@@ -275,11 +304,7 @@ export class MapPainter {
     for (const {place,visible,dot:isDot,count,external,selected,anchor:[x,y],direct,printed} of labels) {
       if (printed) continue
       if (direct) {
-        if (isDot) {
-          if (selected) dot(ctx,x,y,8.2,'#ffffff45',accent,1.5)
-          dot(ctx,x,y,count ? 5 : 3.65, count ? stayStyle(count,this.theme).fill : ink,parchment,1.6)
-          if (count) dot(ctx,x,y,1.65,stayStyle(count,this.theme).ink,stayStyle(count,this.theme).ink,0.4)
-        }
+        if (isDot) cityDot(ctx,x,y,count,selected,this.theme)
         if (direct === 'country' && count && !visible && x>3 && x<view.width-3 && y>15 && y<view.height-2) {
           pin(ctx,x,y,compact ? .58 : .72)
         }
@@ -305,26 +330,23 @@ export class MapPainter {
       if (label.direct) {
         const local = label.direct === 'destination'
         const cx=x+width/2, cy=y+height/2
-        const face = '550 '+font+'px "Atlas Sans", "'+hanFace(this.words.language)+'", sans-serif'
-        if (local && (count || selected)) {
-          ctx.beginPath()
-          ctx.roundRect(x+1,y+1,width-2,height-2,5)
-          ctx.fillStyle = style.fill
-          ctx.fill()
-          ctx.strokeStyle = selected ? palettes[this.theme].focus : pine
-          ctx.lineWidth = selected ? 1.6 : 0.9
-          ctx.stroke()
-        }
-        ctx.font=face
+        const emphasis = local && (count || selected)
+        const weight = emphasis ? 700 : 550
+        // The name sits on the parent area's fill, independent of its own dot.
+        const parent = local ? this.atlas.get(label.place.parentId!) : undefined
+        const onLand = !parent ? count : parent.inline
+          ? this.store.totalsFor(parent.id).stays : this.store.direct(parent.id)
+        const ground = stayStyle(onLand,this.theme)
+        ctx.font=weight+' '+font+'px "Atlas Sans", "'+hanFace(this.words.language)+'", sans-serif'
         ctx.textAlign='center'
         ctx.textBaseline='alphabetic'
         const baseline=inkBaseline(ctx,label.text,cy)
         ctx.lineWidth=local ? 3.8 : 2.7
-        ctx.strokeStyle=style.fill
+        ctx.strokeStyle=ground.fill
         ctx.strokeText(label.text,cx,baseline)
-        ctx.fillStyle=style.ink
+        ctx.fillStyle=emphasis && !onLand ? palettes[this.theme].focus : ground.ink
         ctx.fillText(label.text,cx,baseline)
-        if (count && !label.printed) ctx.fillRect(x+(local?7:2),cy+font/2+1,width-(local?14:4),1.2)
+        if (!local && count && !label.printed) ctx.fillRect(x+2,cy+font/2+1,width-4,1.2)
         continue
       }
       const inside = Boolean(label.place.labelPoint)
@@ -385,9 +407,11 @@ export class MapPainter {
       return { place, d: Math.hypot(px-x,py-y) }
     }).sort((a,b) => a.d-b.d)
     if (dots[0]?.d <= 13) return dots[0].place
+    const x=(px-frame.x)/frame.k, y=(py-frame.y)/frame.k
+    const crop = area === this.atlas.root && area.viewBounds && displayBounds(this.atlas,area,this.store)
+    if (crop && (x<crop[0] || x>crop[2] || y<crop[1] || y>crop[3])) return undefined
     ctx.save()
     ctx.resetTransform()
-    const x=(px-frame.x)/frame.k, y=(py-frame.y)/frame.k
     const hit = items.find(p => {
       if (p.bounds && (x<p.bounds[0] || x>p.bounds[2] || y<p.bounds[1] || y>p.bounds[3])) return false
       const path = this.paths.get(p.id)

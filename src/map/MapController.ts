@@ -87,7 +87,7 @@ export class MapController {
 
   private fit(area: Place): Frame {
     const {width,height} = this.viewport
-    if (!area.parentId) return cameraFor(this.painter.atlas,area,this.viewport)
+    if (!area.parentId) return cameraFor(this.painter.atlas,area,this.viewport,this.painter.store)
     const map = this.canvas.parentElement?.parentElement
     const foot = map?.querySelector<HTMLElement>('.map-foot')
     const roomBelow = foot ? Math.max(0,height-foot.offsetTop+10) : 0

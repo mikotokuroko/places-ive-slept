@@ -1,6 +1,6 @@
 """Assemble a display-only US Albers map for country and state views.
 
-Run after build_world.py and build_us.py. The world view keeps its Equal Earth
+Run after build_world.py and build_us.py. The world view keeps its Web Mercator
 coordinates. Only this sheet moves Alaska and the main Hawaiian islands.
 Natural Earth Lakes v5.0.0 (public domain) supplies the five Great Lakes plus
 Lake Saint Clair. Extract the source into .work/data/:
@@ -24,7 +24,7 @@ from shapely.geometry import Point, box, shape
 from shapely.ops import nearest_points
 
 from build_us import read_path
-from build_world import PROJECTION
+from world_projection import PROJECTION
 
 
 def albers(meridian, latitude, first, second):

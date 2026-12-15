@@ -22,9 +22,25 @@ export function screen(frame: Frame, point: Point): Point {
   return [point[0] * frame.k + frame.x, point[1] * frame.k + frame.y]
 }
 
-export function cameraFor(atlas: Atlas, area: Place, viewport: Size): Frame {
+/** A conventional world crop can omit remote areas. Include a saved one on
+ * the overview and print sheet without changing its geographical coordinates. */
+export function displayBounds(atlas: Atlas, area: Place, store?: StayStore): Bounds {
+  const full = area.bounds ?? atlas.root.bounds!
+  if (!area.viewBounds) return full
+  if (area === atlas.root && store) {
+    const [l,t,r,b] = area.viewBounds
+    for (const child of atlas.children(area.id)) {
+      if (!child.bounds) continue
+      const [left,top,right,bottom] = child.bounds
+      if ((left>r || top>b || right<l || bottom<t) && store.totalsFor(child.id).stays) return full
+    }
+  }
+  return area.viewBounds
+}
+
+export function cameraFor(atlas: Atlas, area: Place, viewport: Size, store?: StayStore): Frame {
   const { width, height } = viewport
-  const [l,t,r,b] = area.viewBounds ?? area.bounds ?? atlas.root.bounds!
+  const [l,t,r,b] = displayBounds(atlas,area,store)
   const minimum = atlas.definition.labelPolicy.minimumFrame ?? 0.001
   const overview = area === atlas.root
   const margin = Math.min(width, height) * (overview ? 0.045 : 0.065)
@@ -158,11 +174,11 @@ function interiorLabels(atlas: Atlas, store: StayStore, area: Place, frame: Fram
 }
 
 let meter: CanvasRenderingContext2D | null
-function nameWidth(text: string, font: number) {
+function nameWidth(text: string, font: number, weight=550) {
   if (typeof document === 'undefined') return text.length * font
   meter ??= document.createElement('canvas').getContext('2d')
   if (!meter) return text.length * font
-  meter.font = '520 ' + font + 'px "Atlas Sans", "Atlas Han", sans-serif'
+  meter.font = weight+' ' + font + 'px "Atlas Sans", "Atlas Han", sans-serif'
   return Math.ceil(meter.measureText(text).width)
 }
 
@@ -186,7 +202,7 @@ function directLabels(atlas: Atlas, store: StayStore, area: Place, frame: Frame,
     let font = overview ? Math.round(Math.max(compact?10:11, Math.min(compact?13:16, 10+radius*.14))) : compact?13:16
     const available = Math.max(0, Math.min(viewport.width - 18, Math.max(68,viewport.width*.68)))
     while (font > 11 && nameWidth(text,font)+14 > available) font--
-    const width = nameWidth(text,font) + (overview ? 4 : 9)
+    const width = nameWidth(text,font,overview ? 550 : 700) + (overview ? 4 : 9)
     const height = font + (overview ? 4 : compact ? 11 : 13)
     const label: Label = { place,anchor,count,selected,text,font,width,height,
       x:anchor[0]-width/2,y:anchor[1]-height/2,
@@ -207,7 +223,7 @@ function directLabels(atlas: Atlas, store: StayStore, area: Place, frame: Frame,
     }
   }
   const points = labels.filter(({label})=>label.dot).map(({label})=>({
-    x:label.anchor[0]-4,y:label.anchor[1]-4,width:8,height:8,
+    x:label.anchor[0]-7,y:label.anchor[1]-7,width:14,height:14,
   }))
   const preferred = overview || promote || printCounts
   const order = [...labels].sort((a,b)=>
@@ -225,7 +241,7 @@ function directLabels(atlas: Atlas, store: StayStore, area: Place, frame: Frame,
       (radius < (compact?3.6:5) || width > radius*3.2+10)) continue
     const gap = overview ? compact ? 2 : 5 : 1.5
     const dx=Math.min(width*.38,compact?22:34), dy=height*.64
-    const side = width/2+6, above=height/2+5.5
+    const side = width/2+8, above=height/2+8
     const tries = overview ? [[0,0]] : label.dot ?
       [[side,0],[-side,0],[0,-above],[0,above],[side,-dy],[-side,-dy],[side,dy],[-side,dy],
         [dx,-above],[-dx,-above],[dx,above],[-dx,above]] :

@@ -20,7 +20,7 @@ import shapely as geo
 from pyproj import Transformer
 from shapely.geometry import LineString, MultiLineString, Point, shape
 
-from build_world import PROJECTION
+from world_projection import PROJECTION
 
 CODES = set("""
 AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT

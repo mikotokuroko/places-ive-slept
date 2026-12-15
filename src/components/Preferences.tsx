@@ -4,6 +4,7 @@ import type { Language } from '../language.ts'
 import { palettes } from '../map/scale.ts'
 import type { Theme } from '../map/scale.ts'
 import { Icon } from './Icon.tsx'
+import { GithubLink } from './SupportLinks.tsx'
 
 type Appearance = Theme | 'system'
 type Preferences = { language: Language; appearance: Appearance }
@@ -53,9 +54,9 @@ export function useLabels() { return useContext(LanguageContext) }
 export function DisplayControls({ settings,theme,change,words }: ReturnType<typeof usePreferences>) {
   const { t } = words
   return <div className="display-controls">
+    <GithubLink label={t('github')}/>
     <label className="picker" title={t('language')}>
       <Icon name="language" size={20}/>
-      <span aria-hidden="true">{{ en:'EN','zh-CN':'简','zh-TW':'繁' }[settings.language]}</span>
       <select aria-label={t('language')} id="language" value={settings.language}
         onChange={e=>change({language:e.target.value as Language})}>
         <option value="en" lang="en">English</option>

@@ -18,9 +18,8 @@ from collections import Counter
 from pathlib import Path
 from zipfile import ZipFile
 
-from pyproj import Transformer
-
-PROJECTION = '+proj=eqearth +lon_0=0 +datum=WGS84 +units=km +no_defs'
+from pyproj import Geod
+from world_projection import forward, inverse
 
 
 def verify(rows, archive):
@@ -39,7 +38,6 @@ def verify(rows, archive):
 
 
 def compile_cities(source):
-    transform = Transformer.from_crs('EPSG:4326', PROJECTION, always_xy=True)
     counts = Counter()
     seen = set()
     labels = set()
@@ -54,7 +52,7 @@ def compile_cities(source):
             if not row[language] or key in labels:
                 raise ValueError('Missing or duplicate label ' + str(key))
             labels.add(key)
-        x, y = transform.transform(float(row['longitude']), float(row['latitude']), errcheck=True)
+        x, y = forward.transform(float(row['longitude']), float(row['latitude']), errcheck=True)
         parent = 'world:' + code
         city = {
             'id': parent + ':' + number,
@@ -75,14 +73,15 @@ def compile_cities(source):
 def land_anchors(cities, world_file):
     """Place a caption just inland if generalized coasts miss the source point.
 
-    Distances are in the map's projected kilometres. Keep the unmodified source
-    point for every city, even where the display anchor has to move.
+    Measure the actual ground distance to the shore. Mercator greatly inflates
+    projected distances at high latitudes. Keep the original projected point.
     """
     from shapely import LinearRing, MultiLineString, Point, build_area, get_parts
     from shapely.ops import nearest_points
 
     world = json.loads(world_file.read_text(encoding='utf-8'))
     destinations = {p['id']: p for p in world['nodes'] if p.get('parentId')}
+    geod = Geod(ellps='WGS84')
     seen = {}
     for city in cities:
         parent = city['parentId']
@@ -97,7 +96,12 @@ def land_anchors(cities, world_file):
             seen[parent] = land
         land = seen[parent]
         point = Point(city['point'])
-        distance = land.distance(point)
+        if land.covers(point):
+            continue
+        shore = nearest_points(point, land)[1]
+        lon, lat = inverse.transform(point.x, -point.y)
+        x, y = inverse.transform(shore.x, -shore.y)
+        distance = geod.inv(lon, lat, x, y)[2] / 1000
         # On very small islands or city-states even 15 metres can be visible.
         left, top, right, bottom = land.bounds
         threshold = 0 if max(right-left, bottom-top) < 10 else 0.2
