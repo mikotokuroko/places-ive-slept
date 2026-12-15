@@ -45,14 +45,15 @@ export function StayControls({ place, store, onChange }: {
   onChange: ExplorerProps['onChange']
 }) {
   const {t,name} = useLabels()
-  const count = store.direct(place.id)
+  const direct = store.direct(place.id)
+  const count = direct + (store.atlas.isLeaf(place.id) ? store.linked(place.id) : 0)
   const only = !store.atlas.countsAsCity(place.id)
   const label = name(place)+(only ? ' ('+t('unspecified')+')' : '')
   return <div className="stay-controls" role="group" aria-label={t('counter',label)+' · '+count}>
     <button type="button" aria-label={t('remove',label)} disabled={!count}
       onClick={()=>onChange(place,-1)}><Icon name="minus"/></button>
     <span className="counter" aria-hidden="true">{count}</span>
-    <button type="button" id="add-stay" aria-label={t('add',label)} disabled={count >= MAX_COUNT}
+    <button type="button" id="add-stay" aria-label={t('add',label)} disabled={direct >= MAX_COUNT}
       onClick={()=>onChange(place,1)}><Icon name="plus"/></button>
   </div>
 }
@@ -79,10 +80,11 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
   const childLabel = unit.charAt(0).toUpperCase()+unit.slice(1)
   const target = selected ?? area
   const direct=store.direct(target.id)
-  const details=journal?.entry(target.id,direct)
-  const grade=rating(details?.scores)
-  const actionLabel = t(journal?.hasDetails(target.id)?'editDetails':'addDetails')
   const incoming=journal?.linkedFrom(target.id) ?? []
+  const source=!direct && incoming.length===1 && incoming[0].city===target ? incoming[0] : undefined
+  const details=source ? journal?.entry(source.place.id,source.index) : journal?.entry(target.id,direct)
+  const grade=rating(details?.scores)
+  const actionLabel = source ? t('incoming',name(source.place)) : t(journal?.hasDetails(target.id)?'editDetails':'addDetails')
   const showConnections=!!journal && (incoming.length>0 || journal.hasLinks(target.id))
   const selection = selected?.inline ? selected.id : selected?.parentId
   const matches = atlas.search(area.id, filters.query)
@@ -129,7 +131,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
         <StayControls place={target} store={store} onChange={onChange}/>
       </div>
       {journal && !removed && (direct>0 || showConnections) && <div className="entry-actions">
-        {direct>0 && <button type="button" className="entry-open" onClick={()=>onEdit(target,direct)}
+        {(direct>0 || source) && <button type="button" className="entry-open" onClick={()=>source ? onEdit(source.place,source.index) : onEdit(target,direct)}
           title={actionLabel} aria-label={grade ? actionLabel+' · '+t('ratings')+' '+grade+'/'+ratingMax : actionLabel}>
           <Icon name="edit" size={18}/>
         </button>}
@@ -137,7 +139,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
           aria-label={t('viewLinks')} title={t('viewLinks')}>
           <Icon name="link" size={18}/>
         </button>}
-        {incoming.length>0 && <div className="link-origins">{incoming.map(({place,index})=>
+        {incoming.length>0 && !source && <div className="link-origins">{incoming.map(({place,index})=>
           <button key={place.id+'-'+index} type="button" onClick={()=>onEdit(place,index)}>
             {t('incoming',name(place))}{store.direct(place.id)>1?' · '+index:''}
           </button>)}</div>}

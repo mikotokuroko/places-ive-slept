@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Place } from '../domain/atlas.ts'
-import { countryOf, criteria, rating, ratingMax, ratingStep } from '../domain/journal.ts'
+import { countryOf, criteria, rating, ratingMax, ratingStep, withLinkedCity } from '../domain/journal.ts'
 import type { Details, Journal, Scores } from '../domain/journal.ts'
 import { routeColors } from '../map/connections.ts'
 import { Icon } from './Icon.tsx'
@@ -47,7 +47,8 @@ function Picture({journal,id,pending}:{journal:Journal;id:string;pending?:Blob})
   return src ? <img className="entry-picture" alt={t('photoLabel')} src={src}/> : null
 }
 
-const marks=Array.from({length:ratingMax/ratingStep},(_,i)=>(i+1)*ratingStep)
+const marks=Array.from({length:ratingMax},(_,i)=>i+1)
+const position=(value=ratingStep)=>(value-ratingStep)/(ratingMax-ratingStep)*100+'%'
 
 function Ratings({scores,onChange}:{scores:Scores;onChange:Change}) {
   const {t}=useLabels()
@@ -60,12 +61,11 @@ function Ratings({scores,onChange}:{scores:Scores;onChange:Change}) {
     {criteria.map(key=>{
       const title=t(key==='appearance'?'looks':key)
       const value=scores[key]
-      const position=((value ?? ratingStep)-ratingStep)/(ratingMax-ratingStep)
       const set=(n?:number)=>onChange({scores:{...scores,[key]:n}})
       return <div className="rating-line" key={key}>
         <label htmlFor={'range-'+key}>{title}</label>
-        <div className={'rating-bar'+(value?' set':'')} style={{'--position':position*100+'%'} as CSSProperties}>
-          <div className="rating-track" aria-hidden="true">{marks.map(n=><i key={n} className={value && n<=value?'on':''}/>)}</div>
+        <div className={'rating-bar'+(value?' set':'')} style={{'--position':position(value)} as CSSProperties}>
+          <div className="rating-track" aria-hidden="true">{marks.map(n=><i key={n} style={{left:position(n)}} className={value && n<=value?'on':''}/>)}</div>
           <input type="range" id={'range-'+key} min={ratingStep} max={ratingMax} step={ratingStep} value={value ?? 3}
             aria-valuetext={value ? value+' / '+ratingMax : t('unrated')}
             onChange={e=>set(e.currentTarget.valueAsNumber)}
@@ -82,9 +82,42 @@ function Ratings({scores,onChange}:{scores:Scores;onChange:Change}) {
   </section>
 }
 
-function CountryPicker({journal,place,selected,onChange,onBack}:{
-  journal:Journal;place:Place;selected:string[];onChange:Change;onBack:()=>void
-}) {
+type LinkProps = {journal:Journal;details:Details;onChange:Change}
+
+function LinkedPlaces({journal,details,onChange,onRemove}:LinkProps & {onRemove?:(id:string)=>void}) {
+  const {name,t,language}=useLabels()
+  const {atlas}=journal
+  const selected=details.countries
+  const options=useMemo(()=>selected?.map(id=>{
+    const country=atlas.get(id)
+    const cities=atlas.descendants(id).filter(p=>atlas.isLeaf(p.id))
+      .sort((a,b)=>name(a).localeCompare(name(b),language))
+    return {country,cities}
+  }),[atlas,selected,name,language])
+  if (!options?.length) return null
+  return <div className="link-places">{options.map(({country,cities})=>{
+    const id=country.id
+    const city=atlas.index.get(details.linkedCities?.[id] ?? '')
+    return <div key={id} className="link-place">
+      <bdi>{name(country)}</bdi>
+      {cities.length>0 && <label className="picker">
+        <span>{city ? name(city) : t('chooseCity')}</span><Icon name="right" size={14}/>
+        <select data-linked-city={id} value={city?.id ?? ''} aria-label={t('cityIn',name(country))}
+          onChange={e=>onChange({linkedCities:withLinkedCity(details,id,e.target.value)})}>
+          <option value="">{t('countryOnly')}</option>
+          {cities.map(p=><option value={p.id} key={p.id}>
+            {name(p)}{p.parentId!==id && p.parentId ? ' / '+name(atlas.get(p.parentId)) : ''}
+          </option>)}
+        </select>
+      </label>}
+      {onRemove && <button type="button" onClick={()=>onRemove(id)} aria-label={t('unlink',name(country))}>
+        <Icon name="close" size={15}/></button>}
+    </div>
+  })}</div>
+}
+
+function CountryPicker({journal,place,details,onChange,onBack}:LinkProps & {place:Place;onBack:()=>void}) {
+  const selected=details.countries ?? []
   const {t,name,language}=useLabels()
   const [query,setQuery]=useState('')
   const input=useRef<HTMLInputElement>(null)
@@ -94,7 +127,10 @@ function CountryPicker({journal,place,selected,onChange,onBack}:{
     .filter(p=>p.parentId===atlas.root.id && p.id!==origin.id)
     .sort((a,b)=>name(a).localeCompare(name(b),language)),[atlas,query,name,language,origin])
   useEffect(()=>{input.current?.focus({preventScroll:true})},[])
-  const toggle=(id:string)=>onChange({countries:selected.includes(id)?selected.filter(s=>s!==id):[...selected,id]})
+  function toggle(id:string) {
+    if (selected.includes(id)) onChange({countries:selected.filter(s=>s!==id),linkedCities:withLinkedCity(details,id)})
+    else onChange({countries:[...selected,id]})
+  }
   return <>
     <header><button type="button" aria-label={t('back')} onClick={onBack}><Icon name="left"/></button>
       <h2 id="dialog-title">{t('connect')}</h2></header>
@@ -106,10 +142,7 @@ function CountryPicker({journal,place,selected,onChange,onBack}:{
         {query && <button type="button" aria-label={t('clear')} onClick={()=>{setQuery('');input.current?.focus()}}>
           <Icon name="close" size={16}/></button>}
       </div>
-      {selected.length>0 && <div className="link-chips">
-        {selected.map(id=><button key={id} onClick={()=>toggle(id)} type="button">{name(atlas.get(id))}
-          <Icon name="close" size={13}/></button>)}
-      </div>}
+      <LinkedPlaces journal={journal} details={details} onChange={onChange} onRemove={toggle}/>
     </div>
     <div className="link-options">
       {countries.map(p=><label key={p.id}><input type="checkbox" data-country={p.id}
@@ -121,7 +154,7 @@ function CountryPicker({journal,place,selected,onChange,onBack}:{
   </>
 }
 
-function ConnectionTools({details,onChange,open}:{details:Details;onChange:Change;open:()=>void}) {
+function ConnectionTools({journal,details,onChange,open}:LinkProps & {open:()=>void}) {
   const {t}=useLabels()
   const style=details.style ?? 'solid'
   const color=details.color ?? 'raspberry'
@@ -130,6 +163,7 @@ function ConnectionTools({details,onChange,open}:{details:Details;onChange:Chang
     <button type="button" className="choose-links" onClick={open}>
       <Icon name="link" size={17}/>{t('connect')}<span>{count ? t('linked',count) : ''}</span><Icon name="right" size={16}/>
     </button>
+    <LinkedPlaces journal={journal} details={details} onChange={onChange}/>
     <div className="style-line">
       <div role="group" aria-label={t('line')} className="lines">
         {(['solid','dashed','dotted'] as const).map(s=><button type="button" key={s} aria-label={t(s)}
@@ -188,8 +222,8 @@ export function EntryEditor({journal,editing,onClose,onSave}:{
     requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.choose-links')?.focus())
   }
 
-  return <Dialog kind={'entry-editor'+(picking?' picking':'')} onClose={picking?goBack:onClose}>
-    {picking ? <CountryPicker journal={journal} place={place} selected={draft.countries ?? []} onChange={patch} onBack={goBack}/> : <>
+  return <Dialog className={'map-dialog entry-editor'+(picking?' picking':'')} onClose={picking?goBack:onClose}>
+    {picking ? <CountryPicker journal={journal} place={place} details={draft} onChange={patch} onBack={goBack}/> : <>
       <header>
         <div><h2 id="dialog-title">{name(place)}</h2>
           <p className="minor">{t('optional')}</p>
@@ -210,7 +244,7 @@ export function EntryEditor({journal,editing,onClose,onSave}:{
           <label className="mixed-switch"><input type="checkbox" checked={!!draft.mixed}
             onChange={e=>patch({mixed:e.target.checked})}/>{t('mixed')}</label>
         </div>
-        {draft.mixed && <ConnectionTools details={draft} onChange={patch} open={()=>setPicking(true)}/>}
+        {draft.mixed && <ConnectionTools journal={journal} details={draft} onChange={patch} open={()=>setPicking(true)}/>}
         <Ratings scores={draft.scores ?? {}} onChange={patch}/>
         <label className="notes-label" htmlFor="entry-notes">{t('notes')}</label>
         <textarea id="entry-notes" placeholder={t('notePrompt')} rows={3} autoComplete="off" spellCheck={false}

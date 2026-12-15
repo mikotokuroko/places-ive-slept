@@ -4,16 +4,18 @@ import type { Atlas, Place } from './domain/atlas.ts'
 import { StayStore } from './domain/stays.ts'
 import { MapPainter } from './map/MapPainter.ts'
 import { mapTheme } from './map/scale.ts'
-import { ConfirmDialog, JournalNotice, PinButton, UnlockDialog } from './components/MapDialogs.tsx'
+import { ConfirmDialog, LinkedCityDialog, JournalNotice, PinButton, UnlockDialog } from './components/MapDialogs.tsx'
 import { EntryEditor } from './components/EntryEditor.tsx'
 import type { Editing } from './components/EntryEditor.tsx'
-import type { Journal } from './domain/journal.ts'
+import { countryOf } from './domain/journal.ts'
+import type { Journal, LinkedEntry } from './domain/journal.ts'
 import { ExportCard, titleFor } from './export/ExportCard.ts'
 import { RegionExplorer } from './components/RegionExplorer.tsx'
 import type { Filters } from './components/RegionExplorer.tsx'
 import { MapPanel } from './components/MapPanel.tsx'
 import { ExportDialog } from './components/ExportDialog.tsx'
 import { InfoDialog } from './components/InfoDialog.tsx'
+import { StatisticsDialog } from './components/StatisticsDialog.tsx'
 import { Icon } from './components/Icon.tsx'
 import { DisplayControls, LanguageContext, usePreferences } from './components/Preferences.tsx'
 import './styles.css'
@@ -41,10 +43,11 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
   const detailsRevision=useSyncExternalStore(journal?.subscribe ?? emptySubscription,journal?.snapshot ?? idle)
   const [editing,setEditing]=useState<Editing>()
   const [confirm,setConfirm]=useState<Confirmation>()
+  const [cityChoice,setCityChoice]=useState<{city:Place;links:LinkedEntry[]}>()
   const [fitRequest,setFitRequest]=useState(0)
   const [collapsed,setCollapsed]=useState(false)
   const [view,setView] = useState<{area: Place; selected?: Place}>({area:atlas.root})
-  const [modal,setModal] = useState<'export'|'info'|'gate'|null>(null)
+  const [modal,setModal] = useState<'export'|'info'|'stats'|'gate'|null>(null)
   const [filters,setFilters] = useState<Filters>(empty)
   const [announcement,setAnnouncement] = useState('')
   const [restore,setRestore] = useState<Origin>()
@@ -82,6 +85,7 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
   function setMode(next?:Journal) {
     setModal(null)
     setEditing(undefined)
+    setCityChoice(undefined)
     setConfirm(undefined)
     setRemoved(undefined)
     setRestore(undefined)
@@ -143,11 +147,31 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
     setConfirm({title:t('removeEntry'),body:t('removeWarning',t(count===1?'entryOne':'entryMany',count),name(place)),action:t('delete'),approve})
   }
 
+  function assignCity(city:Place, link:LinkedEntry) {
+    const remove=link.city===city
+    journal?.toggleLinkedCity(link,city)
+    setCityChoice(undefined)
+    open(remove ? area : city,'list')
+    setAnnouncement(t(remove?'clearedCity':'linkedCity',name(city),name(link.place)))
+  }
+
+  // A tap can refine a country-only link. Keep + available for a separate entry.
+  function handleLinkedCity(city:Place) {
+    if (!journal || store.direct(city.id) || !atlas.isLeaf(city.id)) return false
+    const here=journal.linkedFrom(city.id)
+    const links=here.length ? here : journal.linkedFrom(countryOf(atlas,city.id).id)
+    if (!links.length) return false
+    if (links.length===1 && (!links[0].city || links[0].city===city)) assignCity(city,links[0])
+    else setCityChoice({city,links})
+    return true
+  }
+
   function open(place: Place, kind: Origin['kind'], approved=false) {
     setRestore(undefined)
     setRemoved(undefined)
     if (kind === 'map' && place.parentId &&
       (atlas.isLeaf(place.id) || place.inline || (area === place && place.singlePlace))) {
+      if (handleLinkedCity(place)) return
       if (!approved && journal?.hasDetails(place.id)) {
         return requestRemoval(place,store.direct(place.id),()=>open(place,kind,true))
       }
@@ -231,6 +255,7 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
   },[view,restore])
 
   function change(place: Place, step: 1|-1, approved=false) {
+    if (step===-1 && store.linked(place.id) && handleLinkedCity(place)) return
     if (!approved && step===-1 && journal?.hasDetails(place.id,true)) {
       return requestRemoval(place,1,()=>change(place,step,true))
     }
@@ -241,11 +266,14 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
 
   return <LanguageContext.Provider value={words}><div className="app" data-layout={atlas.definition.layout} data-collapsed={collapsed}
     data-view={area.singlePlace ? 'single' : !area.parentId ? 'root' : 'detail'} onKeyDown={e=>{
-    if (e.key==='Escape' && !modal && !confirm && !editing && area.parentId) { e.preventDefault(); back() }
+    if (e.key==='Escape' && !modal && !confirm && !editing && !cityChoice && area.parentId) { e.preventDefault(); back() }
   }}>
     <header className="masthead">
       <h1 lang="en"><PinButton onPress={handlePin}/>
-        <span>{journal?'Affairs':'Places'} I’ve <em>slept</em></span>
+        <button type="button" className="brand-title" onClick={()=>setModal('stats')}
+          title={t('statistics')} aria-label={titleFor(!!journal)+' · '+t('statistics')} aria-haspopup="dialog">
+          {journal?'Affairs':'Places'} I’ve <em>slept</em>
+        </button>
       </h1>
       <div className="header-actions">
         <button type="button" className="header-info" onClick={()=>setModal('info')} title={t('help')}>
@@ -279,9 +307,13 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
       fileName={journal?'affairs-ive-slept.png':atlas.definition.filename} description={[name(scope),...(atlas.levelForChildren(scope.id)!==atlas.definition.levels.at(-1)?[total.children+' '+words.summaryUnit(atlas,scope,total.children)]:[]),
         total.cities+' '+words.level(atlas.definition.levels.at(-1)!,total.cities===1), words.stay(total.stays)].join(' · ')}/>}
     {modal==='info' && <InfoDialog atlas={atlas} onClose={()=>setModal(null)}/>}
+    {modal==='stats' && <StatisticsDialog store={store} journal={journal} onClose={()=>setModal(null)}/>}
     {modal==='gate' && <UnlockDialog atlas={atlas} onReady={setMode} onClose={()=>setModal(null)}/>}
     {confirm && <ConfirmDialog {...confirm} onClose={()=>setConfirm(undefined)}
       onConfirm={()=>{setConfirm(undefined);confirm.approve()}}/>}
+    {cityChoice && <LinkedCityDialog {...cityChoice} onClose={()=>setCityChoice(undefined)}
+      onSelect={link=>assignCity(cityChoice.city,link)}
+      onCreate={()=>{setCityChoice(undefined);open(cityChoice.city,'list');change(cityChoice.city,1)}}/>}
     {editing && journal && <EntryEditor journal={journal} editing={editing} onClose={()=>setEditing(undefined)}
       onSave={()=>{
         setEditing(undefined)

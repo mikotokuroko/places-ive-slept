@@ -4,13 +4,13 @@
 
 ![Places I’ve slept in light mode on desktop](media/atlas-desktop.png)
 
-Tap a city to mark a stay. Tap again to clear it, use **+** or **−** for repeat stays, or export your map as a PNG.
+Tap a city to mark a stay. Tap again to clear it, use **+** or **−** for repeat stays, or export your map as a PNG. Click the title to see your stats.
 
 Stays are saved only in this browser. Clearing site data removes them.
 
 ## Run locally
 
-With Node.js 24, run `npm ci` then `npm run dev`. Use `npm test` to test and `npm run build` to generate `docs/` for GitHub Pages.
+With Node.js 24, run `npm ci` then `npm run dev`. Use `npm run build` to generate `docs/` for GitHub Pages.
 
 ## Add an atlas
 

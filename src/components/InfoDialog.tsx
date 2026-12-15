@@ -1,11 +1,10 @@
-import { useLayoutEffect, useRef } from 'react'
+import { Dialog } from './MapDialogs.tsx'
 import type { Atlas } from '../domain/atlas.ts'
 import { Icon } from './Icon.tsx'
 import { CoffeeLink } from './SupportLinks.tsx'
 import { useLabels } from './Preferences.tsx'
 
 export function InfoDialog({ atlas, onClose }: { atlas: Atlas; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
   const { t, language, journal } = useLabels()
   const { notes, projection, sources } = atlas.definition.localized?.[language] ?? atlas.definition
   const steps = journal ? [
@@ -16,17 +15,9 @@ export function InfoDialog({ atlas, onClose }: { atlas: Atlas; onClose: () => vo
     ['count', t('howCount')],
   ] as const
 
-  useLayoutEffect(() => {
-    const dialog = ref.current!
-    dialog.showModal()
-    dialog.querySelector('h2')?.focus({preventScroll:true})
-    return () => dialog.close()
-  },[])
-
-  return <dialog className="info-dialog" aria-labelledby="info-title" ref={ref}
-    onCancel={event=>{event.preventDefault();onClose()}}>
+  return <Dialog className="info-dialog" onClose={onClose}>
     <header>
-      <h2 id="info-title" tabIndex={-1}>{t('how')}</h2>
+      <h2 id="dialog-title" data-initial tabIndex={-1}>{t('how')}</h2>
       <button type="button" onClick={onClose} aria-label={t('closeInfo')}><Icon name="close"/></button>
     </header>
     <ul className="how-steps">
@@ -46,5 +37,5 @@ export function InfoDialog({ atlas, onClose }: { atlas: Atlas; onClose: () => vo
         </div>
       </details>
     </div>
-  </dialog>
+  </Dialog>
 }

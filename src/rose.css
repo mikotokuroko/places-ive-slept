@@ -155,6 +155,13 @@ dialog.map-dialog::backdrop{background:rgb(32 19 27 / 49%);backdrop-filter:blur(
 .map-dialog footer button{border-radius:.62rem;min-height:2.75rem;padding:.5rem 1.2rem;background:var(--field);font-weight:600}
 .map-dialog footer button.primary{background:var(--accent);color:var(--action-ink)}
 .map-dialog footer button.destructive{background:#aa2944;color:#fff}
+.city-origins{margin-top:.65rem;overflow:auto;max-height:40dvh}
+.city-origins button{display:flex;align-items:center;gap:.6rem;text-align:left;width:100%;min-height:2.85rem;
+  color:var(--accent);border-top:1px solid var(--line);font-weight:600;padding:.45rem .15rem;overflow-wrap:anywhere}
+.city-origins button span{margin-right:auto}
+.city-origins button small{color:var(--secondary);font-weight:500}
+.city-origins button svg{flex:none}
+.linked-city-dialog footer{flex-wrap:wrap}
 .unlock-dialog input{display:block;width:100%;height:3rem;font-size:1.1rem;padding:0 .8rem;letter-spacing:.13em;background:var(--field);border:1px solid var(--strong-line);border-radius:.6rem}
 .unlock-dialog [role=alert]{font-size:.9rem;margin-top:.6rem}
 .map-dialog button:focus-visible,.map-dialog input:focus-visible{outline-offset:1px}

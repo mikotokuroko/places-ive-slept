@@ -1,14 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Atlas } from '../domain/atlas.ts'
+import { Atlas, type Place } from '../domain/atlas.ts'
 import { loadWorld } from '../atlases/world.ts'
 import { unlock } from '../domain/vault.ts'
-import type { Journal } from '../domain/journal.ts'
+import type { Journal, LinkedEntry } from '../domain/journal.ts'
 import { useLabels } from './Preferences.tsx'
 import { Icon } from './Icon.tsx'
 
-export function Dialog({kind,children,onClose}:{
-  kind:string;children:ReactNode;onClose:()=>void
+export function Dialog({className,children,onClose}:{
+  className:string;children:ReactNode;onClose:()=>void
 }) {
   const ref=useRef<HTMLDialogElement>(null)
   useLayoutEffect(()=>{
@@ -17,7 +17,7 @@ export function Dialog({kind,children,onClose}:{
     dialog.querySelector<HTMLElement>('[data-initial]')?.focus({preventScroll:true})
     return ()=>dialog.close()
   },[])
-  return <dialog ref={ref} className={'map-dialog '+kind} aria-labelledby="dialog-title"
+  return <dialog ref={ref} className={className} aria-labelledby="dialog-title"
     onCancel={e=>{e.preventDefault();onClose()}}>{children}</dialog>
 }
 
@@ -25,12 +25,34 @@ export function ConfirmDialog({title,body,action,onConfirm,onClose}:{
   title:string;body:string;action:string;onConfirm:()=>void;onClose:()=>void
 }) {
   const {t}=useLabels()
-  return <Dialog kind="confirm-dialog" onClose={onClose}>
+  return <Dialog className="map-dialog confirm-dialog" onClose={onClose}>
     <h2 id="dialog-title">{title}</h2>
     <p>{body}</p>
     <footer>
       <button type="button" data-initial onClick={onClose}>{t('cancel')}</button>
       <button type="button" className="destructive" onClick={onConfirm}>{action}</button>
+    </footer>
+  </Dialog>
+}
+
+export function LinkedCityDialog({city,links,onSelect,onCreate,onClose}:{
+  city:Place;links:LinkedEntry[];onSelect:(link:LinkedEntry)=>void;onCreate:()=>void;onClose:()=>void
+}) {
+  const {name,t}=useLabels()
+  const removing=links[0].city===city
+  return <Dialog className="map-dialog linked-city-dialog" onClose={onClose}>
+    <h2 id="dialog-title">{name(city)}</h2>
+    <p>{t(removing?'clearFromEntry':'chooseEntry')}</p>
+    <div className="city-origins">
+      {links.map(link=><button type="button" key={link.place.id+'#'+link.index} onClick={()=>onSelect(link)}>
+        <span>{name(link.place)}{link.index>1 && ' #'+link.index}</span>
+        {!removing && link.city && <small>{t('replaceCity',name(link.city))}</small>}
+        <Icon name="right" size={16}/>
+      </button>)}
+    </div>
+    <footer>
+      <button type="button" data-initial onClick={onClose}>{t('cancel')}</button>
+      {!removing && <button type="button" className="primary" onClick={onCreate}>{t('separateEntry')}</button>}
     </footer>
   </Dialog>
 }
@@ -82,7 +104,7 @@ export function UnlockDialog({atlas,onReady,onClose}:{
       field.focus()
     }
   }
-  return <Dialog kind="unlock-dialog" onClose={close}>
+  return <Dialog className="map-dialog unlock-dialog" onClose={close}>
     <h2 id="dialog-title">{t('enterCode')}</h2>
     <form autoComplete="off" onSubmit={e=>{e.preventDefault();void submit()}}>
       <input type="password" data-initial ref={input} aria-label={t('enterCode')} required

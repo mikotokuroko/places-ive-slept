@@ -80,7 +80,9 @@ a{text-decoration-thickness:from-font;text-underline-offset:0.16em}
   background:var(--paper);border-bottom:1px solid var(--line);
 }
 .masthead h1{gap:0.75rem;font:550 2.125rem/1.1 var(--display);letter-spacing:-0.02em}
-.masthead h1 span{padding-top:.16em;white-space:nowrap}
+.brand-title{letter-spacing:inherit;padding-top:.16em;white-space:nowrap;position:relative}
+.brand-title:after{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:max(100%,44px)}
+@media(hover:hover){.brand-title:hover{color:var(--accent)}}
 .masthead img{width:2rem;height:2.34rem}
 :root[data-theme="dark"] .masthead img{filter:brightness(1.6) saturate(.75)}
 .masthead em{font:500 1em/1.1 "Atlas Italic",Georgia,serif;color:var(--accent)}

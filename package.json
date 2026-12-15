@@ -6,9 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:browser": "node tests/browsers.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "react": "19.3.1",

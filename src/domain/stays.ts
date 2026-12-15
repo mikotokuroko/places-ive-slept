@@ -162,8 +162,8 @@ export class StayStore {
 
   direct(id: PlaceId): number { return this.counts.get(id) ?? 0 }
 
-  /** Links give another top-level area coverage without creating a second
-   * occurrence. They never enter direct counts or the saved count ledger. */
+  /** Coverage includes every level of a linked city's path. Each parent adds
+   * its own coverage once and excludes the same links from its children's totals. */
   setCoverage(links: ReadonlyMap<PlaceId,number>) {
     this.links = new Map(links)
     this.totals.clear()
@@ -186,7 +186,7 @@ export class StayStore {
     }
     result.stays += this.linked(id)
     if (direct > 0 && !result.children) result.places++
-    if (this.atlas.countsAsCity(id) && direct > 0) result.cities++
+    if ((this.atlas.countsAsCity(id) && direct>0) || (this.atlas.isLeaf(id) && this.linked(id)>0)) result.cities++
     this.totals.set(id, result)
     return result
   }
@@ -251,7 +251,10 @@ export class StayStore {
   }
 
   entries(): { place: Place; count: number }[] {
-    return [...this.counts].map(([id,count]) => ({ place: this.atlas.get(id), count }))
+    // Print explicitly selected cities, never the extra countries or intermediate regions.
+    const counts=new Map(this.counts)
+    for (const [id,n] of this.links) if (this.atlas.isLeaf(id)) counts.set(id,this.direct(id)+n)
+    return [...counts].map(([id,count]) => ({ place: this.atlas.get(id), count }))
       .sort((a,b) => b.count - a.count || a.place.id.localeCompare(b.place.id))
   }
 }

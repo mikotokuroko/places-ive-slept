@@ -53,9 +53,9 @@ save('newsreader', '', {'opsz':34,'wght':550},latin)
 save('newsreader-italic','', {'opsz':34,'wght':500},latin)
 save('dmsans',latin_names,{'opsz':14,'wght':(400,700)},latin)
 save('notosanssc',letters|ui,{'wght':530})
-save('notoserifsc',large | set('地区城市搜索结果关于地图导出'),{'wght':650})
+save('notoserifsc',large | set('地区城市搜索结果关于地图导出统计'),{'wght':650})
 # UI sources contain both scripts. Include every supported UI character, and
 # strictly require coverage of all Traditional place names.
 tc_map = TTFont('.work/data/notosanstc.ttf').getBestCmap()
 save('notosanstc',traditional|{ch for ch in ui if ord(ch) in tc_map},{'wght':530})
-save('notoseriftc',traditional_large | set('地區城市搜尋結果關於地圖匯出'),{'wght':650})
+save('notoseriftc',traditional_large | set('地區城市搜尋結果關於地圖匯出統計'),{'wght':650})

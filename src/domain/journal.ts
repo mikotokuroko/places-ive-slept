@@ -14,11 +14,18 @@ export interface Details {
   gender?: 'female' | 'male'
   mixed?: boolean
   countries?: string[]
+  linkedCities?: Record<string,string>
   style?: LineStyle
   color?: LineColor
   scores?: Scores
   notes?: string
   photo?: string
+}
+
+export interface LinkedEntry {
+  place: Place
+  index: number
+  city?: Place
 }
 
 export interface Connection {
@@ -46,15 +53,35 @@ function validScore(n: unknown): n is number {
   return typeof n==='number' && n>=ratingStep && n<=ratingMax && Number.isInteger(n/ratingStep)
 }
 
-export function rating(scores: Scores = {}): string | undefined {
-  const values = criteria.map(key=>scores[key]).filter(validScore)
-  if (values.length) return (values.reduce((a,b)=>a+b,0)/values.length).toFixed(1)
+function average(values: number[]) {
+  if (values.length) return values.reduce((a,b)=>a+b,0)/values.length
+}
+
+function scoreFor(scores: Scores = {}) {
+  return average(criteria.map(key=>scores[key]).filter(validScore))
+}
+
+export function rating(scores?:Scores) {
+  return scoreFor(scores)?.toFixed(1)
 }
 
 /** The root's direct child anchors every link, even for deeply nested places. */
 export function countryOf(atlas: Atlas, id: string) {
   const path = [atlas.get(id),...atlas.ancestors(id)]
   return path.at(-2)!
+}
+
+// A city refines a country link, never a second occurrence in the ledger.
+export function withLinkedCity(details:Details, country:string, city?:string) {
+  const cities={...details.linkedCities}
+  if (city) cities[country]=city
+  else delete cities[country]
+  return Object.keys(cities).length ? cities : undefined
+}
+
+function linkedCity(atlas:Atlas, details:Details, country:string) {
+  const id=details.linkedCities?.[country]
+  if (id && atlas.index.has(id) && atlas.isLeaf(id) && countryOf(atlas,id).id===country) return atlas.get(id)
 }
 
 function clean(atlas: Atlas, id: string, value: Details): Details {
@@ -66,6 +93,10 @@ function clean(atlas: Atlas, id: string, value: Details): Details {
     const ids = new Set(value.countries)
     const destinations = atlas.children(atlas.root.id).filter(p=>p!==origin && ids.has(p.id))
     if (destinations.length) result.countries = destinations.map(p=>p.id)
+    for (const destination of destinations) {
+      const city=linkedCity(atlas,value,destination.id)
+      if (city) (result.linkedCities ??= {})[destination.id]=city.id
+    }
     if (value.style==='dotted' || value.style==='dashed') result.style=value.style
     if (value.color==='coral' || value.color==='plum') result.color=value.color
   }
@@ -93,7 +124,8 @@ export class Journal {
   readonly stays: StayStore
   readonly atlas: Atlas
   private storage?: JournalStorage
-  private inbound = new Map<string,{place: Place; index: number}[]>()
+  private inbound = new Map<string,LinkedEntry[]>()
+  private routes: Connection[]=[]
   private data: JournalData
   private photos = new Map<string,Blob>()
   private revision = 0
@@ -178,19 +210,34 @@ export class Journal {
 
   private recount() {
     this.inbound.clear()
+    const lines=new Map<string,Connection>()
     for (const [key,record] of Object.entries(this.data.entries)) {
-      if (!record.mixed) continue
-      const [id,index] = split(key)
+      if (!record.mixed || !record.countries?.length) continue
+      const [id,index]=split(key)
       if (!this.atlas.index.has(id)) continue
+      const place=this.atlas.get(id)
+      const from=countryOf(this.atlas,id)
       for (const country of new Set(record.countries)) {
-        if (!this.atlas.index.has(country)) continue
-        const origins=this.inbound.get(country) ?? []
-        origins.push({place:this.atlas.get(id),index})
-        this.inbound.set(country,origins)
+        const to=this.atlas.index.get(country)
+        if (to?.parentId!==this.atlas.root.id || to===from) continue
+        const city=linkedCity(this.atlas,record,country)
+        // Cover the entire path (e.g. Guangzhou, Guangdong, China) once.
+        const link={place,index,city}
+        let target=city ?? to
+        while (target.parentId) {
+          const origins=this.inbound.get(target.id) ?? []
+          origins.push(link)
+          this.inbound.set(target.id,origins)
+          target=this.atlas.get(target.parentId)
+        }
+        // The US detail map uses a different projection. Always anchor world routes to countries.
+        const pair=[from.id,to.id].sort().join('|')
+        lines.set(pair,{from,to,style:record.style ?? 'solid',color:record.color ?? 'raspberry'})
       }
     }
+    this.routes=[...lines.values()]
     const coverage=new Map<string,number>()
-    this.inbound.forEach((origins,country)=>coverage.set(country,origins.length))
+    this.inbound.forEach((origins,id)=>coverage.set(id,origins.length))
     this.stays.setCoverage(coverage)
   }
 
@@ -198,21 +245,32 @@ export class Journal {
     return this.inbound.get(id) ?? []
   }
 
-  connections(): Connection[] {
-    const lines=new Map<string,Connection>()
-    for (const [key,record] of Object.entries(this.data.entries)) {
-      if (!record.mixed || !record.countries) continue
-      const [id]=split(key)
-      if (!this.atlas.index.has(id)) continue
-      const from=countryOf(this.atlas,id)
-      for (const target of record.countries) {
-        if (!this.atlas.index.has(target)) continue
-        const to=this.atlas.get(target)
-        const pair=[from.id,to.id].sort().join('|')
-        lines.set(pair,{from,to,style:record.style ?? 'solid',color:record.color ?? 'raspberry'})
-      }
+  toggleLinkedCity(link: LinkedEntry, city:Place) {
+    const {place,index}=link
+    const details=this.entry(place.id,index)
+    const country=countryOf(this.atlas,city.id).id
+    if (!details?.mixed || !details.countries?.includes(country) || !this.atlas.isLeaf(city.id)) return
+    const linkedCities=withLinkedCity(details,country,link.city===city ? undefined : city.id)
+    this.update(place.id,new Map([[index,{...details,linkedCities}]]),new Map())
+  }
+
+  connections() { return this.routes }
+
+  /** Each rated entry has equal weight, regardless of blanks or linked countries. */
+  statistics() {
+    const entries=Object.entries(this.data.entries)
+      .filter(([key])=>this.atlas.index.has(split(key)[0]))
+      .map(([,entry])=>entry)
+    const scores=entries.map(entry=>scoreFor(entry.scores)).filter(n=>n!==undefined)
+    return {
+      average:average(scores), rated:scores.length,
+      categories:criteria.map(key=>({
+        key, value:average(entries.map(entry=>entry.scores?.[key]).filter(validScore)),
+      })),
+      female:entries.filter(entry=>entry.gender==='female').length,
+      male:entries.filter(entry=>entry.gender==='male').length,
+      mixed:entries.filter(entry=>entry.mixed).length,
     }
-    return [...lines.values()]
   }
 
   async picture(id: string) {
