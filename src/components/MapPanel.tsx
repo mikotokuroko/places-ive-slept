@@ -35,7 +35,7 @@ function Legend({ painter }: { painter:MapPainter }) {
 }
 
 export function MapPanel({ painter, area, selected, revision, focusMap, onRestored, onOpen, onBack, onInfo }: Props) {
-  const { atlas, store, words } = painter
+  const { atlas, words } = painter
   const { t,name } = words
   const locale = words.placeLocale(atlas)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -93,7 +93,6 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
   }
 
   const parent = area.parentId ? atlas.get(area.parentId) : undefined
-  const stayCount = popup ? store.totalsFor(popup.place.id).stays : 0
   return <section className="map-panel" aria-label={t('map')}>
     <div className="map-viewport" onMouseLeave={()=>setHover(undefined)}>
       <canvas ref={canvas} aria-hidden="true" className={hover?'is-hot':''}
@@ -120,11 +119,10 @@ export function MapPanel({ painter, area, selected, revision, focusMap, onRestor
           onKeyDown={e=>move(e,l.place.id)}
           onClick={()=>enter(l.place)}><span className="sr-only" lang={locale}>{l.text}</span></button>)}
       </div>
-      {popup && <div aria-hidden="true" className="map-tip" style={{
+      {popup && (!popup.visible || document.activeElement===buttons.current.get(popup.place.id)) && <div aria-hidden="true" className="map-tip" style={{
         left:'clamp(86px, '+(popup.x+popup.width/2)+'px, calc(100% - 86px))',
         top:popup.y>61 ? popup.y-50 : popup.y+popup.height+8,
-      }}><strong lang={locale}>{name(popup.place)}</strong>
-        {words.stay(stayCount)}</div>}
+      }}><strong lang={locale}>{name(popup.place)}</strong></div>}
     </div>
     <div className="map-foot">
       <Legend painter={painter}/>

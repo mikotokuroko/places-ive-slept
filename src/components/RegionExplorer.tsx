@@ -36,10 +36,10 @@ export function StayControls({ place, store, onChange }: {
   const count = store.direct(place.id)
   const only = !store.atlas.isLeaf(place.id)
   const label = name(place)+(only ? ' ('+t('unspecified')+')' : '')
-  return <div className="stay-controls" role="group" aria-label={t('counter',label)}>
+  return <div className="stay-controls" role="group" aria-label={t('counter',label)+' · '+count}>
     <button type="button" aria-label={t('remove',label)} disabled={!count}
       onClick={()=>onChange(place,-1)}><Icon name="minus"/></button>
-    <span className="counter" aria-hidden="true">×{count}</span>
+    <span className="counter" aria-hidden="true">{count}</span>
     <button type="button" id="add-stay" aria-label={t('add',label)} disabled={count >= MAX_COUNT}
       onClick={()=>onChange(place,1)}><Icon name="plus"/></button>
   </div>

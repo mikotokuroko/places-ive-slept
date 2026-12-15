@@ -191,7 +191,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(21rem,26vw,25rem);fl
   border:1px solid var(--strong-line);color:var(--accent);
 }
 .stay-controls #add-stay{background:var(--accent);color:var(--action-ink);border-color:var(--accent)}
-.counter{font-weight:600;min-width:2rem;text-align:center;font-size:1.1rem}
+.counter{display:grid;place-items:center;min-width:2rem;font-weight:600;text-align:center;font-size:1.15rem;line-height:1;font-variant-numeric:tabular-nums}
 .edit-note,.unnamed-link{margin-top:.6rem;min-height:1.5rem}
 .city-dot{display:inline-block;width:.6rem;height:.6rem;flex:none;border:1.5px solid var(--accent);border-radius:50%}
 .city-dot.recorded{background:var(--accent);box-shadow:0 0 0 3px #d6ece4}

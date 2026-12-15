@@ -134,7 +134,7 @@ function interiorLabels(atlas: Atlas, store: StayStore, area: Place, frame: Fram
     const height = font + 5
     const label: Label = {
       place, anchor, count, selected, x:anchor[0]-width/2, y:anchor[1]-height/2,
-      width, height, text:text+(count?' ×'+count:''), font,
+      width, height, text, font,
       dot:false, external:false, visible:false,
     }
     return { label, radius }
@@ -157,7 +157,8 @@ function interiorLabels(atlas: Atlas, store: StayStore, area: Place, frame: Fram
 
 /** Overview callouts preserve exact anchors for small offshore and coastal regions. */
 export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame: Frame,
-  viewport: Size, selectedId?: string, reserved: Rect[] = [], name: (place:Place)=>string = p=>p.name): Label[] {
+  viewport: Size, selectedId?: string, reserved: Rect[] = [], name: (place:Place)=>string = p=>p.name,
+  printCounts = false): Label[] {
   if (atlas.children(area.id).every(p=>p.geometry && p.labelPoint)) {
     return interiorLabels(atlas,store,area,frame,viewport,selectedId,reserved,name)
   }
@@ -186,8 +187,9 @@ export function arrangeLabels(atlas: Atlas, store: StayStore, area: Place, frame
   for (const item of order) {
     const { place, count, dot, anchor:[x,y], selected } = item
     const size = dot ? Math.min(font,15) : font
-    const text = name(place)+(count ? ' ×'+count : '')
-    const w = Math.ceil(name(place).length*size+(count ? (String(count).length*0.64+1.05)*size : 0))+(dot ? 12 : 4)
+    const withCount = printCounts && count>0
+    const text = name(place)+(withCount ? ' ×'+count : '')
+    const w = Math.ceil(name(place).length*size+(withCount ? (String(count).length*0.64+1.05)*size : 0))+(dot ? 12 : 4)
     const h = size+(dot ? 10 : 5)
     const preset = compact ? (count && compactMarkedOffsets?.[place.id] || compactOffsets?.[place.id]) : undefined
     const hint = preset ?? offsets?.[place.id]

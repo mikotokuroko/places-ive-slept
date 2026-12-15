@@ -294,7 +294,7 @@ export class MapPainter {
       ctx.textBaseline = 'alphabetic'
       const face = (inside || isDot ? cityFont : placeFont).replace('Atlas Han',hanFace(this.words.language))
       ctx.font = '500 ' + font+'px "Atlas Sans", ' + face
-      const text = inside ? this.words.name(label.place) : label.text
+      const text = label.text
       const baseline = inkBaseline(ctx,text,centerY)
       if (!box) {
         ctx.lineWidth = inside ? 2.6 : 3.6

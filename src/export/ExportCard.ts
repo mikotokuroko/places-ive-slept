@@ -134,7 +134,7 @@ export class ExportCard {
     const view = { width:1112, height:880 }
     const frame = cameraFor(atlas,this.area,view)
     const labels = arrangeLabels(atlas,store,this.area,frame,view,undefined,
-      [{x:0,y:0,width:185,height:104},{x:1000,y:0,width:112,height:140}],words.name)
+      [{x:0,y:0,width:185,height:104},{x:1000,y:0,width:112,height:140}],words.name,true)
     ctx.save()
     ctx.translate(44,120)
     ctx.beginPath()
