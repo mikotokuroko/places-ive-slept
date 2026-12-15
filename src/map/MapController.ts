@@ -1,5 +1,5 @@
 import type { Place, Point } from '../domain/atlas.ts'
-import { arrangeLabels, cameraFor, interpolate, screen } from './framing.ts'
+import { arrangeLabels, cameraFor, displayBounds, interpolate, screen } from './framing.ts'
 import type { Frame, Label, Size, Rect } from './framing.ts'
 import { MapZoom } from './MapZoom.ts'
 import { drawCompass } from './MapPainter.ts'
@@ -87,7 +87,20 @@ export class MapController {
 
   private fit(area: Place): Frame {
     const {width,height} = this.viewport
-    if (!area.parentId) return cameraFor(this.painter.atlas,area,this.viewport,this.painter.store)
+    if (!area.parentId) {
+      const {atlas,store} = this.painter
+      const fit = cameraFor(atlas,area,this.viewport,store)
+      const tools = this.canvas.parentElement?.querySelector<HTMLElement>('.map-zoom')
+      if (!tools || width >= 570) return fit
+      // Keep the full projection clear of the floating toolbar at Fit. A short
+      // screen may only need a small translation, with no change to scale.
+      const [left,,right,bottom] = displayBounds(atlas,area,store)
+      const limit = tools.offsetLeft - 6
+      const shift = Math.max(0,fit.x + right*fit.k - limit)
+      if (!shift || fit.y + bottom*fit.k < tools.offsetTop - 4) return fit
+      if (fit.x + left*fit.k - shift > 8) return {...fit,x:fit.x-shift}
+      return cameraFor(atlas,area,{width:limit + 8,height},store)
+    }
     const map = this.canvas.parentElement?.parentElement
     const foot = map?.querySelector<HTMLElement>('.map-foot')
     const roomBelow = foot ? Math.max(0,height-foot.offsetTop+10) : 0

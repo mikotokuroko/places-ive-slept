@@ -105,7 +105,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
 
     {area.singlePlace ? null : noChildren ? <p className="no-cities">{t('noCities')}</p> : <>
     <div className="place-tools">
-      <div className="search">
+      <div className="search" data-compact={t('findPlace')}>
         <Icon name="search" size={19}/>
         <input type="search" aria-label={searchText} placeholder={searchText}
           value={filters.query} onChange={e=>setFilters({...filters,query:e.target.value})}
@@ -126,9 +126,10 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
       </div>
       <div className="list-heading">
         <h3>{filters.query ? t('results') : worldwide ? t('globalTitle') : words.level(level)}</h3>
-        <button type="button" className="visited-switch" aria-pressed={filters.visited}
+        <button type="button" className="visited-switch" aria-label={t('visited')} aria-pressed={filters.visited}
           onClick={()=>setFilters({...filters,visited:!filters.visited})}>
-          <span>{filters.visited && <Icon name="check" size={14}/>}</span>{t('visited')}
+          <span>{filters.visited && <Icon name="check" size={14}/>}</span>
+          <b className="filter-full">{t('visited')}</b><b className="filter-short">{t('visitedShort')}</b>
         </button>
       </div>
     </div>

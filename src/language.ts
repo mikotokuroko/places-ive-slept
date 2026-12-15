@@ -4,6 +4,8 @@ export const languages = ['en', 'zh-CN', 'zh-TW'] as const
 export type Language = typeof languages[number]
 
 const messages = {
+  findPlace: ['Search places','搜索地点','搜尋地點'],
+  visitedShort: ['Visited','已去过','已去過'],
   coffee: ['Buy me a coffee','请我喝杯咖啡','請我喝杯咖啡'],
   github: ['View this project on GitHub','在 GitHub 上查看项目','在 GitHub 上查看專案'],
   noCities: ['No cities are listed here. Use the counter above to record a stay.',

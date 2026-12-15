@@ -482,3 +482,45 @@ dialog header button{display:grid;place-items:center;width:2.7rem;height:2.7rem;
 @media(max-height:580px) and (min-width:600px){
   [data-layout=global] .list-heading h3{font-size:1.05rem}
 }
+
+.visited-switch b{font-weight:inherit}
+.filter-short{display:none}
+/* On a phone, give the totals a row and keep both list controls together. */
+@media(max-width:710px) and (min-height:581px),(max-width:599px){
+  .overview .landscape,.explorer .list-heading h3{
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  [data-view=root] .overview .heading-row{padding:1.05rem var(--panel-pad) .95rem}
+  .overview .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:0;width:100%}
+  .overview .totals div{gap:.24rem}
+  .overview .totals div+div{border-inline-start:1px solid var(--line)}
+  .overview .totals dd{font-size:1.8rem;line-height:1}
+  .overview .totals dt{font-size:.855rem;line-height:1.25}
+  .overview .totals small{font-size:.875rem}
+  .explorer .place-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem;padding-bottom:.64rem}
+  .explorer .place-tools .list-heading{padding:0}
+  .explorer .search{position:relative;min-height:2.8rem;height:2.8rem}
+  .explorer .search input{height:100%}
+  .explorer .search input::placeholder{color:transparent}
+  .explorer .search:has(input:placeholder-shown)::after{
+    content:attr(data-compact);pointer-events:none;position:absolute;inset-inline:2.53rem .5rem;
+    font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .visited-switch{border:1px solid var(--strong-line);border-radius:.65rem;min-height:2.8rem;
+    padding-inline:.76rem;gap:.42rem;font-size:.91rem}
+  .visited-switch[aria-pressed=true]{background:var(--hover);border-color:var(--accent);color:var(--accent)}
+  .visited-switch .filter-short{display:block}
+  .visited-switch .filter-full{display:none}
+  .place-open{min-height:3.4rem}
+}
+@media(max-width:599px) and (max-height:720px){
+  [data-view=root] .overview .heading-row{padding-block:.75rem}
+  .explorer .place-tools{padding-bottom:.5rem}
+  .overview .totals dd{font-size:1.55rem}
+  .overview .totals dt{font-size:.8rem}
+}
+@media(max-width:364px){
+  .visited-switch{gap:.35rem;padding-inline:.6rem}
+  .explorer .place-tools{gap:.48rem}
+}
+
