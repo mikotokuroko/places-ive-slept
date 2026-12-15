@@ -1,0 +1,36 @@
+name: Request a city
+description: Tell us which city is missing from the map.
+title: "Add city — "
+body:
+  - type: markdown
+    attributes:
+      value: This request is public. Please leave out your stay history and private addresses.
+  - type: input
+    id: city
+    attributes:
+      label: City or town
+      description: Include the local spelling if you know it.
+      placeholder: "Firenze (Florence)"
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: Country or region
+      description: Add a state or province if it helps identify the city.
+      placeholder: Tuscany, Italy
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Which map were you using?
+      options:
+        - World map
+        - China edition
+        - Both
+  - type: input
+    id: reference
+    attributes:
+      label: Public map link
+      description: A link to the city on OpenStreetMap or another public map is helpful.
