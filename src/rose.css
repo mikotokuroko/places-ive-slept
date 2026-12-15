@@ -94,11 +94,15 @@
 }
 .app main .detail .edit-box:has(.entry-actions) .stay-row{display:contents}
 .app main .detail .edit-box:has(.entry-actions) .stay-name{display:none}
-.app main .detail .edit-box:has(.entry-actions) .stay-controls{grid-column:2;grid-row:1}
+.stay-rating{
+  grid-column:2;grid-row:1;justify-self:center;color:var(--accent);
+  font:650 1rem/1.2 "Atlas Sans",var(--han);font-variant-numeric:tabular-nums
+}
+.stay-rating small{font-size:.86em;font-weight:550}
+.app main .detail .edit-box:has(.entry-actions) .stay-controls{grid-column:2;grid-row:2}
 :root[data-palette=rose] .app main .detail .stay-controls{margin-left:auto}
-.entry-actions{grid-column:1;grid-row:1;min-width:0;gap:.12rem .32rem}
+.entry-actions{grid-column:1;grid-row:2;min-width:0;gap:.12rem 0}
 .entry-actions button{min-height:2.75rem;min-width:2.75rem;justify-content:center;gap:.5rem;font-size:.96rem;border-radius:.5rem}
-  .entry-actions .entry-open:has(strong){padding-right:.45rem}
 .entry-actions button svg{width:1.2rem;height:1.2rem}
 .entry-actions .link-origins{gap:.65rem}
 .entry-actions .link-origins button{font-size:.84rem;min-height:2.15rem}
@@ -111,6 +115,29 @@
 }
 @media(max-width:710px) and (min-height:581px),(max-width:599px){
   .app main .detail .edit-box:has(.entry-actions){padding-block:.16rem .65rem}
+  /* Share the heading row with the score so a rating doesn't cost a list row.
+     The counter sets its column width, including for multi-digit totals. */
+  @supports (grid-template-columns:subgrid) {
+    .app main .explorer.detail:has(.stay-rating){grid-template-columns:minmax(0,1fr) auto}
+    .app main .detail:has(.stay-rating)>.heading-row{
+      display:grid;grid-column:1/-1;grid-row:1;grid-template-columns:subgrid
+    }
+    /* Let the heading use the space above the minus icon while leaving the score clear. */
+    :root[data-palette=rose] .app main .detail:has(.stay-rating) .landscape{
+      grid-column:1;min-width:0;margin-inline-end:-2rem;flex-wrap:wrap;row-gap:0
+    }
+    :root[data-palette=rose] .app main .detail:has(.stay-rating) .landscape h2{max-width:100%}
+    .detail:has(.stay-rating) .entry-place{max-width:100%}
+    .app main .detail .edit-box:has(.stay-rating){display:contents}
+    .stay-rating{align-self:center;margin:1.1rem var(--panel-pad) 0 0;pointer-events:none}
+    .edit-box:has(.stay-rating) .stay-controls{margin:0 var(--panel-pad) .5rem 0}
+    .edit-box:has(.stay-rating) .entry-actions{margin:0 0 .5rem var(--panel-pad)}
+  }
+}
+@media(max-width:365px){
+  :root[data-palette=rose] .app main .detail:has(.stay-rating) .landscape{column-gap:.4rem}
+  .app main .detail:has(.stay-rating) .landscape h2.medium{font-size:1.15rem}
+  .detail:has(.stay-rating) .entry-place{font-size:1rem;gap:.4rem}
 }
 @media(max-height:580px) and (min-width:600px){
   :root[data-palette=rose] .app main .detail{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto}

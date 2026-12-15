@@ -119,6 +119,7 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
     </div>
 
     {!root && <div className="edit-box">
+      {grade && !removed && <strong className="stay-rating" aria-hidden="true">{grade}<small>/5</small></strong>}
       <div className="stay-row">
         <div className="stay-name">
           {area.singlePlace ? <strong>{t('stays')}</strong> : selected
@@ -129,9 +130,8 @@ export function RegionExplorer({ area, selected, removed, onUndo, store, filters
       </div>
       {journal && !removed && (direct>0 || showConnections) && <div className="entry-actions">
         {direct>0 && <button type="button" className="entry-open" onClick={()=>onEdit(target,direct)}
-          title={actionLabel} aria-label={grade ? actionLabel+' · '+grade+'/5' : actionLabel}>
+          title={actionLabel} aria-label={grade ? actionLabel+' · '+t('ratings')+' '+grade+'/5' : actionLabel}>
           <Icon name="edit" size={18}/>
-          {grade && <strong>{grade}/5</strong>}
         </button>}
         {showConnections && <button type="button" className="show-links" onClick={onShowLinks}
           aria-label={t('viewLinks')} title={t('viewLinks')}>

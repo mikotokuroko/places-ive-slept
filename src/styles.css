@@ -205,15 +205,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(21rem,26vw,25rem);fl
 .stay-name strong{font-weight:600}
 .stay-controls{gap:.45rem}
 .stay-controls button,.row-add{
-  width:2.75rem;height:2.75rem;display:grid;place-items:center;flex-shrink:0;border-radius:50%;
-  border:1px solid var(--strong-line);color:var(--accent);
+  width:2.75rem;height:2.75rem;display:grid;place-items:center;flex-shrink:0;color:var(--accent);
 }
-.stay-controls #add-stay{background:var(--accent);color:var(--action-ink);border-color:var(--accent)}
+.stay-controls button svg{width:1.42rem;height:1.42rem;stroke-width:2}
+.stay-controls button:focus-visible{outline-offset:-3px}
 .counter{display:grid;place-items:center;min-width:2rem;font-weight:600;text-align:center;font-size:1.15rem;line-height:1;font-variant-numeric:tabular-nums}
 .edit-note,.undo-stay{margin-top:.6rem;min-height:1.5rem}
 .city-dot{display:inline-block;width:.6rem;height:.6rem;flex:none;border:1.5px solid var(--accent);border-radius:50%}
 .city-dot.recorded{background:var(--accent);box-shadow:0 0 0 3px #efddbf}
-.row-add{width:2.5rem;height:2.5rem;border:0}
+.row-add{width:2.75rem;height:2.75rem}
 .detail .place-open{min-height:3.1rem;gap:.8rem}
 .detail .landscape{min-height:7.2rem;padding-block:1.15rem}
 .detail .place-tools .list-heading{padding-top:.6rem}
@@ -270,8 +270,9 @@ dialog header button{display:grid;place-items:center;width:2.7rem;height:2.7rem;
 .export-actions .export-download{border-color:var(--accent)}
 .export-status{text-align:center;font-size:.875rem;margin:.9rem 0 0;color:var(--secondary)}
 @media(hover:hover){
- .export-button:hover,.export-download:hover,.stay-controls #add-stay:hover,.export-retry:hover{background:var(--strong)}
- .place-list li:not(.empty-list):hover,.map-info:hover,.back:hover,dialog header button:hover,.export-actions button:hover,.stay-controls button:enabled:hover,.row-add:enabled:hover{background:var(--hover)}
+ .export-button:hover,.export-download:hover,.export-retry:hover{background:var(--strong)}
+ .place-list li:not(.empty-list):hover,.map-info:hover,.back:hover,dialog header button:hover,.export-actions button:hover{background:var(--hover)}
+ .stay-controls button:enabled:hover,.row-add:enabled:hover{color:var(--strong)}
  .picker:hover{color:var(--ink);background:var(--hover)}
  .info-dialog .coffee-link:hover,.info-links summary:hover{text-decoration:underline;text-underline-offset:3px}
  .header-info:hover,.storage:hover,.visited-switch:hover{color:var(--ink)}
@@ -557,7 +558,7 @@ dialog header button{display:grid;place-items:center;width:2.7rem;height:2.7rem;
   .app main .detail .stay-name :is(span,.micro-label){display:none}
   .app main .detail .stay-name bdi,.app main .detail .stay-name strong{font-size:1.08rem;line-height:1.3;margin:0;font-weight:550}
   .app main .detail .stay-controls{flex:none;gap:.2rem}
-  .app main .detail .stay-controls button{width:2.7rem;height:2.7rem}
+  .app main .detail .stay-controls button{width:2.75rem;height:2.75rem}
   .app main .detail .no-cities{grid-row:3/5}
   .app[data-view=single] main .explorer.detail{grid-template-rows:auto auto auto}
   .app main .detail .edit-note{display:none}

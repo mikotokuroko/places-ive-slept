@@ -132,6 +132,14 @@ export async function checkWorld(browser, {name,viewport,mobile}, url, output) {
     await tap(add)
     assert.deepEqual(await counts(),{'world:CN:44:4401':3})
     assert.equal(await locate('.counter').innerText(),'3')
+    for (const button of [locate('.stay-controls button').first(), add, locate('.row-add').first()]) {
+      const plain = await button.evaluate(el=>{
+        const css=getComputedStyle(el)
+        return css.borderWidth==='0px' && css.backgroundColor==='rgba(0, 0, 0, 0)' &&
+          el.offsetWidth>=44 && el.offsetHeight>=44 && el.querySelector('svg')!==null
+      })
+      assert.ok(plain,'Counter buttons have large, unframed icons')
+    }
     assert.match(await list('CN:44:4401').innerText(),/广州\s*×3/)
     assert.equal(await map('CN:44:4401').textContent(),'广州')
     await card('gd',/广东.*1 city.*3 stays/,true)
