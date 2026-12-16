@@ -194,6 +194,7 @@ const messages = {
   closeExport: ['Close export','关闭导出窗口','關閉匯出視窗'],
   preview: ['Preparing your map…','正在生成地图…','正在產生地圖…'],
   failed: ['Couldn’t create the PNG. Your stays are unchanged.', '无法生成 PNG，住宿记录没有改变。','無法產生 PNG，住宿紀錄沒有改變。'],
+  loadingMap: ['Loading map…','正在加载地图…','正在載入地圖…'],
   startupFailed: ['The map couldn’t load. Your saved stays are unchanged.', '地图加载失败，住宿记录没有改变。','地圖載入失敗，住宿紀錄沒有改變。'],
   retry: ['Try again','重试','重試'],
   copy: ['Copy Image','复制图片','複製圖片'],

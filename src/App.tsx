@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { AtlasNavigation } from './domain/atlas.ts'
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { AtlasNavigation, countryOf } from './domain/atlas.ts'
 import type { Atlas, Place } from './domain/atlas.ts'
 import { StayStore } from './domain/stays.ts'
 import { MapPainter } from './map/MapPainter.ts'
@@ -7,7 +7,6 @@ import { mapTheme } from './map/scale.ts'
 import { ConfirmDialog, LinkedCityDialog, JournalNotice, PinButton, UnlockDialog } from './components/MapDialogs.tsx'
 import { EntryEditor } from './components/EntryEditor.tsx'
 import type { Editing } from './components/EntryEditor.tsx'
-import { countryOf } from './domain/journal.ts'
 import type { Journal, LinkedEntry } from './domain/journal.ts'
 import { ExportCard, titleFor } from './export/ExportCard.ts'
 import { RegionExplorer } from './components/RegionExplorer.tsx'
@@ -49,6 +48,7 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
   const [view,setView] = useState<{area: Place; selected?: Place}>({area:atlas.root})
   const [modal,setModal] = useState<'export'|'info'|'stats'|'gate'|null>(null)
   const [filters,setFilters] = useState<Filters>(empty)
+  const [detail,setDetail] = useState<{place:Place; kind:Origin['kind']; failed?:boolean}>()
   const [announcement,setAnnouncement] = useState('')
   const [restore,setRestore] = useState<Origin>()
   const [removed,setRemoved] = useState<{ place: Place; count: number; revision: number }>()
@@ -82,7 +82,26 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
     return ()=>window.removeEventListener('beforeunload',warn)
   },[journal])
 
+  // A late response can populate the atlas, but cannot override newer navigation.
+  const enterDetail = useEffectEvent((place:Place, kind:Origin['kind'])=>open(place,kind))
+  useLayoutEffect(()=>{
+    if (!detail) return
+    if (modal || confirm) return setDetail(undefined)
+    if (detail.failed) return
+    const {place,kind}=detail
+    let cancelled=false
+    const load=countryOf(atlas,place.id).loadDetail
+    if (!load) return enterDetail(place,kind)
+    load().then(()=>{
+      if (!cancelled) enterDetail(place,kind)
+    },()=>{
+      if (!cancelled) setDetail({...detail,failed:true})
+    })
+    return ()=>{ cancelled=true }
+  },[atlas,detail,modal,confirm])
+
   function setMode(next?:Journal) {
+    setDetail(undefined)
     setModal(null)
     setEditing(undefined)
     setCityChoice(undefined)
@@ -120,6 +139,7 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
   }
 
   function overview(fit=false) {
+    setDetail(undefined)
     nav.open(atlas.root.id)
     setView({area:atlas.root})
     setFilters(empty)
@@ -167,6 +187,11 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
   }
 
   function open(place: Place, kind: Origin['kind'], approved=false) {
+    if (place.parentId && countryOf(atlas,place.id).loadDetail) {
+      setDetail({place,kind})
+      return
+    }
+    setDetail(undefined)
     setRestore(undefined)
     setRemoved(undefined)
     if (kind === 'map' && place.parentId &&
@@ -212,6 +237,7 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
   }
 
   function back() {
+    setDetail(undefined)
     setRemoved(undefined)
     if (!area.parentId) return
     const target = history.current.get(area.id) ?? { kind:'map' as const, id:area.id, filters:empty, scroll:0 }
@@ -266,7 +292,11 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
 
   return <LanguageContext.Provider value={words}><div className="app" data-layout={atlas.definition.layout} data-collapsed={collapsed}
     data-view={area.singlePlace ? 'single' : !area.parentId ? 'root' : 'detail'} onKeyDown={e=>{
-    if (e.key==='Escape' && !modal && !confirm && !editing && !cityChoice && area.parentId) { e.preventDefault(); back() }
+    if (e.key==='Escape' && !modal && !confirm && !editing && !cityChoice && (detail || area.parentId)) {
+      e.preventDefault()
+      if (detail) setDetail(undefined)
+      else back()
+    }
   }}>
     <header className="masthead">
       <h1 lang="en"><PinButton onPress={handlePin}/>
@@ -286,6 +316,11 @@ export function App({ atlas: standard }: { atlas: Atlas }) {
       </div>
     </header>
     {journal && <JournalNotice journal={journal}/>}
+    {detail && <div className="detail-notice">
+      <span role={detail.failed?'alert':'status'}>{name(detail.place)} · {t(detail.failed?'startupFailed':'loadingMap')}</span>
+      {detail.failed && <button type="button" onClick={()=>open(detail.place,detail.kind)}>{t('retry')}</button>}
+      <button type="button" onClick={()=>setDetail(undefined)}>{t('cancel')}</button>
+    </div>}
     <main>
       <MapPanel collapsed={collapsed} painter={painter} area={area} selected={selected} revision={revision+detailsRevision} fitRequest={fitRequest}
         focusMap={restore?.kind==='map'?restore.id:undefined} onRestored={restored}

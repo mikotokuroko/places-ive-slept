@@ -24,6 +24,7 @@ export interface Place {
   /** Optional SVG symbol for the explorer heading, resolved by the atlas loader. */
   illustration?: string
   composite?: { level: Level; insets: Bounds[] }
+  loadDetail?: () => Promise<void>
   geometry?: string
   aliases?: string[]
   legacyIds?: string[]
@@ -118,7 +119,7 @@ export class Atlas {
       parent.push(place)
       for (const key of place.legacyIds ?? []) this.previousIds.set(key.toLowerCase(), place.id)
       if (place.parentId === this.root.id) {
-        for (const name of [place.name, ...Object.values(place.names ?? {})]) this.previousIds.set(name, place.id)
+        for (const name of [place.name, ...Object.values(place.names ?? {})]) this.previousIds.set(name.toLowerCase(), place.id)
       }
     }
     for (const [id, aliases] of Object.entries(definition.retainedIds ?? {})) {
@@ -206,6 +207,12 @@ export class AtlasRegistry {
     if (!atlas) throw new Error('Unknown atlas ' + id)
     return atlas
   }
+}
+
+/** The root's direct child owns every level of a destination. */
+export function countryOf(atlas: Atlas, id: string) {
+  const path = [atlas.get(id),...atlas.ancestors(id)]
+  return path.at(-2)!
 }
 
 /** Navigation is read-only. The interaction layer chooses whether to change a stay. */

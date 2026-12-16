@@ -1,4 +1,4 @@
-import type { Atlas, Place } from './atlas.ts'
+import { countryOf, type Atlas, type Place } from './atlas.ts'
 import { StayStore } from './stays.ts'
 
 export const criteria = ['skill','personality','appearance'] as const
@@ -63,12 +63,6 @@ function scoreFor(scores: Scores = {}) {
 
 export function rating(scores?:Scores) {
   return scoreFor(scores)?.toFixed(1)
-}
-
-/** The root's direct child anchors every link, even for deeply nested places. */
-export function countryOf(atlas: Atlas, id: string) {
-  const path = [atlas.get(id),...atlas.ancestors(id)]
-  return path.at(-2)!
 }
 
 // A city refines a country link, never a second occurrence in the ledger.
@@ -147,8 +141,7 @@ export class Journal {
     if (this.stays.status!=='saved') throw new Error('Invalid saved counts')
     for (const key of Object.keys(initial.entries)) {
       const [id,n]=split(key)
-      if (Object.hasOwn(atlas.definition.retainedIds ?? {},id)) continue
-      if (!Number.isInteger(n) || n<1 || n>this.stays.direct(id)) throw new Error('Invalid saved entry')
+      if (!Number.isInteger(n) || n<1 || n>this.stays.savedCount(id)) throw new Error('Invalid saved entry')
     }
   }
 

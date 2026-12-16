@@ -90,7 +90,7 @@ export class StayStore {
       this.restorePreviousEdition()
       return
     }
-    this.read(text)
+    this.read(text,true)
   }
 
   /** Copy valid direct counts from an earlier atlas. Never modify the source key. */
@@ -104,15 +104,16 @@ export class StayStore {
       if (typeof source === 'string') return
       for (const [oldId, value] of Object.entries(source.data)) {
         const id = origin.placeId(oldId)
-        if (!id || id === this.atlas.root.id || !this.atlas.index.has(id)) continue
+        if (!id || id === this.atlas.root.id) continue
         const n = value === true ? 1 : value
         if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1 || n > MAX_COUNT) continue
-        this.counts.set(id, Math.min(MAX_COUNT, this.direct(id) + n))
+        const destination = this.atlas.index.has(id) ? this.counts : this.retained
+        destination.set(id, Math.min(MAX_COUNT, (destination.get(id) ?? 0) + n))
       }
     } catch { /* Invalid prior data never blocks a new atlas. */ }
   }
 
-  private read(text: string | null) {
+  private read(text: string | null, migrate = false) {
     this.status = 'saved'
     if (text === null) { this.counts.clear(); this.retained.clear(); this.totals.clear(); return }
     const snapshot = decodeSnapshot(text,this.atlas.definition.id)
@@ -120,10 +121,11 @@ export class StayStore {
     const { data, legacy } = snapshot
     const next = new Map<string, number>()
     const retained = new Map<PlaceId, number>()
+    const { mergedIds } = this.atlas.definition
     for (const [key, value] of Object.entries(data)) {
-      const id = legacy ? this.atlas.fromLegacy(key) : this.atlas.definition.mergedIds?.[key] ?? key
-      const inactive = id && Object.hasOwn(this.atlas.definition.retainedIds ?? {}, id)
-      if (!id || (!inactive && !this.atlas.index.has(id)) || id === this.atlas.root.id) {
+      const source = legacy ? this.atlas.fromLegacy(key) ?? key : key
+      const id = mergedIds && Object.hasOwn(mergedIds,source) ? mergedIds[source] : source
+      if (!id.trim() || id === this.atlas.root.id) {
         this.status = 'corrupt'
         continue
       }
@@ -133,14 +135,15 @@ export class StayStore {
         continue
       }
       if (n) {
-        const destination = inactive ? retained : next
+        // Only explicit migrations change IDs. An absent place may return in a later atlas.
+        const destination = this.atlas.index.has(id) ? next : retained
         destination.set(id, Math.min(MAX_COUNT, (destination.get(id) ?? 0) + n))
       }
     }
     this.counts = next
     this.retained = retained
     this.totals.clear()
-    if (legacy && this.status === 'saved') this.save()
+    if (migrate && legacy && this.status === 'saved') this.save()
   }
 
   /** Refresh other tabs on this device only. Never write in response to a storage event. */
@@ -161,6 +164,9 @@ export class StayStore {
   }
 
   direct(id: PlaceId): number { return this.counts.get(id) ?? 0 }
+
+  /** Validate stored occurrences even if their place is absent from this atlas. */
+  savedCount(id: PlaceId) { return this.retained.get(id) ?? this.direct(id) }
 
   /** Coverage includes every level of a linked city's path. Each parent adds
    * its own coverage once and excludes the same links from its children's totals. */

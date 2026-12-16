@@ -100,7 +100,7 @@ interface StateSheet {
 }
 
 /** States are marked in place. Their optional cities keep the same global IDs. */
-function addStates(nodes: Place[], sheet: StateSheet) {
+function addStates(nodes: Place[], sheet: StateSheet, base: string) {
   const us = nodes.find(p=>p.id==='world:US')!
   us.composite = { level:states, insets:Object.values(sheet.insets) }
   us.viewBounds = sheet.bounds
@@ -112,6 +112,24 @@ function addStates(nodes: Place[], sheet: StateSheet) {
     nodes.push(state)
   }
   nodes.push(...Object.values(sheet.cities))
+  deferGeometry(us,Object.values(sheet.geometry),async ()=>
+    Object.values((await read<StateSheet>(base+'data/us-composite.json')).geometry))
+}
+
+// Attach only paths, in place, after checking the entire sheet against the index.
+function deferGeometry(country: Place, places: Place[], fetchPlaces: () => Promise<Place[]>) {
+  let pending: Promise<void> | undefined
+  country.loadDetail = () => pending ??= fetchPlaces().then(rows => {
+    const paths = new Map(rows.map(p=>[p.id,p.geometry]))
+    if (rows.length !== places.length || places.some(p=>!paths.get(p.id)?.match(/^M[-0-9., MZ]+Z$/))) {
+      throw new Error('Incomplete country geometry')
+    }
+    for (const place of places) place.geometry = paths.get(place.id)
+    delete country.loadDetail
+  }).catch(error => {
+    pending = undefined
+    throw error
+  })
 }
 
 const illustratedCountries = new Set([
@@ -121,11 +139,9 @@ const illustratedCountries = new Set([
 
 /** One atlas with national, subnational and point-based child layers. */
 export async function loadWorld(base: string): Promise<AtlasDefinition> {
-  const [{nodes, ...layers}, destinations, detail, sheet] = await Promise.all([
+  const [{nodes, ...layers}, {destinations,detail,sheet}] = await Promise.all([
     read<{nodes:Place[]} & MapLayers>(base + 'data/world.json'),
-    read<Place[]>(base + 'data/world-cities.json'),
-    read<Place[]>(base + 'data/world-detail.json'),
-    read<StateSheet>(base + 'data/us-composite.json'),
+    read<{destinations:Place[]; detail:Place[]; sheet:StateSheet}>(base + 'data/world-index.json'),
   ])
   layers.reliefUrl = base + 'data/world-relief.webp'
   layers.reliefBounds = nodes[0].bounds
@@ -148,8 +164,9 @@ export async function loadWorld(base: string): Promise<AtlasDefinition> {
     if (place.id === 'world:CN:44:4403') place.priority = 1
   }
   // The detailed tree owns stays for these cities. Use the short list solely for search.
-  nodes.push(...destinations.filter(p=>p.parentId!=='world:CN' && p.parentId!=='world:US'), ...detail)
-  addStates(nodes,sheet)
+  nodes.push(...destinations.filter(p=>p.parentId!=='world:CN'), ...detail)
+  addStates(nodes,sheet,base)
+  deferGeometry(nodes.find(p=>p.id==='world:CN')!,detail,()=>read(base+'data/world-detail.json'))
   const info = (index:number)=>({notes:notes[index],projection:projection[index],sources:attribution(index)})
   return {
     id:'world', rootId:'world:root', nodes, layers, layout:'global',

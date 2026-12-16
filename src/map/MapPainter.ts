@@ -141,15 +141,18 @@ export class MapPainter {
     this.store = store
     this.words = words
     this.theme = theme
-    for (const place of atlas.index.values()) {
-      if (place.geometry) this.paths.set(place.id,new Path2D(place.geometry))
-    }
     const layers = atlas.definition.layers
     if (layers.land) this.land = new Path2D(layers.land)
     if (layers.grid) this.grid = new Path2D(layers.grid)
     if (layers.rivers) this.rivers = new Path2D(layers.rivers)
     if (layers.outline) this.outline = new Path2D(layers.outline)
     this.ready = this.loadRelief(layers.reliefUrl)
+  }
+
+  private path(place: Place) {
+    if (!place.geometry) return
+    if (!this.paths.has(place.id)) this.paths.set(place.id,new Path2D(place.geometry))
+    return this.paths.get(place.id)
   }
 
   private async loadRelief(url?: string) {
@@ -223,7 +226,7 @@ export class MapPainter {
     const subdivided = this.atlas.children(area.id).some(p=>p.geometry)
     const active = (place: Place) => place.parentId === area.id || (!subdivided && place === area)
     for (const place of visible) {
-      const path = this.paths.get(place.id)!
+      const path = this.path(place)!
       const total = this.store.totalsFor(place.id).stays
       const contextual = place === area && !subdivided && this.atlas.children(area.id).length > 0
       ctx.fillStyle = active(place) ? stayStyle(contextual ? (this.store.direct(place.id)+this.store.linked(place.id)) : total,this.theme).fill : colors.inactive
@@ -247,14 +250,14 @@ export class MapPainter {
         const context = place === area && !subdivided && this.atlas.children(area.id).length
         if (context && !(this.store.direct(place.id)+this.store.linked(place.id))) continue
         ctx.fillStyle = stayStyle(context ? (this.store.direct(place.id)+this.store.linked(place.id)) : count,this.theme).fill
-        ctx.fill(this.paths.get(place.id)!,'evenodd')
+        ctx.fill(this.path(place)!,'evenodd')
       }
     }
     for (const place of visible) {
       const outlineWeight = global && overview ? Math.min(.82, .32 + frame.k * 10) : .83
       ctx.lineWidth = unit * (active(place) ? outlineWeight : .6)
       ctx.strokeStyle = active(place) ? colors.boundary : colors.line
-      ctx.stroke(this.paths.get(place.id)!)
+      ctx.stroke(this.path(place)!)
     }
     // A light rim keeps the deepest clay distinct from the dark neutral at night.
     if (isNight(this.theme)) {
@@ -262,7 +265,7 @@ export class MapPainter {
         if (!active(place) || this.store.totalsFor(place.id).stays<4) continue
         ctx.strokeStyle = this.journal ? '#ed95b4' : '#e5bd84'
         ctx.lineWidth = unit * 1.45
-        ctx.stroke(this.paths.get(place.id)!)
+        ctx.stroke(this.path(place)!)
       }
     }
     if (overview && this.outline) {
@@ -271,8 +274,11 @@ export class MapPainter {
       ctx.stroke(this.outline)
     }
     for (const id of new Set([!overview && area.id,selected,focus])) {
-      if (!id || !this.paths.has(id) || (this.atlas.definition.layout === 'global' && covered.has(this.atlas.get(id)))) continue
-      const path = this.paths.get(id)!
+      if (!id) continue
+      const place = this.atlas.index.get(id)
+      if (!place) continue
+      const path = this.path(place)
+      if (!path || (this.atlas.definition.layout === 'global' && covered.has(place))) continue
       const compact = view.width < 570 || view.height < 390
       const emphasis = id === selected || id === focus
       if (emphasis) {
@@ -396,7 +402,7 @@ export class MapPainter {
   }
 
   contains(ctx: Context, area: Place, frame: Frame, [px,py]: Point) {
-    const path = this.paths.get(area.id)
+    const path = this.path(area)
     if (!path) return false
     ctx.save()
     ctx.resetTransform()
@@ -422,7 +428,7 @@ export class MapPainter {
     ctx.resetTransform()
     const hit = items.find(p => {
       if (p.bounds && (x<p.bounds[0] || x>p.bounds[2] || y<p.bounds[1] || y>p.bounds[3])) return false
-      const path = this.paths.get(p.id)
+      const path = this.path(p)
       return path && ctx.isPointInPath(path,x,y,'evenodd')
     })
     ctx.restore()
